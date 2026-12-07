@@ -437,12 +437,17 @@ export function AssessmentLiveSessionPage({
   );
   const demoStudents = makeDemoStudents(questionColumns, maxScore);
   const storedLiveAttempts = readStoredAssessmentAttempts(assessmentId).filter(
-    (attempt) => attempt.mode === "live" && attempt.sessionCode === session.code,
+    (attempt) =>
+      attempt.mode === "live" && attempt.sessionCode === session.code,
   );
-  const liveStudentIds = new Set(storedLiveAttempts.map((attempt) => attempt.userId));
+  const liveStudentIds = new Set(
+    storedLiveAttempts.map((attempt) => attempt.userId),
+  );
   const recordedStudents: LiveStudent[] = storedLiveAttempts.map((attempt) => {
-    const answers = questionColumns.map((question) =>
-      attempt.answers.find((answer) => answer.questionId === question.id)?.mark ?? "pending",
+    const answers = questionColumns.map(
+      (question) =>
+        attempt.answers.find((answer) => answer.questionId === question.id)
+          ?.mark ?? "pending",
     );
     const answered = answers.filter((answer) => answer !== "pending").length;
     return {
@@ -523,33 +528,36 @@ export function AssessmentLiveSessionPage({
   );
   return (
     <main className="w-full space-y-5 pb-10">
-      <header className="flex flex-wrap items-start gap-3">
-        <Button
-          asChild
-          variant="ghost"
-          size="icon"
-          aria-label="Повернутися до тесту"
-        >
-          <Link
-            to={`/lms/courses/${courseId}/assessments/${assessmentId}/task`}
+      <header className="flex items-start md:items-center md:justify-between gap-4 flex-col md:flex-row">
+        <div className="flex flex-wrap items-start gap-3">
+          <Button
+            asChild
+            variant="ghost"
+            size="icon"
+            aria-label="Повернутися до тесту"
           >
-            <ArrowLeft />
-          </Link>
-        </Button>
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight">
-              Тестування в реальному часі
-            </h1>
-            <Badge variant="success">
-              <span className="me-1.5 size-2 rounded-full bg-current" />
-              Активне
-            </Badge>
+            <Link
+              to={`/lms/courses/${courseId}/assessments/${assessmentId}/task`}
+            >
+              <ArrowLeft />
+            </Link>
+          </Button>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold tracking-tight">
+                Тестування в реальному часі
+              </h1>
+              <Badge variant="success">
+                <span className="me-1.5 size-2 rounded-full bg-current" />
+                Активне
+              </Badge>
+            </div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {title} · {course.data.title}
+            </p>
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {title} · {course.data.title}
-          </p>
         </div>
+
         <Button type="button" variant="destructive" onClick={endSession}>
           <Square /> Завершити тестування
         </Button>
@@ -652,10 +660,7 @@ export function AssessmentLiveSessionPage({
             </thead>
             <tbody>
               {displayedStudents.map((student, rowIndex) => (
-                <tr
-                  key={student.id}
-                  className="group hover:bg-muted"
-                >
+                <tr key={student.id} className="group hover:bg-muted">
                   <td className="sticky left-0 z-10 border-b bg-card px-3 py-3 text-center text-muted-foreground group-hover:bg-muted">
                     {rowIndex + 1}
                   </td>
@@ -667,10 +672,21 @@ export function AssessmentLiveSessionPage({
                       {student.name}
                     </span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs">
-                      <span className={student.answered >= questionColumns.length ? "font-medium text-emerald-700 dark:text-emerald-300" : "font-medium text-primary"}>
-                        {student.answered >= questionColumns.length ? "Завершено" : "В процесі"}
+                      <span
+                        className={
+                          student.answered >= questionColumns.length
+                            ? "font-medium text-emerald-700 dark:text-emerald-300"
+                            : "font-medium text-primary"
+                        }
+                      >
+                        {student.answered >= questionColumns.length
+                          ? "Завершено"
+                          : "В процесі"}
                       </span>
-                      <span className="text-muted-foreground">Питання {student.currentQuestion} з {questionColumns.length}</span>
+                      <span className="text-muted-foreground">
+                        Питання {student.currentQuestion} з{" "}
+                        {questionColumns.length}
+                      </span>
                     </span>
                   </td>
                   {view.columns.group && (
@@ -741,10 +757,7 @@ export function AssessmentLiveSessionPage({
                     </td>
                   )}
                   {visibleQuestions.map((question) => (
-                    <td
-                      key={question.id}
-                      className="border-b p-2 text-center"
-                    >
+                    <td key={question.id} className="border-b p-2 text-center">
                       <AnswerCell
                         mark={student.answers[question.id - 1] ?? "pending"}
                         current={student.currentQuestion === question.id}
@@ -880,11 +893,18 @@ export function AssessmentLiveSessionPage({
                       type="button"
                       variant="outline"
                       size="sm"
-                      disabled={viewDraft.questionColumns.length === questionColumns.length}
-                      onClick={() => setViewDraft((current) => ({
-                        ...current,
-                        questionColumns: questionColumns.map((question) => question.id),
-                      }))}
+                      disabled={
+                        viewDraft.questionColumns.length ===
+                        questionColumns.length
+                      }
+                      onClick={() =>
+                        setViewDraft((current) => ({
+                          ...current,
+                          questionColumns: questionColumns.map(
+                            (question) => question.id,
+                          ),
+                        }))
+                      }
                     >
                       Показати всі
                     </Button>
@@ -893,10 +913,12 @@ export function AssessmentLiveSessionPage({
                       variant="outline"
                       size="sm"
                       disabled={viewDraft.questionColumns.length === 0}
-                      onClick={() => setViewDraft((current) => ({
-                        ...current,
-                        questionColumns: [],
-                      }))}
+                      onClick={() =>
+                        setViewDraft((current) => ({
+                          ...current,
+                          questionColumns: [],
+                        }))
+                      }
                     >
                       Сховати всі
                     </Button>
