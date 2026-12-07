@@ -329,7 +329,7 @@ export function AssessmentSettingsPage({
       )}
       <nav
         aria-label="Розділи налаштувань"
-        className="flex gap-1 overflow-x-auto rounded-lg border bg-card p-1 lg:hidden"
+        className="hidden lg:flex gap-1 overflow-x-auto rounded-lg border bg-card p-1 lg:hidden"
       >
         {SECTIONS.map((section) => (
           <button
@@ -671,7 +671,7 @@ export function AssessmentSettingsPage({
               </p>
             </div>
             <div className="overflow-x-auto p-4">
-              <table className="w-full min-w-[690px] border-collapse text-sm">
+              <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr>
                     <th className="border-b p-2 text-left font-medium">
@@ -680,7 +680,7 @@ export function AssessmentSettingsPage({
                     {REVIEW_COLS.map((column) => (
                       <th
                         key={column}
-                        className="border-b p-2 text-center text-xs font-medium text-muted-foreground"
+                        className="border-b p-1 2xs:p-2 text-center text-xs font-medium text-muted-foreground"
                       >
                         {column}
                       </th>
@@ -690,8 +690,8 @@ export function AssessmentSettingsPage({
                 <tbody>
                   {REVIEW_ROWS.map((row) => (
                     <tr key={row.key}>
-                      <th className="border-b p-2 text-left font-medium">
-                        {row.label}
+                      <th className="border-b p-2 font-medium">
+                        <p className="text-left">{row.label}</p>
                       </th>
                       {REVIEW_COLS.map((column, index) => (
                         <td
@@ -710,8 +710,8 @@ export function AssessmentSettingsPage({
                     </tr>
                   ))}
                   <tr>
-                    <th className="p-2 text-left text-xs font-medium text-muted-foreground">
-                      Усі в колонці
+                    <th className="p-2 text-left font-medium text-muted-foreground">
+                      <p className="text-left">Усі в колонці</p>
                     </th>
                     {REVIEW_COLS.map((column, index) => (
                       <td key={`all-${column}`} className="p-2 text-center">
