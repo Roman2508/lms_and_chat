@@ -625,31 +625,31 @@ export function AssessmentLiveSessionPage({
                   №
                 </th>
                 <th className="live-session-sticky-edge sticky left-8 sm:left-12 top-0 z-30 max-w-44 sm:max-w-64 border-b bg-muted p-1 2xs:p-2 sm:p-3">
-                  Здобувач освіти
+                  <p className="text-left sm:text-center">Здобувач освіти</p>
                 </th>
                 {view.columns.group && (
                   <th className="sticky top-0 z-20 min-w-28 border-b bg-muted p-1 2xs:p-2 sm:p-3">
-                    Група
+                    <p className="text-left sm:text-center">Група</p>
                   </th>
                 )}
                 {view.columns.score && (
                   <th className="sticky top-0 z-20 min-w-28 border-b bg-muted p-1 2xs:p-2 sm:p-3 text-right">
-                    Результат
+                    <p className="text-left sm:text-center">Результат</p>
                   </th>
                 )}
                 {view.columns.answers && (
                   <th className="sticky top-0 z-20 min-w-48 border-b bg-muted p-1 2xs:p-2 sm:p-3">
-                    Відповіді
+                    <p className="text-left sm:text-center">Відповіді</p>
                   </th>
                 )}
                 {view.columns.outside && (
                   <th className="sticky top-0 z-20 min-w-48 border-b bg-muted p-1 2xs:p-2 sm:p-3">
-                    Поза тестом
+                    <p className="text-left sm:text-center">Поза тестом</p>
                   </th>
                 )}
                 {view.columns.time && (
                   <th className="sticky top-0 z-20 min-w-32 border-b bg-muted p-1 2xs:p-2 sm:p-3">
-                    Затрачений час
+                    <p className="text-left sm:text-center">Затрачений час</p>
                   </th>
                 )}
                 {visibleQuestions.map((question) => (
@@ -698,6 +698,7 @@ export function AssessmentLiveSessionPage({
                       </span>
                     </span>
                   </td>
+
                   {view.columns.group && (
                     <td className="border-b p-1 2xs:p-2 sm:p-3 text-muted-foreground">
                       {student.group}
@@ -705,11 +706,13 @@ export function AssessmentLiveSessionPage({
                   )}
                   {view.columns.score && (
                     <td className="border-b p-1 2xs:p-2 sm:p-3 text-right font-semibold">
-                      {student.score}
-                      <span className="font-normal text-muted-foreground">
-                        {" "}
-                        / {maxScore}
-                      </span>
+                      <p className="text-left sm:text-center">
+                        {student.score}
+                        <span className="font-normal text-muted-foreground">
+                          {" "}
+                          / {maxScore}
+                        </span>
+                      </p>
                     </td>
                   )}
                   {view.columns.answers && (

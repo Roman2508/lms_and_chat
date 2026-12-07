@@ -90,7 +90,7 @@ export function LmsLayout({ runtime }: { runtime: LmsModuleRuntime }) {
   return (
     <>
       {!isReview ? (
-        <nav aria-label="Хлібні крихти" className="text-muted-foreground mb-4 flex flex-wrap items-center gap-1.5 text-[12.5px]">
+        <nav aria-label="Хлібні крихти" className="text-muted-foreground mb-4 hidden flex-wrap items-center gap-1.5 text-[12.5px] md:flex">
           {crumbs.map((crumb, index) => (
             <span key={`${crumb.label}-${index}`} className="flex items-center gap-0.5 md:gap-1.5">
               {index > 0 ? <span aria-hidden="true">/</span> : null}

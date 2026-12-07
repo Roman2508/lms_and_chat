@@ -264,7 +264,7 @@ export function StandaloneShell() {
       <Sidebar collapsed={!menuOpen} onNavigate={() => setMenuOpen(false)} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="bg-card border-border sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b px-3 py-2.5">
+        <header className="bg-card border-border sticky top-0 z-50 flex flex-wrap items-center gap-2 border-b px-3 py-2.5">
           <Button
             type="button"
             variant="outline"

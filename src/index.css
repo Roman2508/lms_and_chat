@@ -726,10 +726,8 @@ th[data-col-highlighted]:not(:hover) {
   }
 }
 
-@media (pointer: coarse) {
-  .live-session-scroll-container.is-scrolled .live-session-sticky-edge {
-    box-shadow:
-      inset -1px 0 0 rgb(var(--border)),
-      4px 0 6px -5px rgba(0, 0, 0, 0.18);
-  }
+.live-session-scroll-container.is-scrolled .live-session-sticky-edge {
+  box-shadow:
+    inset -1px 0 0 rgb(var(--border)),
+    4px 0 6px -5px rgba(0, 0, 0, 0.18);
 }
