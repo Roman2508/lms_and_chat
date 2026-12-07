@@ -205,7 +205,7 @@ export function ParticipantsPage({ runtime }: { runtime: LmsModuleRuntime }) {
         {filtered.length === 0 ? (
           <EmptyState title="Нікого не знайдено" description="Змініть умови пошуку або фільтри." />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="participants-table overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="bg-muted text-muted-foreground">

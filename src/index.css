@@ -24,6 +24,12 @@ html.dark {
   color-scheme: dark;
 }
 
+.participants-table a[x-apple-data-detectors] {
+  color: inherit !important;
+  pointer-events: none !important;
+  text-decoration: none !important;
+}
+
 [data-sonner-toast] {
   border-radius: 0 !important;
 }
