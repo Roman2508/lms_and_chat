@@ -1010,8 +1010,8 @@ export function AssessmentTaskPage({ runtime }: { runtime: LmsModuleRuntime }) {
                     </p>
                     {liveSession ? (
                       <>
-                        <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 p-3">
-                          <div>
+                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 rounded-lg border bg-muted/40 p-3">
+                          <div className="text-center sm:text-left">
                             <p className="text-xs text-muted-foreground">
                               Код приєднання
                             </p>
@@ -1019,7 +1019,7 @@ export function AssessmentTaskPage({ runtime }: { runtime: LmsModuleRuntime }) {
                               {liveSession.code}
                             </p>
                           </div>
-                          <div className="ms-auto flex flex-wrap gap-2">
+                          <div className="sm:ms-auto flex flex-wrap gap-2">
                             <Button
                               type="button"
                               variant="outline"
@@ -1034,7 +1034,11 @@ export function AssessmentTaskPage({ runtime }: { runtime: LmsModuleRuntime }) {
                                 )
                               }
                             >
-                              <Copy /> Копіювати посилання
+                              <Copy />
+                              <span className="hidden 2xs:inline">
+                                Копіювати посилання
+                              </span>
+                              <span className="2xs:hidden">Копіювати</span>
                             </Button>
                             <Button
                               type="button"

@@ -576,7 +576,8 @@ export function AssessmentLiveSessionPage({
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" onClick={copySessionCode}>
-              <Copy className="hidden 2xs:inline-block" /> Копіювати код
+              <Copy className="hidden 2xs:inline-block" />{" "}
+              <span>Копіювати код</span>
             </Button>
             <Button
               type="button"
