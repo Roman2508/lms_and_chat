@@ -529,17 +529,18 @@ export function AssessmentLiveSessionPage({
   return (
     <main className="w-full space-y-5 pb-10">
       <header className="flex items-start md:items-center md:justify-between gap-4 flex-col md:flex-row">
-        <div className="flex flex-wrap items-start gap-3">
+        <div className="flex flex-col items-start sm:gap-3 sm:flex-row sm:flex-wrap">
           <Button
             asChild
             variant="ghost"
-            size="icon"
+            className="pl-0 sm:h-9 sm:min-w-0 sm:w-9 sm:px-0 sm:py-0"
             aria-label="Повернутися до тесту"
           >
             <Link
               to={`/lms/courses/${courseId}/assessments/${assessmentId}/task`}
             >
               <ArrowLeft />
+              <span className="sm:hidden">Назад</span>
             </Link>
           </Button>
           <div className="min-w-0 flex-1">
@@ -564,8 +565,8 @@ export function AssessmentLiveSessionPage({
       </header>
 
       <section className="bg-card rounded-xl border p-4">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
+        <div className="flex flex-wrap items-center justify-center sm:justify-between gap-4">
+          <div className="text-center sm:text-left">
             <p className="text-sm font-medium text-muted-foreground">
               Код приєднання до тестування
             </p>
@@ -575,7 +576,7 @@ export function AssessmentLiveSessionPage({
           </div>
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" onClick={copySessionCode}>
-              <Copy /> Копіювати код
+              <Copy className="hidden 2xs:inline-block" /> Копіювати код
             </Button>
             <Button
               type="button"
@@ -589,7 +590,7 @@ export function AssessmentLiveSessionPage({
                 })
               }
             >
-              <Eye /> Показати QR-код
+              <Eye className="hidden 2xs:inline-block" /> Показати QR-код
             </Button>
           </div>
         </div>
@@ -608,38 +609,46 @@ export function AssessmentLiveSessionPage({
             <Settings2 /> Налаштувати перегляд
           </Button>
         </div>
-        <div className="max-h-[70vh] overflow-auto">
+        <div
+          className="live-session-scroll-container max-h-[70vh] overflow-auto"
+          onScroll={(event) => {
+            event.currentTarget.classList.toggle(
+              "is-scrolled",
+              event.currentTarget.scrollLeft > 0,
+            );
+          }}
+        >
           <table className="w-full min-w-max border-separate border-spacing-0 text-sm">
             <thead>
               <tr className="text-left text-xs text-muted-foreground">
-                <th className="sticky left-0 top-0 z-30 min-w-12 border-b bg-muted px-3 py-3 text-center">
+                <th className="sticky left-0 top-0 z-30 min-w-8 sm:min-w-12 border-b bg-muted p-1 2xs:p-2 sm:p-3 text-center">
                   №
                 </th>
-                <th className="sticky left-12 top-0 z-30 min-w-64 border-b bg-muted px-3 py-3">
+                <th className="live-session-sticky-edge sticky left-8 sm:left-12 top-0 z-30 max-w-44 sm:max-w-64 border-b bg-muted p-1 2xs:p-2 sm:p-3">
                   Здобувач освіти
                 </th>
                 {view.columns.group && (
-                  <th className="sticky top-0 z-20 min-w-28 border-b bg-muted px-3 py-3">
+                  <th className="sticky top-0 z-20 min-w-28 border-b bg-muted p-1 2xs:p-2 sm:p-3">
                     Група
                   </th>
                 )}
                 {view.columns.score && (
-                  <th className="sticky top-0 z-20 min-w-28 border-b bg-muted px-3 py-3 text-right">
+                  <th className="sticky top-0 z-20 min-w-28 border-b bg-muted p-1 2xs:p-2 sm:p-3 text-right">
                     Результат
                   </th>
                 )}
                 {view.columns.answers && (
-                  <th className="sticky top-0 z-20 min-w-48 border-b bg-muted px-3 py-3">
+                  <th className="sticky top-0 z-20 min-w-48 border-b bg-muted p-1 2xs:p-2 sm:p-3">
                     Відповіді
                   </th>
                 )}
                 {view.columns.outside && (
-                  <th className="sticky top-0 z-20 min-w-48 border-b bg-muted px-3 py-3">
+                  <th className="sticky top-0 z-20 min-w-48 border-b bg-muted p-1 2xs:p-2 sm:p-3">
                     Поза тестом
                   </th>
                 )}
                 {view.columns.time && (
-                  <th className="sticky top-0 z-20 min-w-32 border-b bg-muted px-3 py-3">
+                  <th className="sticky top-0 z-20 min-w-32 border-b bg-muted p-1 2xs:p-2 sm:p-3">
                     Затрачений час
                   </th>
                 )}
@@ -661,16 +670,16 @@ export function AssessmentLiveSessionPage({
             <tbody>
               {displayedStudents.map((student, rowIndex) => (
                 <tr key={student.id} className="group hover:bg-muted">
-                  <td className="sticky left-0 z-10 border-b bg-card px-3 py-3 text-center text-muted-foreground group-hover:bg-muted">
+                  <td className="sticky left-0 z-10 border-b bg-card px-0 py-1 2xs:p-2 sm:p-3 text-center text-muted-foreground group-hover:bg-muted">
                     {rowIndex + 1}
                   </td>
-                  <td className="sticky left-12 z-10 border-b bg-card px-3 py-3 group-hover:bg-muted">
-                    <span
-                      className="block max-w-64 truncate font-medium"
+                  <td className="live-session-sticky-edge sticky left-8 sm:left-12 max-w-44 sm:max-w-64 z-10 border-b bg-card p-1 2xs:p-2 sm:p-3 group-hover:bg-muted">
+                    <p
+                      className="block sm:max-w-64 sm:truncate font-medium"
                       title={student.name}
                     >
                       {student.name}
-                    </span>
+                    </p>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 text-xs">
                       <span
                         className={
@@ -690,12 +699,12 @@ export function AssessmentLiveSessionPage({
                     </span>
                   </td>
                   {view.columns.group && (
-                    <td className="border-b px-3 py-3 text-muted-foreground">
+                    <td className="border-b p-1 2xs:p-2 sm:p-3 text-muted-foreground">
                       {student.group}
                     </td>
                   )}
                   {view.columns.score && (
-                    <td className="border-b px-3 py-3 text-right font-semibold">
+                    <td className="border-b p-1 2xs:p-2 sm:p-3 text-right font-semibold">
                       {student.score}
                       <span className="font-normal text-muted-foreground">
                         {" "}
@@ -704,7 +713,7 @@ export function AssessmentLiveSessionPage({
                     </td>
                   )}
                   {view.columns.answers && (
-                    <td className="border-b px-3 py-3">
+                    <td className="border-b p-1 2xs:p-2 sm:p-3">
                       <div className="flex items-center gap-2 text-xs">
                         <span
                           title="Правильні відповіді"
@@ -731,7 +740,7 @@ export function AssessmentLiveSessionPage({
                     </td>
                   )}
                   {view.columns.outside && (
-                    <td className="border-b px-3 py-3">
+                    <td className="border-b p-1 2xs:p-2 sm:p-3">
                       <div className="flex items-center gap-2">
                         <span className="text-sm">
                           {student.exits}{" "}
@@ -752,7 +761,7 @@ export function AssessmentLiveSessionPage({
                     </td>
                   )}
                   {view.columns.time && (
-                    <td className="border-b px-3 py-3 text-muted-foreground">
+                    <td className="border-b p-1 2xs:p-2 sm:p-3 text-muted-foreground">
                       {formatDuration(student.elapsedSeconds)}
                     </td>
                   )}
