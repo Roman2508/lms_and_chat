@@ -1,0 +1,114 @@
+/* Імпорт питань у банк (GIFT / Moodle XML / Google Форми) */
+.qz-mb.qi {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+.qi-fmt button {
+  flex: 1;
+  display: block;
+  font-weight: 600;
+}
+.qi-drop {
+  display: block;
+  border: 1.5px dashed var(--bd);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  color: var(--mu);
+  cursor: pointer;
+}
+.qi-drop:hover,
+.qi-drop.on {
+  border-color: var(--ac);
+  background: var(--acs);
+  color: var(--ac);
+}
+.qi-drop .i {
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+  margin-right: 8px;
+}
+.qi-ta {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  resize: vertical;
+  min-height: 84px;
+}
+.qi-st {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+.qi-code pre {
+  margin: 8px 0 0;
+  max-height: 150px;
+  overflow: auto;
+  background: var(--sf2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.qi-list {
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  max-height: 280px;
+  overflow: auto;
+}
+.qi-lh {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--sf);
+  padding: 9px 12px;
+}
+.qi-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--bd);
+  cursor: pointer;
+}
+.qi-r:hover {
+  background: var(--sf2);
+}
+.qi-r .m {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.qi-r .m .mu {
+  font-size: 12.5px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.qi-w {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--sf2);
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+.qi-w ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.qi-err {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 12%, var(--sf));
+}
+.qi-err .i {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}

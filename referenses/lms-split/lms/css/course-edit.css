@@ -1,0 +1,275 @@
+/* Режим редагування структури курсу (drag&drop) */
+/* --- редагування структури курсу --- */
+.dh {
+  display: none;
+  width: 20px;
+  height: 24px;
+  place-items: center;
+  color: var(--mu);
+  cursor: grab;
+  flex: none;
+  border-radius: 6px;
+  margin-left: -4px;
+}
+.dh:hover {
+  background: var(--bd);
+  color: var(--tx);
+}
+.dh:active {
+  cursor: grabbing;
+}
+.dh svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3.4;
+}
+.edit .dh {
+  display: grid;
+}
+.lb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.lb .nm {
+  flex: 1;
+}
+.ed[data-ren] {
+  cursor: pointer;
+}
+.ed[data-ren]:hover {
+  color: var(--ac);
+  border-color: var(--ac);
+}
+.nm[contenteditable="true"] {
+  outline: 0;
+  background: var(--sf);
+  color: var(--tx);
+  font-style: normal;
+  box-shadow: 0 0 0 2px var(--ac);
+  border-radius: 6px;
+  padding: 0 6px;
+  margin: -1px -6px;
+  cursor: text;
+  user-select: text;
+}
+.ins {
+  position: relative;
+  height: 0;
+  z-index: 6;
+}
+.ins.t {
+  height: 14px;
+}
+.ins.t.f {
+  height: 0;
+}
+.ins.end:not(.t) {
+  display: none;
+  height: 16px;
+}
+.edit .ins.end:not(.t) {
+  display: block;
+}
+.cs.cl > .ins {
+  display: none !important;
+}
+.cs.d1 > .ins {
+  margin-left: 20px;
+}
+.iz {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 22px;
+  margin-top: -11px;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.iz:before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: var(--ac);
+  opacity: 0.55;
+}
+.edit .iz {
+  display: flex;
+}
+.edit .ins:hover .iz,
+.ins.on .iz {
+  opacity: 1;
+}
+.ib2 {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--ac);
+  background: var(--sf);
+  color: var(--ac);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 2px 6px rgba(20, 25, 50, 0.18);
+}
+.ib2 svg {
+  width: 12px;
+  height: 12px;
+  stroke-width: 3;
+}
+.ib2:hover {
+  background: var(--ac);
+  color: #fff;
+}
+.ins.empty {
+  display: none;
+  height: auto !important;
+  padding: 10px 16px;
+}
+.edit .ins.empty {
+  display: block;
+}
+.ins.t.empty {
+  padding: 0;
+}
+.ae {
+  width: 100%;
+  border: 1.5px dashed var(--bd);
+  background: none;
+  border-radius: 10px;
+  padding: 9px;
+  color: var(--ac);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.ae:hover,
+.ins.over .ae {
+  border-color: var(--ac);
+  background: var(--acs);
+}
+.ae svg {
+  width: 15px;
+  height: 15px;
+}
+.am {
+  position: fixed;
+  z-index: 60;
+  width: 244px;
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  padding: 6px;
+  max-height: 70vh;
+  overflow: auto;
+}
+.am .ah {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mu);
+  font-weight: 600;
+  padding: 6px 10px 4px;
+}
+.am hr {
+  border: 0;
+  border-top: 1px solid var(--bd);
+  margin: 6px 0;
+}
+.am button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: none;
+  padding: 7px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.am button:hover {
+  background: var(--sf2);
+}
+.am button i {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c) 15%, var(--sf));
+  color: var(--c);
+  flex: none;
+}
+.am button svg {
+  width: 16px;
+  height: 16px;
+}
+.dragging {
+  opacity: 0.4;
+}
+#cs.dg-topic .cs.d0 > .cb2 {
+  grid-template-rows: 0fr;
+}
+/* Лінії вставки під час drag — абсолютні (position:absolute у .iz),
+   тому висоту самих слотів (.ins) НЕ чіпаємо: макет не зсувається. */
+#cs.dg .ins.ok.end:not(.t) {
+  display: block;
+}
+#cs.dg .ins.ok .iz {
+  display: flex;
+  opacity: 1;
+  height: 16px; /* зона скидання для слотів з нульовою висотою: ±8px від лінії */
+  margin-top: -8px;
+}
+/* слоти, що вже мають власну висоту (кінець списку, між темами) —
+   зона скидання = весь їхній бокс */
+#cs.dg .ins.ok.end .iz,
+#cs.dg .ins.ok.t:not(.f) .iz {
+  top: 0;
+  bottom: 0;
+  height: auto;
+  margin-top: 0;
+}
+#cs.dg .ins.ok .ib2 {
+  display: none;
+}
+#cs.dg .ins:not(.ok) .iz {
+  display: none;
+}
+#cs.dg .ins.ok .iz:before {
+  opacity: 0.45;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ac) 0 6px,
+    transparent 6px 10px
+  );
+}
+#cs.dg .ins.ok.over .iz:before {
+  opacity: 1;
+  height: 4px;
+  margin-top: -2px;
+  background: var(--ac);
+}
+#cs.dg .ins.ok.over .iz,
+#cs.dg .ins.ok.empty.over {
+  background: color-mix(in srgb, var(--ac) 12%, transparent);
+  border-radius: 6px;
+}

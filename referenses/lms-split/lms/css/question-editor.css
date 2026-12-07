@@ -1,0 +1,75 @@
+/* Редактор питання (qe-*) + спільний @media для сторінок тесту */
+/* редактор питання */
+.qe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 16px;
+  align-items: start;
+}
+.qe-pv {
+  position: sticky;
+  top: 12px;
+}
+.qe-a {
+  display: grid;
+  grid-template-columns: 1fr 120px 28px;
+  gap: 8px;
+  align-items: start;
+  padding: 10px;
+  border: 1px solid var(--bd);
+  border-radius: 12px;
+  background: var(--sf2);
+}
+.qe-a + .qe-a {
+  margin-top: 8px;
+}
+.qe-a .full {
+  grid-column: 1 / -1;
+}
+.qe-a textarea.inp,
+.qe-a input.inp {
+  background: var(--sf);
+}
+.qe-errs {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--bad) 10%, transparent);
+  color: var(--bad);
+  font-size: 13px;
+}
+.qe-errs ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.qe-bar {
+  position: sticky;
+  bottom: 12px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+@media (max-width: 1000px) {
+  .qz-set,
+  .qb,
+  .qe {
+    grid-template-columns: 1fr;
+  }
+  .qz-nav,
+  .qb-cats,
+  .qe-pv {
+    position: static;
+  }
+  .qz-nav {
+    display: flex;
+    overflow: auto;
+  }
+  .qz-types {
+    grid-template-columns: 1fr;
+  }
+}

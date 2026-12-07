@@ -1,0 +1,4805 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Чат — LMS</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+    <style>
+:root {
+        --bg: #f6f7fb;
+        --sf: #fff;
+        --sf2: #f1f3f9;
+        --bd: #e5e8f0;
+        --tx: #151a2d;
+        --mu: #6b7490;
+        --ac: #4f46e5;
+        --acs: #eef0ff;
+        --ok: #16a34a;
+        --bad: #dc2626;
+        --warn: #d97706;
+        --sh:
+          0 1px 2px rgba(20, 25, 50, 0.05), 0 4px 14px rgba(20, 25, 50, 0.05);
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+@media (prefers-color-scheme: dark) {
+:root:not([data-theme="light"]) {
+          --bg: #0d1020;
+          --sf: #161a2e;
+          --sf2: #1d2238;
+          --bd: #2a3050;
+          --tx: #e8ebf8;
+          --mu: #8e97b8;
+          --ac: #818cf8;
+          --acs: #23284a;
+          --sh: 0 1px 2px #0006;
+        }
+}
+:root[data-theme="dark"] {
+        --bg: #0d1020;
+        --sf: #161a2e;
+        --sf2: #1d2238;
+        --bd: #2a3050;
+        --tx: #e8ebf8;
+        --mu: #8e97b8;
+        --ac: #818cf8;
+        --acs: #23284a;
+        --sh: 0 1px 2px #0006;
+      }
+html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+* {
+        box-sizing: border-box;
+      }
+body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--tx);
+        font:
+          14px/1.45 Inter,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+      }
+button, input, select, textarea {
+        font: inherit;
+        color: inherit;
+      }
+a {
+        color: inherit;
+        text-decoration: none;
+      }
+svg.i {
+        width: 18px;
+        height: 18px;
+        flex: none;
+      }
+h1 {
+        font-size: 24px;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+h3 {
+        font-size: 15px;
+        margin: 0;
+      }
+.app {
+        display: grid;
+        grid-template-columns: 232px 1fr;
+        min-height: 100vh;
+      }
+aside.nv {
+        background: var(--sf);
+        border-right: 1px solid var(--bd);
+        padding: 16px 12px;
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100vh;
+        overflow: auto;
+      }
+.logo {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 4px 8px 16px;
+        font-weight: 700;
+      }
+.logo i {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-style: normal;
+        font-size: 13px;
+      }
+.logo small {
+        display: block;
+        color: var(--mu);
+        font-weight: 500;
+        font-size: 11px;
+      }
+nav a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        color: var(--mu);
+        font-weight: 500;
+        cursor: pointer;
+      }
+nav a:hover {
+        background: var(--sf2);
+        color: var(--tx);
+      }
+nav a.on {
+        background: var(--acs);
+        color: var(--ac);
+        font-weight: 600;
+      }
+main {
+        min-width: 0;
+        padding: 0 24px 48px;
+      }
+.top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 0 8px;
+      }
+.sp {
+        flex: 1;
+      }
+.mu {
+        color: var(--mu);
+      }
+.sm {
+        font-size: 12.5px;
+      }
+.crumb {
+        color: var(--mu);
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+.crumb b {
+        color: var(--tx);
+        font-weight: 600;
+      }
+.crumb a:hover {
+        color: var(--ac);
+      }
+.ib {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        color: var(--mu);
+      }
+.row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+.inp, select.inp, textarea.inp {
+        width: 100%;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 0 12px;
+        height: 38px;
+        outline: 0;
+      }
+textarea.inp {
+        height: auto;
+        padding: 10px 12px;
+        resize: vertical;
+      }
+.inp:focus {
+        border-color: var(--ac);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 18%, transparent);
+      }
+.md {
+        background: var(--sf);
+        border-radius: 18px;
+        padding: 22px;
+        max-width: 420px;
+        width: 100%;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      }
+.lbl {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--mu);
+        padding: 14px 10px 6px;
+        font-weight: 600;
+      }
+.app.hide {
+        grid-template-columns: 1fr;
+      }
+.app.hide aside.nv {
+        display: none;
+      }
+.rv main {
+        padding: 0;
+        height: 100vh;
+        height: calc(
+          100dvh - env(safe-area-inset-top, 0px) -
+            env(safe-area-inset-bottom, 0px)
+        );
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+.rv #v {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+.rv .top {
+        padding: 8px 16px;
+        flex: none;
+      }
+.ib:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+@media (max-width: 900px) {
+.rv main {
+          height: auto;
+          min-height: 100vh;
+        }
+}
+@media (max-width: 820px) {
+.app.open aside.nv {
+          display: block;
+          position: fixed;
+          left: 0;
+          top: 0;
+          bottom: 0;
+          width: 264px;
+          z-index: 35;
+          box-shadow: 12px 0 40px rgba(0, 0, 0, 0.3);
+        }
+}
+@media (max-width: 820px) {
+.app {
+          grid-template-columns: 1fr;
+        }
+aside.nv {
+          display: none;
+        }
+main {
+          padding: 0 12px 40px;
+        }
+}
+
+      /* =====================================================================
+         ЧАТ — власні стилі. УСІ класи мають префікс .lc- (LMS chat), id — lc*,
+         щоб не перетинатися зі стилями інших сторінок системи.
+         ===================================================================== */
+      .lc-nbd,
+      .lc-cbd {
+        font-style: normal;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 9px;
+        background: var(--ac);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 18px;
+        text-align: center;
+      }
+      .lc-nbd {
+        margin-left: auto;
+      }
+      .lc-nbd[hidden],
+      .lc-cbd[hidden] {
+        display: none;
+      }
+      #lcHdrBtn {
+        position: relative;
+      }
+      #lcHdrBtn .lc-cbd {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        box-shadow: 0 0 0 2px var(--bg);
+      }
+      .lc-ib {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        color: var(--mu);
+        flex: none;
+        padding: 0;
+      }
+      .lc-ib:hover {
+        color: var(--ac);
+      }
+      .lc-btn {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .lc-btn:hover {
+        background: var(--sf2);
+      }
+      .lc-btn.lc-p {
+        background: var(--ac);
+        border-color: var(--ac);
+        color: #fff;
+      }
+      .lc-btn.lc-p:hover {
+        filter: brightness(1.08);
+      }
+      .lc-btn.lc-dng {
+        color: #ef4444;
+      }
+      .lc-btn.lc-p.lc-dng {
+        background: #ef4444;
+        border-color: #ef4444;
+        color: #fff;
+      }
+      .lc-btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+        filter: none;
+      }
+      .lc-root {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 340px 1fr;
+        background: var(--sf);
+        border-top: 1px solid var(--bd);
+      }
+      .lc-side {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        border-right: 1px solid var(--bd);
+      }
+      .lc-side .inp {
+        width: auto;
+      }
+      .lc-lh {
+        padding: 14px 16px 8px;
+        flex: none;
+      }
+      .lc-lh h2 {
+        margin: 0;
+      }
+      .lc-side .lc-sr {
+        margin: 0 12px 8px;
+        flex: none;
+      }
+      .lc-fs {
+        display: flex;
+        gap: 4px;
+        padding: 0 12px 8px;
+        flex: none;
+        overflow: auto;
+        scrollbar-width: none;
+      }
+      .lc-fs button {
+        border: 0;
+        background: none;
+        color: var(--mu);
+        font-weight: 600;
+        font-size: 13px;
+        padding: 6px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        white-space: nowrap;
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .lc-fs button:hover {
+        background: var(--sf2);
+        color: var(--tx);
+      }
+      .lc-fs button.lc-on {
+        background: var(--acs);
+        color: var(--ac);
+      }
+      .lc-fs .lc-cbd {
+        height: 16px;
+        min-width: 16px;
+        line-height: 16px;
+        font-size: 10px;
+        padding: 0 4px;
+      }
+      .lc-list {
+        flex: 1;
+        overflow: auto;
+        border-top: 1px solid var(--bd);
+      }
+      .lc-none {
+        padding: 30px 16px;
+        text-align: center;
+        color: var(--mu);
+      }
+      .lc-row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 9px 12px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .lc-row:hover {
+        background: var(--sf2);
+      }
+      .lc-row.lc-cur {
+        background: var(--acs);
+      }
+      .lc-row .lc-m {
+        flex: 1;
+        min-width: 0;
+      }
+      .lc-row .lc-m b,
+      .lc-row .lc-m > span {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .lc-row .lc-m > span {
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .lc-row .lc-m .lc-dr {
+        display: inline;
+        color: #ef4444;
+      }
+      .lc-ln {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .lc-ln b {
+        flex: 0 1 auto;
+        min-width: 0;
+      }
+      .lc-ln svg {
+        width: 13px;
+        height: 13px;
+        color: var(--mu);
+        flex: none;
+      }
+      .lc-row .lc-r {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+        flex: none;
+        min-width: 38px;
+        font-size: 12px;
+        color: var(--mu);
+      }
+      .lc-tl {
+        display: flex;
+        gap: 3px;
+        align-items: center;
+      }
+      .lc-r .lc-cbd.lc-q {
+        background: var(--mu);
+      }
+      .lc-r svg {
+        width: 14px;
+        height: 14px;
+      }
+      .lc-avw {
+        position: relative;
+        flex: none;
+      }
+      .lc-od {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #22c55e;
+        border: 2px solid var(--sf);
+      }
+      .lc-row.lc-cur .lc-od {
+        border-color: var(--acs);
+      }
+      .lc-av {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        flex: none;
+        color: #fff;
+        font-weight: 700;
+        font-size: 15px;
+        background: var(--c, var(--ac));
+      }
+      .lc-av.lc-s {
+        width: 30px;
+        height: 30px;
+        font-size: 11px;
+      }
+      .lc-pane {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        background: var(--bg);
+        position: relative;
+      }
+      .lc-emp {
+        margin: auto;
+        text-align: center;
+        color: var(--mu);
+        display: grid;
+        gap: 10px;
+        justify-items: center;
+      }
+      .lc-emp svg {
+        width: 56px;
+        height: 56px;
+        stroke-width: 1.2;
+        opacity: 0.6;
+      }
+      .lc-hd {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 8px 16px;
+        background: var(--sf);
+        border-bottom: 1px solid var(--bd);
+        flex: none;
+        min-height: 60px;
+      }
+      .lc-hd .lc-av {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+      }
+      .lc-hd .lc-hm {
+        min-width: 0;
+        flex: 1;
+      }
+      .lc-hd .lc-hm b {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .lc-hd .lc-hm span {
+        font-size: 12.5px;
+        color: var(--mu);
+      }
+      .lc-hd .lc-hm span.lc-on {
+        color: var(--ac);
+      }
+      .lc-hd .lc-bk {
+        display: none;
+      }
+      .lc-hd .lc-sp {
+        flex: 1;
+      }
+      .lc-fw {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        background-image: url("Seamless Blue Education Icon Pattern.png");
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        padding-bottom: 80px;
+      }
+      .lc-feed {
+        position: relative;
+        flex: 1;
+        overflow: auto;
+        padding: 12px 16px 8px;
+        display: flex;
+        flex-direction: column;
+        max-width: 696px;
+        margin: 0 auto;
+      }
+      .lc-feed:before {
+        content: "";
+        margin-bottom: auto;
+      }
+      .lc-dsp {
+        display: flex;
+        justify-content: center;
+        margin: 10px 0 4px;
+      }
+      .lc-dsp span {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        color: var(--mu);
+        font-size: 12px;
+        font-weight: 600;
+        padding: 2px 12px;
+        border-radius: 12px;
+      }
+      .lc-unr {
+        margin: 10px -16px;
+        padding: 4px 0;
+        text-align: center;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ac);
+        background: var(--acs);
+      }
+      .lc-mg {
+        position: relative;
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        margin-top: 2px;
+      }
+      .lc-mg.lc-f {
+        margin-top: 8px;
+      }
+      .lc-mg.lc-out {
+        justify-content: flex-end;
+      }
+      .lc-slot {
+        width: 30px;
+        flex: none;
+      }
+      .lc-bub {
+        position: relative;
+        display: flow-root;
+        max-width: min(540px, 78%);
+        padding: 6px 10px 5px;
+        border-radius: 14px;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        word-break: break-word;
+        min-width: 0;
+      }
+      .lc-mg.lc-out .lc-bub {
+        /* background: color-mix(in srgb, var(--ac) 14%, var(--sf));
+        border-color: color-mix(in srgb, var(--ac) 22%, var(--bd)); */
+        background: color-mix(in srgb, rgb(0, 70, 224) 14%, var(--sf));
+        border-color: color-mix(in srgb, rgb(0, 70, 224) 22%, var(--bd));
+      }
+      .lc-mg.lc-in.lc-l .lc-bub {
+        border-bottom-left-radius: 4px;
+      }
+      .lc-mg.lc-out.lc-l .lc-bub {
+        border-bottom-right-radius: 4px;
+      }
+      .lc-nn {
+        display: block;
+        font-weight: 700;
+        font-size: 13px;
+        margin-bottom: 1px;
+      }
+      .lc-tx {
+        white-space: pre-wrap;
+      }
+      .lc-mt {
+        float: right;
+        margin: 6px 0 -2px 10px;
+        font-size: 11.5px;
+        color: var(--mu);
+        display: inline-flex;
+        gap: 3px;
+        align-items: center;
+        line-height: 1;
+      }
+      .lc-tk {
+        display: inline-flex;
+      }
+      .lc-tk svg {
+        width: 15px;
+        height: 15px;
+        stroke-width: 2.2;
+      }
+      .lc-tk.lc-rd {
+        color: var(--ac);
+      }
+      .lc-ft {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        justify-content: space-between;
+        margin-top: 4px;
+      }
+      .lc-ft .lc-mt {
+        float: none;
+        margin: 0;
+        flex: none;
+      }
+      .lc-rxs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .lc-rx {
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+        background: var(--sf2);
+        border-radius: 12px;
+        padding: 1px 8px;
+        font-size: 13px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .lc-rx:hover {
+        filter: brightness(0.95);
+      }
+      .lc-rx.lc-me {
+        background: var(--ac);
+        color: #fff;
+      }
+      .lc-fwd {
+        color: var(--ac);
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 2px;
+      }
+      .lc-rq {
+        border-left: 3px solid var(--c, var(--ac));
+        background: color-mix(in srgb, var(--c, var(--ac)) 10%, transparent);
+        border-radius: 4px 8px 8px 4px;
+        padding: 2px 8px;
+        margin: 2px 0 4px;
+        font-size: 13px;
+        min-width: 120px;
+        cursor: pointer;
+      }
+      .lc-rq b {
+        display: block;
+        color: var(--c, var(--ac));
+      }
+      .lc-rq span {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--mu);
+      }
+      .lc-cx {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 8px 10px;
+        margin: 2px 0 6px;
+      }
+      .lc-cx > i {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: grid;
+        place-items: center;
+        flex: none;
+        background: var(--acs);
+        color: var(--ac);
+      }
+      .lc-cx .lc-cm {
+        min-width: 0;
+        flex: 1;
+      }
+      .lc-cx .lc-cm small {
+        display: block;
+        color: var(--mu);
+        font-size: 12px;
+      }
+      .lc-cx .lc-cm b {
+        display: block;
+        font-size: 13px;
+      }
+      .lc-go {
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+        color: var(--ac);
+        font-weight: 600;
+        font-size: 12.5px;
+        margin-top: 2px;
+      }
+      .lc-go:hover {
+        text-decoration: underline;
+      }
+      .lc-go svg {
+        width: 13px;
+        height: 13px;
+      }
+      .lc-sy {
+        display: flex;
+        justify-content: center;
+        margin: 10px 0;
+      }
+      .lc-sy .lc-cx {
+        margin: 0;
+        min-width: 280px;
+        max-width: 420px;
+        box-shadow: 0 1px 3px rgba(20, 25, 50, 0.08);
+      }
+      .lc-vo {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        min-width: 220px;
+        padding: 2px 0;
+      }
+      .lc-pl {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--ac);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        flex: none;
+        cursor: pointer;
+      }
+      .lc-pl svg {
+        width: 16px;
+        height: 16px;
+        fill: currentColor;
+        margin-left: 2px;
+      }
+      .lc-wv {
+        display: flex;
+        gap: 2px;
+        align-items: center;
+        height: 26px;
+        flex: 1;
+      }
+      .lc-wv i {
+        flex: 1;
+        min-width: 2px;
+        border-radius: 2px;
+        background: var(--ac);
+        opacity: 0.55;
+      }
+      .lc-du {
+        font-size: 12px;
+        color: var(--mu);
+        flex: none;
+      }
+      .lc-del {
+        color: var(--mu);
+        font-style: italic;
+      }
+      /* дії при наведенні на повідомлення */
+      .lc-act {
+        display: flex;
+        gap: 3px;
+        align-self: center;
+        opacity: 0;
+        transition: opacity 0.12s;
+      }
+      .lc-mg:hover .lc-act {
+        opacity: 1;
+      }
+      .lc-act button {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        color: var(--mu);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        padding: 0;
+      }
+      .lc-act button:hover {
+        color: var(--ac);
+        border-color: var(--ac);
+      }
+      .lc-act svg {
+        width: 15px;
+        height: 15px;
+      }
+      @media (hover: none) {
+        .lc-act {
+          display: none;
+        }
+      }
+      /* підсвітка після переходу до оригіналу */
+      .lc-mg.lc-hl .lc-bub {
+        animation: lc-fl 1.4s ease-out;
+      }
+      @keyframes lc-fl {
+        0%,
+        55% {
+          box-shadow: 0 0 0 4px color-mix(in srgb, var(--ac) 45%, transparent);
+        }
+        100% {
+          box-shadow: 0 0 0 0 transparent;
+        }
+      }
+      /* режим вибору кількох повідомлень */
+      .lc-ck {
+        display: none;
+        position: absolute;
+        left: 4px;
+        bottom: 6px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid var(--bd);
+        background: var(--sf);
+        color: transparent;
+        place-items: center;
+      }
+      .lc-ck svg {
+        width: 13px;
+        height: 13px;
+        stroke-width: 3.2;
+      }
+      .lc-selmode .lc-mg {
+        padding-left: 34px;
+        cursor: pointer;
+        user-select: none;
+      }
+      .lc-selmode .lc-ck {
+        display: grid;
+      }
+      .lc-selmode .lc-act {
+        display: none;
+      }
+      .lc-mg.lc-pick {
+        background: color-mix(in srgb, var(--ac) 10%, transparent);
+        margin-left: -16px;
+        margin-right: -16px;
+        padding-right: 16px;
+      }
+      .lc-selmode .lc-mg.lc-pick {
+        padding-left: 50px;
+      }
+      .lc-selmode .lc-mg.lc-pick .lc-ck {
+        left: 20px;
+      }
+      .lc-mg.lc-pick .lc-ck {
+        background: var(--ac);
+        border-color: var(--ac);
+        color: #fff;
+      }
+      .lc-jb {
+        position: absolute;
+        right: 18px;
+        bottom: 14px;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        color: var(--mu);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        box-shadow: 0 4px 14px rgba(20, 25, 50, 0.18);
+        z-index: 3;
+      }
+      .lc-jb[hidden] {
+        display: none;
+      }
+      .lc-jb:hover {
+        color: var(--ac);
+      }
+      .lc-jb .lc-cbd {
+        position: absolute;
+        top: -8px;
+        right: -4px;
+        box-shadow: 0 0 0 2px var(--bg);
+      }
+      /* композер */
+      .lc-cmw {
+        /* position: relative; */
+        padding: 8px;
+        background: var(--sf);
+        border-top: 1px solid var(--bd);
+        flex: none;
+        position: absolute;
+        bottom: 10px;
+        width: 696px;
+        border-radius: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+      .lc-cmp {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        max-width: 696px;
+        margin: 0 auto;
+      }
+      .lc-cmp textarea {
+        flex: 1;
+        resize: none;
+        border: 1px solid var(--bd);
+        border-radius: 20px;
+        padding: 9px 16px;
+        background: var(--sf2);
+        outline: 0;
+        max-height: 140px;
+        line-height: 1.4;
+        display: block;
+        overflow: hidden;
+      }
+      .lc-cmp textarea:focus {
+        border-color: var(--ac);
+      }
+      .lc-emb {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 0;
+        background: none;
+      }
+      .lc-snd {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--ac);
+        color: #fff;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        flex: none;
+      }
+      .lc-snd svg {
+        width: 19px;
+        height: 19px;
+        margin: 0 2px 0 -2px;
+      }
+      .lc-snd:disabled {
+        background: var(--sf2);
+        color: var(--mu);
+        cursor: default;
+      }
+      .lc-rep {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        max-width: 860px;
+        margin: 0 auto 8px;
+        padding: 2px 4px 2px 10px;
+        border-left: 3px solid var(--c, var(--ac));
+      }
+      .lc-rep > svg {
+        width: 20px;
+        height: 20px;
+        color: var(--ac);
+        flex: none;
+      }
+      .lc-rep .lc-rm {
+        flex: 1;
+        min-width: 0;
+        font-size: 13px;
+      }
+      .lc-rep .lc-rm b {
+        display: block;
+        color: var(--c, var(--ac));
+      }
+      .lc-rep .lc-rm span {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        color: var(--mu);
+      }
+      /* смайли */
+      .lc-emo {
+        position: absolute;
+        left: 14px;
+        bottom: calc(100% + 6px);
+        width: 340px;
+        max-width: calc(100% - 28px);
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        z-index: 8;
+        overflow: hidden;
+      }
+      .lc-emo[hidden] {
+        display: none;
+      }
+      .lc-et {
+        display: flex;
+        border-bottom: 1px solid var(--bd);
+        padding: 4px;
+        gap: 2px;
+      }
+      .lc-et button {
+        flex: 1;
+        border: 0;
+        background: none;
+        border-radius: 8px;
+        padding: 5px 0;
+        font-size: 19px;
+        cursor: pointer;
+        filter: grayscale(1);
+        opacity: 0.7;
+      }
+      .lc-et button.lc-on {
+        background: var(--acs);
+        filter: none;
+        opacity: 1;
+      }
+      .lc-eg {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        padding: 6px;
+        height: 220px;
+        overflow: auto;
+        align-content: start;
+      }
+      .lc-eg button {
+        border: 0;
+        background: none;
+        font-size: 23px;
+        padding: 4px 0;
+        border-radius: 8px;
+        cursor: pointer;
+        line-height: 1.2;
+      }
+      .lc-eg button:hover {
+        background: var(--sf2);
+      }
+      .lc-eg .lc-et2 {
+        grid-column: 1 / -1;
+        font-size: 12px;
+        color: var(--mu);
+        font-weight: 600;
+        padding: 4px 6px;
+      }
+      /* контекстне меню та модальне вікно */
+      .lc-menu {
+        position: fixed;
+        z-index: 70;
+        width: 240px;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        padding: 6px;
+        max-height: 80vh;
+        overflow: auto;
+      }
+      .lc-menu button {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: none;
+        padding: 7px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      .lc-menu button:hover {
+        background: var(--sf2);
+      }
+      .lc-menu button i {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        background: color-mix(in srgb, var(--c) 15%, var(--sf));
+        color: var(--c);
+        flex: none;
+      }
+      .lc-menu button svg {
+        width: 16px;
+        height: 16px;
+      }
+      .lc-menu .lc-dng {
+        color: #ef4444;
+      }
+      .lc-menu .lc-rrow {
+        display: flex;
+        justify-content: space-between;
+        gap: 2px;
+        padding: 0 0 6px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .lc-menu .lc-rrow button {
+        width: auto;
+        padding: 3px 5px;
+        font-size: 21px;
+        border-radius: 50%;
+        line-height: 1.2;
+        justify-content: center;
+      }
+      .lc-menu .lc-rrow button.lc-on {
+        background: var(--acs);
+      }
+      .lc-menu .lc-rrow.lc-only {
+        border: 0;
+        margin: 0;
+        padding: 0;
+      }
+      .lc-mbg {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        background: rgba(10, 14, 30, 0.5);
+        display: grid;
+        place-items: center;
+        padding: 16px;
+      }
+      .lc-mod {
+        width: 420px;
+        max-width: 100%;
+        max-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 16px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        overflow: hidden;
+      }
+      .lc-mh {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px 8px;
+      }
+      .lc-mh b {
+        flex: 1;
+        font-size: 17px;
+      }
+      .lc-mb {
+        padding: 4px 16px 14px;
+        color: var(--mu);
+      }
+      .lc-mod .lc-sr2 {
+        margin: 0 16px 8px;
+      }
+      .lc-ml {
+        flex: 1;
+        overflow: auto;
+        min-height: 120px;
+        border-top: 1px solid var(--bd);
+      }
+      .lc-ml .lc-row .lc-ck {
+        position: static;
+        display: grid;
+        flex: none;
+      }
+      .lc-ml .lc-row.lc-pick .lc-ck {
+        background: var(--ac);
+        border-color: var(--ac);
+        color: #fff;
+      }
+      .lc-mf {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-top: 1px solid var(--bd);
+      }
+      .lc-mf .lc-mn {
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .lc-mf .lc-mbtns {
+        display: flex;
+        gap: 8px;
+      }
+      @media (max-width: 900px) {
+        .lc-root {
+          grid-template-columns: 1fr;
+          height: calc(100dvh - 56px);
+        }
+        .lc-root .lc-pane {
+          display: none;
+        }
+        .lc-root.lc-op .lc-side {
+          display: none;
+        }
+        .lc-root.lc-op .lc-pane {
+          display: flex;
+        }
+        .lc-hd .lc-bk {
+          display: grid;
+        }
+        .lc-bub {
+          max-width: 86%;
+        }
+      }
+
+      /* ===== етап 4: голосові повідомлення ===== */
+      .lc-wv {
+        cursor: pointer;
+      }
+      .lc-wv i.lc-pd {
+        opacity: 1;
+      }
+      .lc-pl.lc-pause svg {
+        margin-left: 0;
+      }
+      .lc-spd {
+        flex: none;
+        border: 0;
+        border-radius: 10px;
+        padding: 2px 7px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--ac);
+        background: color-mix(in srgb, var(--ac) 14%, var(--sf));
+        cursor: pointer;
+      }
+      .lc-spd[hidden] {
+        display: none;
+      }
+      .lc-rec {
+        display: none;
+        flex: 1;
+        min-width: 0;
+        align-items: center;
+        gap: 10px;
+        height: 40px;
+        padding: 0 6px;
+      }
+      .lc-recording .lc-rec {
+        display: flex;
+      }
+      .lc-recording .lc-cmp > textarea,
+      .lc-recording .lc-emb {
+        display: none;
+      }
+      .lc-rec .lc-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #ef4444;
+        flex: none;
+        animation: lc-bl 1s infinite;
+      }
+      @keyframes lc-bl {
+        50% {
+          opacity: 0.25;
+        }
+      }
+      .lc-rec .lc-tm {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        min-width: 38px;
+      }
+      .lc-rec .lc-live {
+        flex: 1;
+        min-width: 0;
+        height: 26px;
+        display: flex;
+        gap: 2px;
+        align-items: center;
+        justify-content: flex-end;
+        overflow: hidden;
+      }
+      .lc-live i {
+        width: 3px;
+        flex: none;
+        min-height: 3px;
+        border-radius: 2px;
+        background: var(--ac);
+      }
+      .lc-rec .lc-hint {
+        color: var(--mu);
+        font-size: 13px;
+        white-space: nowrap;
+      }
+      .lc-rec .lc-hc,
+      .lc-rec .lc-rc {
+        display: none;
+      }
+      .lc-locked .lc-rc {
+        display: grid;
+        border: 0;
+      }
+      .lc-locked .lc-hint {
+        display: none;
+      }
+      .lc-cancel .lc-hint {
+        display: none;
+      }
+      .lc-cancel .lc-hint.lc-hc {
+        display: inline;
+        color: #ef4444;
+      }
+      .lc-recording:not(.lc-locked) .lc-snd {
+        background: #ef4444;
+        animation: lc-pulse 1.2s infinite;
+      }
+      @keyframes lc-pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5);
+        }
+        100% {
+          box-shadow: 0 0 0 14px rgba(239, 68, 68, 0);
+        }
+      }
+      .lc-snd {
+        touch-action: none;
+      }
+      .lc-snd svg {
+        margin: 0;
+      }
+      /* ===== етап 5: нові чати та групи ===== */
+      .lc-lh {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .lc-hi {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        flex: 1;
+        min-width: 0;
+        cursor: pointer;
+      }
+      .lc-sy .lc-pill {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        color: var(--mu);
+        font-size: 12.5px;
+        padding: 3px 12px;
+        border-radius: 12px;
+      }
+      .lc-ng {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 0 16px 8px;
+      }
+      .lc-ng input {
+        flex: 1;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 9px 12px;
+        background: var(--sf2);
+        outline: 0;
+      }
+      .lc-ng input:focus {
+        border-color: var(--ac);
+      }
+      .lc-sw {
+        display: flex;
+        gap: 8px;
+        padding: 0 16px 10px;
+      }
+      .lc-sw button {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 0;
+        padding: 0;
+        background: var(--c);
+        cursor: pointer;
+      }
+      .lc-sw button.lc-on {
+        box-shadow: 0 0 0 2px var(--sf), 0 0 0 4px var(--c);
+      }
+      .lc-pf {
+        padding: 0 12px 8px;
+      }
+      .lc-qs {
+        margin: 0 16px 8px;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        padding: 6px 8px;
+        max-height: 150px;
+        overflow: auto;
+      }
+      .lc-qs h4 {
+        margin: 2px 0 4px;
+        font-size: 11px;
+        color: var(--mu);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .lc-qn {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        padding-left: calc(var(--d) * 18px);
+      }
+      .lc-qc {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 14px;
+        padding: 3px 10px;
+        margin: 2px 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .lc-qc small {
+        color: var(--mu);
+        font-weight: 500;
+      }
+      .lc-qc.lc-on {
+        background: var(--ac);
+        border-color: var(--ac);
+        color: #fff;
+      }
+      .lc-qc.lc-on small {
+        color: #fff;
+        opacity: 0.8;
+      }
+      .lc-qc.lc-part {
+        border-color: var(--ac);
+        color: var(--ac);
+        background: var(--acs);
+      }
+      .lc-qx {
+        border: 0;
+        background: none;
+        color: var(--mu);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        padding: 0;
+      }
+      .lc-qx svg {
+        width: 14px;
+        height: 14px;
+      }
+      .lc-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 0 16px 8px;
+        max-height: 72px;
+        overflow: auto;
+      }
+      .lc-chips:empty {
+        display: none;
+      }
+      .lc-sc {
+        display: inline-flex;
+        gap: 4px;
+        align-items: center;
+        background: var(--acs);
+        color: var(--ac);
+        border-radius: 14px;
+        padding: 2px 6px 2px 10px;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .lc-sc svg {
+        width: 12px;
+        height: 12px;
+      }
+      .lc-ml .lc-grp {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 10px 12px;
+        cursor: pointer;
+        color: var(--ac);
+        font-weight: 600;
+      }
+      .lc-ml .lc-grp:hover {
+        background: var(--sf2);
+      }
+      .lc-grp i {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--acs);
+      }
+      .lc-sec {
+        padding: 8px 16px 4px;
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--mu);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .lc-info {
+        padding: 4px 16px 14px;
+        display: grid;
+        gap: 10px;
+      }
+      .lc-big {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        text-align: center;
+      }
+      .lc-big .lc-av {
+        width: 84px;
+        height: 84px;
+        font-size: 28px;
+      }
+      .lc-ttl {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        justify-content: center;
+      }
+      .lc-fact {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .lc-fact span {
+        color: var(--mu);
+      }
+      .lc-acts {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .lc-mem {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 6px 16px;
+      }
+      .lc-mem .lc-m {
+        flex: 1;
+        min-width: 0;
+      }
+      .lc-mem .lc-m b,
+      .lc-mem .lc-m span {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .lc-mem .lc-m span {
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .lc-own {
+        font-size: 11px;
+        color: var(--ac);
+        font-weight: 700;
+      }
+      .lc-mem button {
+        border: 0;
+        background: none;
+        color: var(--mu);
+        cursor: pointer;
+      }
+      .lc-mem button:hover {
+        color: #ef4444;
+      }
+      .lc-mem button svg {
+        width: 16px;
+        height: 16px;
+      }
+      /* ===== етап 7: присутність, сповіщення, пошук, анімації, доступність ===== */
+      .lc-root :focus-visible,
+      .lc-mbg :focus-visible,
+      .lc-menu :focus-visible {
+        outline: 2px solid var(--ac);
+        outline-offset: 2px;
+      }
+      .lc-mg:focus-within .lc-act {
+        opacity: 1;
+      }
+      .lc-typ,
+      .lc-typt {
+        color: var(--ac);
+      }
+      .lc-typ i {
+        display: inline-block;
+        width: 4px;
+        height: 4px;
+        margin-left: 2px;
+        border-radius: 50%;
+        background: currentColor;
+        animation: lc-dot 1.2s infinite;
+      }
+      .lc-typ i:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .lc-typ i:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      @keyframes lc-dot {
+        0%,
+        60%,
+        100% {
+          opacity: 0.25;
+          transform: translateY(0);
+        }
+        30% {
+          opacity: 1;
+          transform: translateY(-2px);
+        }
+      }
+      .lc-hit mark {
+        background: color-mix(in srgb, var(--ac) 25%, transparent);
+        color: inherit;
+        border-radius: 3px;
+      }
+      .lc-more {
+        text-align: center;
+        color: var(--ac);
+        font-weight: 600;
+        font-size: 13px;
+        padding: 8px;
+        cursor: pointer;
+      }
+      .lc-more:hover {
+        text-decoration: underline;
+      }
+      .lc-pr {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        margin: 0 12px 8px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: var(--acs);
+        font-size: 13px;
+      }
+      .lc-pr div {
+        flex: 1;
+      }
+      .lc-pr svg {
+        width: 18px;
+        height: 18px;
+        color: var(--ac);
+        flex: none;
+      }
+      #lcToasts {
+        position: fixed;
+        top: 14px;
+        right: 14px;
+        z-index: 90;
+        display: grid;
+        gap: 8px;
+        width: min(340px, calc(100vw - 28px));
+      }
+      .lc-bn {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 14px;
+        padding: 10px 12px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        cursor: pointer;
+        animation: lc-slide 0.2s ease-out;
+      }
+      .lc-bn .lc-m {
+        min-width: 0;
+        flex: 1;
+      }
+      .lc-bn b,
+      .lc-bn span {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .lc-bn span {
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .lc-bn .lc-av {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+      }
+      @keyframes lc-slide {
+        from {
+          opacity: 0;
+          transform: translateX(24px);
+        }
+      }
+      @keyframes lc-pop {
+        from {
+          opacity: 0;
+          transform: scale(0.96);
+        }
+      }
+      @keyframes lc-fade {
+        from {
+          opacity: 0;
+        }
+      }
+      @keyframes lc-msg {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+      .lc-mg.lc-new {
+        animation: lc-msg 0.18s ease-out;
+      }
+      .lc-mbg {
+        animation: lc-fade 0.15s;
+      }
+      .lc-mod {
+        animation: lc-pop 0.18s ease-out;
+      }
+      .lc-menu {
+        animation: lc-pop 0.12s ease-out;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .lc-mg.lc-new,
+        .lc-mbg,
+        .lc-mod,
+        .lc-menu,
+        .lc-bn,
+        .lc-typ i,
+        .lc-rec .lc-dot,
+        .lc-recording .lc-snd {
+          animation: none !important;
+        }
+      }
+      /* ===== широке вікно «Нова група / Додати учасників» ===== */
+      .lc-mod.lc-wide {
+        width: 980px;
+        height: min(740px, 100%);
+        max-height: 100%;
+      }
+      .lc-wide .lc-mh {
+        padding: 12px 20px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .lc-wide .lc-mf {
+        padding: 10px 20px;
+      }
+      .lc-wb {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(300px, 5fr) 6fr;
+      }
+      .lc-wl {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding: 16px 18px;
+        min-height: 0;
+        overflow-y: auto;
+        background: var(--sf2);
+        border-right: 1px solid var(--bd);
+      }
+      .lc-wr2 {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding: 16px 20px 0;
+      }
+      .lc-wid {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .lc-wav {
+        width: 56px;
+        height: 56px;
+        font-size: 20px;
+        transition: background 0.2s;
+      }
+      .lc-wf {
+        flex: 1;
+        min-width: 0;
+        height: 44px;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        padding: 0 14px;
+        background: var(--sf);
+        color: var(--tx);
+        outline: 0;
+      }
+      .lc-wf:focus {
+        border-color: var(--ac);
+        box-shadow: 0 0 0 2px var(--acs);
+      }
+      .lc-wl .lc-sw {
+        padding: 14px 0 0;
+        flex-wrap: wrap;
+      }
+      .lc-wl .lc-sw button {
+        width: 26px;
+        height: 26px;
+      }
+      .lc-qd summary,
+      .lc-wlab {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--mu);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .lc-qd summary {
+        cursor: pointer;
+        list-style: none;
+        padding: 2px 0 8px;
+      }
+      .lc-qd summary::-webkit-details-marker {
+        display: none;
+      }
+      .lc-qd summary:after {
+        content: "▾";
+        margin-left: 6px;
+      }
+      .lc-qd:not([open]) summary:after {
+        content: "▸";
+      }
+      .lc-qd .lc-qn {
+        padding-left: calc(var(--d) * 22px);
+      }
+      .lc-qd .lc-qc {
+        min-height: 34px;
+        padding: 0 14px;
+        font-size: 13.5px;
+        border-radius: 17px;
+      }
+      .lc-qd .lc-qx {
+        width: 32px;
+        height: 32px;
+      }
+      .lc-wsel {
+        flex: 1;
+        min-height: 120px;
+        display: flex;
+        flex-direction: column;
+      }
+      .lc-wlab {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .lc-lk {
+        border: 0;
+        background: none;
+        color: var(--ac);
+        font-weight: 600;
+        font-size: 12px;
+        padding: 2px 4px;
+        border-radius: 6px;
+        cursor: pointer;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      .lc-lk:hover {
+        text-decoration: underline;
+      }
+      .lc-lk[hidden] {
+        display: none;
+      }
+      .lc-chips2 {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        gap: 6px;
+        padding: 10px;
+        border: 1px dashed var(--bd);
+        border-radius: 12px;
+        background: var(--sf);
+      }
+      .lc-emptyc {
+        margin: auto;
+        text-align: center;
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .lc-sc button {
+        border: 0;
+        background: none;
+        color: inherit;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        cursor: pointer;
+      }
+      .lc-sc button:hover {
+        background: color-mix(in srgb, var(--ac) 20%, transparent);
+      }
+      .lc-wsr {
+        position: relative;
+      }
+      .lc-wsr svg {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 16px;
+        height: 16px;
+        color: var(--mu);
+      }
+      .lc-wsr input {
+        width: 100%;
+        height: 42px;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        padding: 0 14px 0 40px;
+        background: var(--sf2);
+        color: var(--tx);
+        outline: 0;
+      }
+      .lc-wsr input:focus {
+        border-color: var(--ac);
+      }
+      .lc-wt {
+        display: flex;
+        gap: 4px;
+        margin-top: 12px;
+        border-bottom: 1px solid var(--bd);
+        overflow-x: auto;
+      }
+      .lc-wt button {
+        border: 0;
+        background: none;
+        padding: 10px 12px;
+        color: var(--mu);
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+      }
+      .lc-wt button.lc-on {
+        color: var(--ac);
+        border-color: var(--ac);
+      }
+      .lc-wls {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        margin: 0 -20px;
+        padding: 0 20px 12px;
+      }
+      .lc-ws {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: var(--sf);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0 6px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--mu);
+      }
+      .lc-wr {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 10px;
+        margin: 0 -10px;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .lc-wr:hover {
+        background: var(--sf2);
+      }
+      .lc-wr input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .lc-wck {
+        flex: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 1.5px solid var(--bd);
+        display: grid;
+        place-items: center;
+        color: transparent;
+        transition: 0.15s;
+      }
+      .lc-wck svg {
+        width: 13px;
+        height: 13px;
+        stroke-width: 3;
+      }
+      .lc-wr input:checked ~ .lc-wck {
+        background: var(--ac);
+        border-color: var(--ac);
+        color: #fff;
+      }
+      .lc-wr input:focus-visible ~ .lc-wck {
+        outline: 2px solid var(--ac);
+        outline-offset: 2px;
+      }
+      .lc-wr .lc-av {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+      }
+      .lc-wr .lc-m {
+        min-width: 0;
+        flex: 1;
+      }
+      .lc-wr .lc-m b {
+        display: block;
+        font-weight: 600;
+      }
+      .lc-wr .lc-m span {
+        display: block;
+        color: var(--mu);
+        font-size: 13px;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+      .lc-wn {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+      }
+      .lc-wn small {
+        color: var(--mu);
+        font-size: 12.5px;
+      }
+      .lc-wn small:empty {
+        display: none;
+      }
+      @media (max-width: 760px) {
+        .lc-mbg:has(.lc-wide) {
+          padding: 0;
+        }
+        .lc-mod.lc-wide {
+          width: 100%;
+          height: 100%;
+          border-radius: 0;
+        }
+        .lc-wb {
+          display: block;
+          overflow-y: auto;
+        }
+        .lc-wl {
+          border-right: 0;
+          border-bottom: 1px solid var(--bd);
+          overflow: visible;
+        }
+        .lc-wsel {
+          min-height: 0;
+        }
+        .lc-chips2 {
+          max-height: 110px;
+        }
+        .lc-wls {
+          overflow: visible;
+        }
+      }
+      /* кнопка «вниз» не має ховатися за плаваючим композером */
+      .lc-jb {
+        bottom: 92px;
+      }
+      @media (max-width: 900px) {
+        .lc-cmw {
+          width: calc(100% - 20px);
+        }
+        .lc-feed {
+          max-width: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="rv">
+    <div class="app">
+      <aside class="nv">
+        <div class="logo">
+          <i>ЖБ</i>
+          <div>ЖБФФК<small>ЖОР</small></div>
+        </div>
+        <nav id="nav"></nav>
+      </aside>
+      <main>
+        <div class="top">
+          <button class="ib" id="sbt" title="Сховати / показати меню"></button>
+          <div class="crumb" id="cr"></div>
+          <div class="sp"></div>
+          <a class="ib" id="lcHdrBtn" href="#" title="Чат"></a>
+          <button class="ib" id="th">◐</button>
+        </div>
+        <div id="v"></div>
+      </main>
+    </div>
+    <script>
+      /* ===== chat.html — сторінка чату (окремий файл) =====
+         LMS_URL — файл основної системи; усі пункти меню ведуть туди. */
+      const LMS_URL = "LMS___дизайн_основних_сторінок.html";
+      try {
+        const t = localStorage.getItem("lms.theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+      const P = {
+        grip: "M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01",
+        book: "M4 19V6a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM8 8h7M8 12h5",
+        pill: "M10.5 20.5l-7-7a4.9 4.9 0 0 1 7-7l7 7a4.9 4.9 0 0 1-7 7zM8.5 8.5l7 7",
+        flask: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3",
+        leaf: "M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8",
+        dna: "M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12M8.5 7h7M8.5 17h7",
+        bug: "M9 9h6v8a3 3 0 0 1-6 0zM9 13H4M15 13h5M9 9L7 5M15 9l2-4",
+        code: "M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14",
+        globe:
+          "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+        users:
+          "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a7 7 0 0 1 4 6",
+        search: "M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM21 21l-5-5",
+        grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+        list: "M4 6h16M4 12h16M4 18h16",
+        ch: "M9 6l6 6-6 6",
+        cv: "M6 9l6 6 6-6",
+        ck: "M5 12l5 5 9-10",
+        clock: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+        file: "M6 3h9l4 4v14H6zM9 12h7M9 16h7",
+        link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+        msg: "M4 5h16v11H9l-5 4z",
+        assign: "M5 4h14v16H5zM9 9h6M9 13h6M9 17h3",
+        quiz: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.2",
+        flag: "M5 21V4M5 5h12l-2 4 2 4H5",
+        up: "M12 16V4M7 9l5-5 5 5M5 20h14",
+        x: "M6 6l12 12M18 6L6 18",
+        plus: "M12 5v14M5 12h14",
+        dl: "M12 4v11M7 11l5 5 5-5M5 20h14",
+        edit: "M4 20h4L19 9l-4-4L4 16z",
+        home: "M4 11l8-7 8 7v9H4z",
+        trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",
+        img: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.5v.1",
+      };
+      const I = (k, c = "i") =>
+        `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${P[k]}"/></svg>`;
+      const $ = (s) => document.querySelector(s),
+        $$ = (s) => [...document.querySelectorAll(s)];
+
+      const NV = [
+        [
+          "LMS",
+          [
+            ["courses", "Список курсів", "book"],
+            ["mycourses", "Мої курси", "home"],
+            ["category", "Категорія", "grid"],
+          ],
+        ],
+        ["Спілкування", [["chat", "Чат", "msg"]]],
+        [
+          "Курс «Фармакологія»",
+          [
+            ["course", "Курс", "book"],
+            ["participants", "Учасники", "users"],
+            ["settings", "Налаштування курсу", "edit"],
+            ["import", "Імпорт з Moodle", "dl"],
+            ["assignment", "Завдання", "assign"],
+            ["quiz", "Тестування", "quiz"],
+            ["grading", "Перевірка робіт", "ck"],
+            ["review", "Перегляд роботи", "file"],
+          ],
+        ],
+      ];
+
+      nav.innerHTML = NV.map(
+        (g) =>
+          `<div class="lbl">${g[0]}</div>` +
+          g[1]
+            .map((a) =>
+              a[0] == "chat"
+                ? `<a href="#" class="on" data-r="chat">${I(a[2])}${a[1]}<em class="lc-nbd" id="lcNavBadge" hidden></em></a>`
+                : `<a href="${LMS_URL}#${a[0]}" data-r="${a[0]}">${I(a[2])}${a[1]}</a>`,
+            )
+            .join(""),
+      ).join("");
+      sbt.innerHTML = I("list");
+      sbt.onclick = () => {
+        const a = $(".app");
+        innerWidth <= 820
+          ? a.classList.toggle("open")
+          : a.classList.toggle("hide");
+      };
+
+      cr.innerHTML = "<b>Чат</b>";
+      th.innerHTML = "◐";
+      th.onclick = () => {
+        const r = document.documentElement,
+          d = r.dataset.theme ? r.dataset.theme == "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+        r.dataset.theme = d ? "light" : "dark";
+        try {
+          localStorage.setItem("lms.theme", r.dataset.theme);
+        } catch (e) {}
+      };
+      const ini = (n) =>
+        n
+          .split(" ")
+          .map((x) => x[0])
+          .join("")
+          .slice(0, 2);
+
+      function toast(t) {
+        const e = document.createElement("div");
+        e.className = "md";
+        e.style.cssText =
+          "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:auto;padding:12px 20px;z-index:50";
+        e.textContent = t;
+        document.body.append(e);
+        setTimeout(() => e.remove(), 2000);
+      }
+      const TN = {
+        z: "Зубрицька Т.Р.",
+        p: "Приступко О.М.",
+        s: "Сенькiв Н.М.",
+        k: "Косяченко Н.М.",
+        zn: "Завадська Н.П.",
+        pt: "Пташник Р.В.",
+        pi: "Процюк І.Є.",
+        m: "Музичук В.В.",
+        kz: "Козаченко Р.О.",
+        sk: "Скорик В.Г.",
+        b: "Бобкова І.А.",
+      };
+      const PT = [
+        [
+          "Мартін Анастасія Миколаївна",
+          "PH9-24-1",
+          "s",
+          "g",
+          "01.09.2026",
+          "Сьогодні",
+          "a",
+        ],
+        [
+          "Мельник Ірина Сергіївна",
+          "PH9-24-1",
+          "s",
+          "g",
+          "01.09.2026",
+          "Вчора",
+          "a",
+        ],
+        [
+          "Мельничук Валерія Олександрівна",
+          "PH9-24-1",
+          "s",
+          "g",
+          "01.09.2026",
+          "2 дні тому",
+          "a",
+        ],
+        [
+          "Нагорська Катерина Юріївна",
+          "PH9-24-1",
+          "s",
+          "g",
+          "01.09.2026",
+          "Сьогодні",
+          "a",
+        ],
+        [
+          "Нечипорук Софія Романівна",
+          "PH9-24-2",
+          "s",
+          "g",
+          "01.09.2026",
+          "3 дні тому",
+          "a",
+        ],
+        [
+          "П'янков Тимофій Федорович",
+          "PH9-24-2",
+          "s",
+          "m",
+          "14.09.2026",
+          "12 днів тому",
+          "p",
+        ],
+        [
+          "Пузій Вероніка Андріївна",
+          "PH9-24-2",
+          "s",
+          "g",
+          "01.09.2026",
+          "Вчора",
+          "a",
+        ],
+        [
+          "Руденький Єлисей Андрійович",
+          "PH9-24-2",
+          "s",
+          "z",
+          "03.09.2026",
+          "Сьогодні",
+          "a",
+        ],
+        [
+          "Свитка Тетяна Андріївна",
+          "PH9-24-3",
+          "s",
+          "g",
+          "01.09.2026",
+          "4 дні тому",
+          "a",
+        ],
+        [
+          "Сидорчук Анна Миколаївна",
+          "PH9-24-3",
+          "s",
+          "g",
+          "01.09.2026",
+          "Сьогодні",
+          "a",
+        ],
+        [
+          "Ущапівська Анастасія Олександрівна",
+          "PH9-24-3",
+          "s",
+          "g",
+          "01.09.2026",
+          "Вчора",
+          "a",
+        ],
+        [
+          "Філіпюк Поліна Вадимівна",
+          "PH9-24-3",
+          "s",
+          "m",
+          "10.09.2026",
+          "5 днів тому",
+          "a",
+        ],
+        ["Зубрицька Т.Р.", "—", "t", "m", "25.08.2026", "Сьогодні", "a"],
+        ["Приступко О.М.", "—", "x", "m", "25.08.2026", "Вчора", "a"],
+      ];
+      const CD = [
+        ["Лук'янчук Олена Петрівна", "PH9-24-2"],
+        ["Гончар Максим Сергійович", "PH9-24-2"],
+        ["Іванчук Дарина Олегівна", "PH9-24-3"],
+        ["Коваль Назар Іванович", "PH9-25-1"],
+        ["Кравець Софія Дмитрівна", "PH9-25-1"],
+        ["Мазур Андрій Вікторович", "PH9-25-2"],
+        ["Олійник Юлія Романівна", "LD7-23-1"],
+        ["Ткачук Богдан Петрович", "LD7-23-1"],
+      ];
+      const R = {};
+
+      /* =====================================================================
+         ЧАТ — етап 1: дані та єдине сховище повідомлень
+         Правила:
+         • ctx (прив'язка до завдання/оцінки) дозволений ТІЛЬКИ в особистих чатах
+           (приватні коментарі викладач ↔ студент). Оголошення курсу та уточнення
+           до завдань у чат не потрапляють.
+         • повідомлення з ctx та системні картки не пересилаються (приватні).
+         ===================================================================== */
+      const LMSChat = (() => {
+        const ME = "t_z"; /* поточний користувач: Зубрицька Т.Р. */
+        const now = Date.now(),
+          ago = (m) => now - m * 60000;
+        const users = [],
+          byId = {};
+        const addU = (u) => (users.push(u), (byId[u.id] = u));
+
+        /* --- користувачі: викладачі (TN) та студенти (PT + CD) --- */
+        Object.entries(TN).forEach(([k, n], i) =>
+          addU({
+            id: "t_" + k,
+            name: n,
+            role: "teacher",
+            dept: "Кафедра фармакології",
+            online: i % 3 == 0,
+            seen: ago(10 + ((i * 97) % 2500)),
+          }),
+        );
+        const seen = new Set(),
+          cnt = {};
+        [...PT.map((r) => [r[0], r[1]]), ...CD].forEach(([n, g], i) => {
+          if (seen.has(n)) return;
+          seen.add(n);
+          cnt[g] = (cnt[g] || 0) + 1;
+          const w = n.split(" ");
+          addU({
+            id: "s" + (i + 1),
+            name: n,
+            short: w[0] + " " + w[1] /* як у списку «Перевірка робіт» (GS) */,
+            role: "student",
+            group: g,
+            stream: g.split("-").slice(0, 2).join("-"),
+            sub: g + "/" + ((cnt[g] % 2) + 1),
+            online: i % 4 == 1,
+            seen: ago(10 + ((i * 97) % 2500)),
+          });
+        });
+        const byShort = (n) => users.find((u) => u.short == n);
+
+        /* --- навантаження викладача: потік → група → підгрупа --- */
+        const LOAD = { t_z: ["PH9-24", "PH9-25"], t_p: ["PH9-24"] };
+        const pool = (tid = ME) => {
+          const students = users.filter(
+            (u) => u.role == "student" && (LOAD[tid] || []).includes(u.stream),
+          );
+          const by = (arr, f) =>
+            [...new Set(arr.map(f))]
+              .sort()
+              .map((k) => [k, arr.filter((x) => f(x) == k)]);
+          return by(students, (u) => u.stream).map(([st, a]) => ({
+            stream: st,
+            label: "Потік " + st,
+            ids: a.map((u) => u.id),
+            groups: by(a, (u) => u.group).map(([g, b]) => ({
+              group: g,
+              ids: b.map((u) => u.id),
+              subs: by(b, (u) => u.sub).map(([sb, c]) => ({
+                sub: sb,
+                ids: c.map((u) => u.id),
+              })),
+            })),
+          }));
+        };
+
+        /* --- сховище --- */
+        const chats = [],
+          msgs = [];
+        const ls = new Set();
+        const emit = (ev) => ls.forEach((f) => f(ev));
+        let seq = 1000;
+        const nid = (p) => p + ++seq;
+        const wave = (seed) =>
+          Array.from(
+            { length: 36 },
+            (_, i) =>
+              +(
+                0.25 +
+                0.75 *
+                  Math.abs(
+                    Math.sin(seed * 7.3 + i * 0.9) * Math.cos(i * 0.37 + seed),
+                  )
+              ).toFixed(2),
+          );
+        const chat = (id) => chats.find((c) => c.id == id);
+        const mOf = (cid) =>
+          msgs.filter((m) => m.chatId == cid).sort((a, b) => a.ts - b.ts);
+        const peer = (c) =>
+          c.type == "direct" ? byId[c.members.find((x) => x != ME)] : null;
+        const title = (c) => (c.type == "direct" ? peer(c).name : c.title);
+        const mk = (o) => {
+          const m = {
+            id: nid("m"),
+            chatId: "",
+            author: ME,
+            ts: Date.now(),
+            type: "text",
+            text: "",
+            voice: null,
+            replyTo: null,
+            fwdFrom: null,
+            reactions: {},
+            readBy: [],
+            ctx: null,
+            edited: false,
+            deleted: false,
+            ...o,
+          };
+          if (!m.readBy.includes(m.author)) m.readBy.push(m.author);
+          return m;
+        };
+
+        /* --- API --- */
+        const send = (cid, o = {}) => {
+          const c = chat(cid);
+          if (!c || !c.members.includes(ME))
+            throw new Error("Немає доступу до чату");
+          const text = (o.text || "").trim();
+          if (!text && !o.voice) throw new Error("Порожнє повідомлення");
+          if (o.ctx && c.type != "direct")
+            throw new Error(
+              "Прив'язка до завдання можлива лише в особистому чаті",
+            );
+          if (o.replyTo && !mOf(cid).some((m) => m.id == o.replyTo))
+            throw new Error("Повідомлення для відповіді не знайдено");
+          const m = mk({
+            chatId: cid,
+            text,
+            type: o.voice ? "voice" : "text",
+            voice: o.voice || null,
+            replyTo: o.replyTo || null,
+            ctx: o.ctx || null,
+            author: o.author || ME,
+          });
+          msgs.push(m);
+          emit({ t: "msg", chatId: cid, id: m.id });
+          return m;
+        };
+        /* одна реакція від користувача на повідомлення (як у Telegram); повторний клік — зняти */
+        const react = (mid, emoji, uid = ME) => {
+          const m = msgs.find((x) => x.id == mid);
+          if (!m || m.deleted) return;
+          const had = (m.reactions[emoji] || []).includes(uid);
+          Object.keys(m.reactions).forEach((e) => {
+            m.reactions[e] = m.reactions[e].filter((u) => u != uid);
+            if (!m.reactions[e].length) delete m.reactions[e];
+          });
+          if (!had) (m.reactions[emoji] = m.reactions[emoji] || []).push(uid);
+          emit({ t: "react", chatId: m.chatId, id: mid });
+        };
+        const canForward = (m) => !m.deleted && m.type != "system" && !m.ctx;
+        const forward = (ids, chatIds) => {
+          let ok = 0,
+            skipped = 0;
+          const src = ids
+            .map((id) => msgs.find((m) => m.id == id))
+            .filter(Boolean)
+            .sort((a, b) => a.ts - b.ts);
+          chatIds.forEach((cid) => {
+            if (!chat(cid)) return;
+            src.forEach((m) => {
+              if (!canForward(m)) return void skipped++;
+              msgs.push(
+                mk({
+                  chatId: cid,
+                  type: m.type,
+                  text: m.text,
+                  voice: m.voice,
+                  fwdFrom: m.fwdFrom || {
+                    author: m.author,
+                    ts: m.ts,
+                    chatId: m.chatId,
+                  },
+                }),
+              );
+              ok++;
+            });
+            emit({ t: "msg", chatId: cid });
+          });
+          return { ok, skipped };
+        };
+        const remove = (mid) => {
+          const m = msgs.find((x) => x.id == mid);
+          if (!m || m.author != ME) return false;
+          m.deleted = true;
+          m.text = "";
+          m.voice = null;
+          m.reactions = {};
+          emit({ t: "del", chatId: m.chatId, id: mid });
+          return true;
+        };
+        const markRead = (cid, uid = ME) => {
+          let n = 0;
+          mOf(cid).forEach((m) => {
+            if (!m.readBy.includes(uid)) (m.readBy.push(uid), n++);
+          });
+          n && emit({ t: "read", chatId: cid });
+          return n;
+        };
+        const unread = (cid) =>
+          mOf(cid).filter(
+            (m) => !m.deleted && m.author != ME && !m.readBy.includes(ME),
+          ).length;
+        const totalUnread = () =>
+          chats
+            .filter((c) => c.members.includes(ME) && !c.muted)
+            .reduce((s, c) => s + unread(c.id), 0);
+        const last = (cid) => mOf(cid).slice(-1)[0] || null;
+        const openDirect = (uid) => {
+          let c = chats.find(
+            (x) =>
+              x.type == "direct" &&
+              x.members.includes(uid) &&
+              x.members.includes(ME),
+          );
+          if (!c) {
+            if (!byId[uid] || uid == ME)
+              throw new Error("Користувача не знайдено");
+            c = {
+              id: nid("c"),
+              type: "direct",
+              members: [ME, uid],
+              created: Date.now(),
+            };
+            chats.push(c);
+            emit({ t: "chat", chatId: c.id });
+          }
+          return c;
+        };
+        const createGroup = ({ title: t, members, color }) => {
+          const m = [...new Set([ME, ...(members || [])])].filter(
+            (id) => byId[id],
+          );
+          if (!(t || "").trim()) throw new Error("Вкажіть назву групи");
+          if (m.length < 3)
+            throw new Error("У групі має бути щонайменше 2 учасники, крім вас");
+          const c = {
+            id: nid("c"),
+            type: "group",
+            title: t.trim(),
+            members: m,
+            owner: ME,
+            created: Date.now(),
+            color,
+          };
+          chats.push(c);
+          emit({ t: "chat", chatId: c.id });
+          return c;
+        };
+        const setFlag = (cid, k, v) => {
+          const c = chat(cid);
+          if (!c || !["pinned", "muted"].includes(k)) return;
+          c[k] = !!v;
+          emit({ t: "flag", chatId: cid });
+        };
+        /* --- керування групами (лише власник) --- */
+        const lab = (id) => byId[id].short || byId[id].name;
+        const sys = (cid, text) => {
+          const m = mk({ chatId: cid, author: "system", type: "system", text });
+          m.readBy.push(ME);
+          msgs.push(m);
+          emit({ t: "msg", chatId: cid });
+          return m;
+        };
+        const own = (cid) => {
+          const c = chat(cid);
+          if (!c || c.type != "group") throw new Error("Це не група");
+          if (c.owner != ME) throw new Error("Це може робити лише власник групи");
+          return c;
+        };
+        const addMembers = (cid, ids) => {
+          const c = own(cid),
+            add = [...new Set(ids)].filter((id) => byId[id] && !c.members.includes(id));
+          if (!add.length) return 0;
+          c.members.push(...add);
+          sys(cid, "Додано: " + add.map(lab).join(", "));
+          emit({ t: "chat", chatId: cid });
+          return add.length;
+        };
+        const removeMember = (cid, uid) => {
+          const c = own(cid);
+          if (uid == ME || !c.members.includes(uid)) return false;
+          c.members = c.members.filter((x) => x != uid);
+          sys(cid, lab(uid) + " видалено з групи");
+          emit({ t: "chat", chatId: cid });
+          return true;
+        };
+        const leave = (cid) => {
+          const c = chat(cid);
+          if (!c || c.type != "group" || !c.members.includes(ME)) return false;
+          c.members = c.members.filter((x) => x != ME);
+          if (c.owner == ME) c.owner = c.members[0];
+          sys(cid, lab(ME) + " вийшов(ла) з групи");
+          emit({ t: "chat", chatId: cid });
+          return true;
+        };
+        const rename = (cid, t) => {
+          const c = own(cid);
+          t = (t || "").trim();
+          if (!t) throw new Error("Вкажіть назву групи");
+          if (t == c.title) return false;
+          c.title = t;
+          sys(cid, "Назву змінено на «" + t + "»");
+          emit({ t: "chat", chatId: cid });
+          return true;
+        };
+        const searchUsers = (q) => {
+          q = (q || "").toLowerCase().trim();
+          return users.filter(
+            (u) =>
+              u.id != ME &&
+              (!q ||
+                u.name.toLowerCase().includes(q) ||
+                (u.group || "").toLowerCase().includes(q)),
+          );
+        };
+        const subscribe = (f) => (ls.add(f), () => ls.delete(f));
+
+        /* --- демо-дані --- */
+        const AS = {
+          kind: "assignment",
+          id: "as1",
+          courseId: "pharm",
+          title: "Практична 1. Класифікація лікарських засобів",
+          href: "#review",
+        };
+        const seed = (cid, rows) =>
+          rows.forEach(([a, m, o = {}]) => {
+            const x = mk({ chatId: cid, author: a, ts: ago(m), ...o });
+            if (a != ME && o.unread !== true) x.readBy.push(ME);
+            if (a == ME && o.seen) x.readBy.push(...o.seen);
+            delete x.unread;
+            delete x.seen;
+            msgs.push(x);
+          });
+        const sMar = byShort("Мартін Анастасія"),
+          sNec = byShort("Нечипорук Софія"),
+          sMel = byShort("Мельник Ірина");
+        const mid = (cid, i) => mOf(cid)[i].id;
+
+        chats.push({
+          id: "c1",
+          type: "direct",
+          members: [ME, sMar.id],
+          created: ago(900),
+        });
+        seed("c1", [
+          [
+            sMar.id,
+            380,
+            {
+              text: "Доброго дня! Підкажіть, будь ласка, чи потрібно в таблиці вказувати препарати-аналоги?",
+            },
+          ],
+          [
+            ME,
+            370,
+            {
+              text: "Добрий день! 2–3 приклади для кожної групи достатньо, аналоги необов'язкові.",
+              seen: [sMar.id],
+            },
+          ],
+          [
+            sMar.id,
+            200,
+            { text: "Дякую! Здала роботу, перегляньте, будь ласка." },
+          ],
+        ]);
+        seed("c1", [
+          [
+            ME,
+            90,
+            {
+              text: "Добре структуровано, перевірте розділ 2.",
+              ctx: { ...AS, comment: true },
+              seen: [],
+            },
+          ],
+          [
+            sMar.id,
+            30,
+            { text: "Зрозуміла, виправлю до вечора 🙏", unread: true },
+          ],
+        ]);
+        mOf("c1")[1].replyTo = mOf("c1")[0].id;
+        mOf("c1")[4].replyTo = mOf("c1")[3].id;
+
+        chats.push({
+          id: "c2",
+          type: "direct",
+          members: [ME, sNec.id],
+          created: ago(2000),
+        });
+        seed("c2", [
+          [sNec.id, 1500, { type: "voice", voice: { dur: 23, wave: wave(2) } }],
+          [
+            ME,
+            1490,
+            {
+              text: "Дякую, все зрозуміло. Оцінку вже виставила.",
+              seen: [sNec.id],
+            },
+          ],
+          [
+            "system",
+            1480,
+            {
+              type: "system",
+              text: "Роботу оцінено: 85 / 100",
+              ctx: { ...AS, kind: "grade", score: 85, max: 100 },
+            },
+          ],
+        ]);
+        react(mOf("c2")[0].id, "👍", ME);
+
+        chats.push({
+          id: "c3",
+          type: "direct",
+          members: [ME, sMel.id],
+          created: ago(3000),
+        });
+        seed("c3", [
+          [
+            "system",
+            2900,
+            {
+              type: "system",
+              text: "Роботу оцінено: 92 / 100",
+              ctx: { ...AS, kind: "grade", score: 92, max: 100 },
+            },
+          ],
+          [
+            sMel.id,
+            2880,
+            {
+              text: "Дякую за оцінку! Можна уточнити по зауваженню до таблиці 3?",
+              unread: true,
+            },
+          ],
+        ]);
+
+        const g1 = users.filter((u) => u.group == "PH9-24-1").map((u) => u.id);
+        chats.push({
+          id: "c4",
+          type: "group",
+          title: "PH9-24-1 · Фармакологія",
+          members: [ME, ...g1],
+          owner: ME,
+          created: ago(5000),
+          color: "#0ea5e9",
+          pinned: true,
+        });
+        seed("c4", [
+          [
+            ME,
+            700,
+            {
+              text: "Нагадую: лабораторна у четвер о 10:00, ауд. 214.",
+              seen: g1.slice(0, 3),
+            },
+          ],
+          [g1[0], 690, { text: "А халати потрібні?" }],
+          [
+            ME,
+            680,
+            {
+              text: "Так, обов'язково. І змінне взуття.",
+              seen: g1.slice(0, 2),
+            },
+          ],
+          [
+            g1[1],
+            120,
+            {
+              text: "Дякуємо! Хтось має конспект з минулої лекції?",
+              unread: true,
+            },
+          ],
+          [g1[2], 100, { text: "Я скину сьогодні ввечері", unread: true }],
+        ]);
+        mOf("c4")[2].replyTo = mOf("c4")[1].id;
+        mOf("c4")[4].replyTo = mOf("c4")[3].id;
+        react(mOf("c4")[0].id, "👍", g1[0]);
+        react(mOf("c4")[0].id, "❤️", g1[1]);
+        /* довга історія групи (для ледачого підвантаження та пошуку) */
+        const chatter = ["Хто йде на лекцію?", "Конспект скинули в чат курсу", "Дякую!", "А коли здача лабораторної?", "Зараз гляну", "Підкажіть аудиторію", "👍", "Нагадайте, будь ласка, тему", "Усе зрозуміло", "Дедлайн не переносили?", "Є питання по таблиці 2", "Я пропустив(ла) пару, що було?"];
+        seed(
+          "c4",
+          Array.from({ length: 70 }, (_, k) => [
+            k % 9 == 4 ? ME : g1[k % g1.length],
+            1200 + (70 - k) * 90,
+            { text: chatter[k % chatter.length] + (k % 10 == 0 ? " (№" + k + ")" : "") },
+          ]),
+        );
+
+        const dept = ["t_p", "t_s", "t_k"];
+        chats.push({
+          id: "c5",
+          type: "group",
+          title: "Кафедра фармакології",
+          members: [ME, ...dept],
+          owner: "t_s",
+          created: ago(8000),
+          color: "#f59e0b",
+          muted: true,
+        });
+        seed("c5", [
+          [
+            "t_s",
+            300,
+            {
+              text: "Колеги, засідання кафедри перенесено на п'ятницю, 14:00.",
+            },
+          ],
+          ["t_k", 280, { text: "Прийнято 👌", unread: true }],
+        ]);
+
+        chats.push({
+          id: "c6",
+          type: "direct",
+          members: [ME, "t_p"],
+          created: ago(9000),
+        });
+        seed("c6", [
+          [
+            "t_p",
+            60,
+            {
+              text: "Тетяно Романівно, можете переглянути розклад консультацій?",
+              unread: true,
+            },
+          ],
+        ]);
+        /* пересланий приклад (у групі лише неприватні повідомлення) */
+        forward([mOf("c5")[0].id], ["c4"]);
+
+        /* --- збереження в localStorage (спільне для LMS ↔ чат) --- */
+        const KEY = "lms.chat.v1";
+        try {
+          if (/[?&]reset\b/.test(location.search)) localStorage.removeItem(KEY);
+          const d = JSON.parse(localStorage.getItem(KEY) || "null");
+          if (d && d.v == 1) {
+            chats.length = 0;
+            chats.push(...d.chats);
+            msgs.length = 0;
+            msgs.push(...d.msgs);
+            seq = Math.max(seq, ...[...chats, ...msgs].map((x) => +String(x.id).replace(/\D/g, "") || 0));
+          }
+        } catch (e) {}
+        /* --- імпорт подій з LMS: приватні коментарі до завдань та повернені оцінки ---
+           LMS кладе події в localStorage["lms.chat.outbox"]; чат перетворює їх на
+           повідомлення в особистому діалозі викладач ↔ студент (з карткою завдання). */
+        const OUT = "lms.chat.outbox";
+        const consume = () => {
+          let q = [];
+          try {
+            q = JSON.parse(localStorage.getItem(OUT) || "[]");
+            if (q.length) localStorage.setItem(OUT, "[]");
+          } catch (e) {}
+          const touched = new Set();
+          q.forEach((ev) => {
+            const u = users.find((x) => x.role == "student" && (x.name == ev.student || x.short == ev.student));
+            if (!u || msgs.some((m) => m.ctx && m.ctx.evt == ev.id)) return;
+            const c = openDirect(u.id),
+              ctx = { ...ev.ctx, evt: ev.id };
+            if (ev.k == "comment") msgs.push(mk({ chatId: c.id, text: ev.text, ts: ev.ts, ctx: { ...ctx, comment: true } }));
+            else if (ev.k == "grade") {
+              const m = mk({ chatId: c.id, author: "system", type: "system", text: "Роботу оцінено: " + ev.score + " / " + ev.max, ts: ev.ts, ctx: { ...ctx, kind: "grade", score: ev.score, max: ev.max } });
+              m.readBy.push(ME);
+              msgs.push(m);
+            } else return;
+            touched.add(c.id);
+          });
+          touched.forEach((id) => emit({ t: "msg", chatId: id }));
+          return touched.size;
+        };
+        addEventListener("storage", (e) => e.key == OUT && consume());
+        consume();
+        const save = () => {
+          try {
+            localStorage.setItem(
+              KEY,
+              JSON.stringify({ v: 1, me: ME, dir: Object.fromEntries(users.map((u) => [u.id, { n: u.name, s: u.short || "" }])), chats, msgs }, (k, v) => (k == "url" && typeof v == "string" && v.startsWith("blob:") ? undefined : v)),
+            );
+          } catch (e) {}
+        };
+        ls.add(save);
+        addEventListener("storage", (e) => {
+          if (e.key != KEY || !e.newValue) return;
+          try {
+            const d = JSON.parse(e.newValue);
+            chats.length = 0;
+            chats.push(...d.chats);
+            msgs.length = 0;
+            msgs.push(...d.msgs);
+            ls.forEach((f) => f !== save && f({ t: "sync" }));
+          } catch (x) {}
+        });
+        save();
+
+        return {
+          ME,
+          users,
+          byId,
+          byShort,
+          chats,
+          LOAD,
+          pool,
+          chat,
+          msgs: mOf,
+          peer,
+          title,
+          last,
+          unread,
+          totalUnread,
+          send,
+          react,
+          forward,
+          canForward,
+          remove,
+          markRead,
+          openDirect,
+          createGroup,
+          setFlag,
+          searchUsers,
+          sys,
+          addMembers,
+          removeMember,
+          leave,
+          rename,
+          subscribe,
+        };
+      })();
+
+      /* --- допоміжні функції UI чату --- */
+      const chEsc = (t) =>
+        String(t).replace(
+          /[&<>"]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+        );
+      const chT = (ts) => {
+        const d = new Date(ts),
+          n = new Date(),
+          p = (x) => String(x).padStart(2, "0");
+        if (d.toDateString() == n.toDateString())
+          return p(d.getHours()) + ":" + p(d.getMinutes());
+        if (d.toDateString() == new Date(n - 864e5).toDateString())
+          return "Вчора";
+        return p(d.getDate()) + "." + p(d.getMonth() + 1);
+      };
+      const chCol = [
+        "#6366f1",
+        "#0ea5e9",
+        "#10b981",
+        "#f59e0b",
+        "#ec4899",
+        "#8b5cf6",
+        "#ef4444",
+        "#14b8a6",
+      ];
+      const chAv = (c) => {
+        const t = LMSChat.title(c);
+        const col =
+          c.color ||
+          chCol[
+            [...t].reduce((a, ch) => a + ch.charCodeAt(0), 0) % chCol.length
+          ];
+        return `<span class="lc-av" style="--c:${col}">${chEsc(ini(t.replace(/[^\p{L}\s.]/gu, "").trim() || "?"))}</span>`;
+      };
+      const chHref = (h) => (h && h[0] == "#" ? LMS_URL + h : h);
+      const chPrev = (m) =>
+        !m
+          ? ""
+          : m.deleted
+            ? "Повідомлення видалено"
+            : m.type == "voice"
+              ? "🎤 Голосове повідомлення"
+              : (m.ctx ? (m.ctx.kind == "grade" ? "🏅 " : "📎 ") : "") + m.text;
+
+      /* бейджі непрочитаних: пункт меню та кнопка в хедері */
+      lcHdrBtn.innerHTML =
+        I("msg") + '<em class="lc-cbd" id="lcHdrBadge" hidden></em>';
+      const chBadges = () => {
+        const n = LMSChat.totalUnread(),
+          t = n > 99 ? "99+" : n;
+        document.title = (n ? "(" + n + ") " : "") + "Чат — LMS";
+        [lcNavBadge, lcHdrBadge].forEach((e) => {
+          e.hidden = !n;
+          e.textContent = t;
+        });
+      };
+      LMSChat.subscribe(chBadges);
+      chBadges();
+
+      /* =====================================================================
+         ЧАТ — інтерфейс (етапи 2–3)
+         ===================================================================== */
+      Object.assign(P, {
+        send: "M21 3L10 14M21 3l-7 18-4-8-8-4z",
+        play: "M8 5l11 7-11 7z",
+        pin: "M12 16v6M8 3h8l-1 6 3 3v2H6v-2l3-3z",
+        bellOff: "M6 8a6 6 0 0 1 9-4M18 13c0 2 1 3 2 4H4M10 21h4M3 3l18 18",
+        ck2: "M2 13l4 4L15 7M10 16l1.5 1.5L21 7",
+        dn: "M12 5v14M6 13l6 6 6-6",
+        ext: "M14 4h6v6M20 4l-9 9M18 14v6H4V6h6",
+        reply: "M9 14L4 9l5-5M4 9h10a6 6 0 0 1 6 6v3",
+        smile:
+          "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 14a4 4 0 0 0 7 0M9 9.5v.1M15 9.5v.1",
+        more: "M5 12h.01M12 12h.01M19 12h.01",
+        copy: "M9 9h11v11H9zM5 15V4h11",
+        fwd: "M14 5l6 6-6 6M20 11H8a4 4 0 0 0-4 4v4",
+        mic: "M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zM6 11a6 6 0 0 0 12 0M12 17v4",
+        pause: "M8 5h3v14H8zM13 5h3v14h-3z",
+      });
+      const chNm = (id) => {
+          const u = LMSChat.byId[id];
+          return !u
+            ? "Система"
+            : u.short
+              ? u.short.split(" ")[1]
+              : u.name.split(" ")[0];
+        },
+        chUC = (id) =>
+          chCol[
+            [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % chCol.length
+          ],
+        chPad = (x) => String(x).padStart(2, "0"),
+        chHM = (ts) =>
+          chPad(new Date(ts).getHours()) +
+          ":" +
+          chPad(new Date(ts).getMinutes()),
+        chMon = [
+          "січня",
+          "лютого",
+          "березня",
+          "квітня",
+          "травня",
+          "червня",
+          "липня",
+          "серпня",
+          "вересня",
+          "жовтня",
+          "листопада",
+          "грудня",
+        ],
+        chDay = (ts) => {
+          const d = new Date(ts),
+            n = new Date(),
+            k = (x) => x.toDateString();
+          if (k(d) == k(n)) return "Сьогодні";
+          if (k(d) == k(new Date(n - 864e5))) return "Вчора";
+          return (
+            d.getDate() +
+            " " +
+            chMon[d.getMonth()] +
+            (d.getFullYear() != n.getFullYear() ? " " + d.getFullYear() : "")
+          );
+        },
+        chRole = (u) =>
+          u.role == "student" ? "Студент · " + u.group : "Викладач · " + u.dept,
+        chWho = (ids) =>
+          ids.map((x) => (x == LMSChat.ME ? "Ви" : chNm(x))).join(", ");
+      const chAvw = (c) => {
+        const p = LMSChat.peer(c);
+        return `<span class="lc-avw">${chAv(c)}${p && p.online ? '<i class="lc-od"></i>' : ""}</span>`;
+      };
+      const chTick = (m, c) => {
+        const rd = c.members.some(
+          (x) => x != LMSChat.ME && m.readBy.includes(x),
+        );
+        return `<span class="lc-tk${rd ? " lc-rd" : ""}">${I(rd ? "ck2" : "ck")}</span>`;
+      };
+      const chQuick = ["👍", "❤️", "😂", "😮", "😢", "🙏", "🔥", "👏"];
+      const chEmo = [
+        [
+          "😀",
+          "Смайли",
+          "😀 😃 😄 😁 😆 😅 😂 🤣 🙂 😉 😊 😇 🥰 😍 😘 😋 😜 🤪 😎 🤓 🤔 🤨 😐 😑 🙄 😏 😴 😷 🤒 🥳 😭 😢 😡 😱 😳 🥺 😬 🤯".split(
+            " ",
+          ),
+        ],
+        [
+          "👍",
+          "Жести",
+          "👍 👎 👌 ✌️ 🤞 🤟 👏 🙌 🙏 💪 👋 🤝 ✍️ 👀 🫡 🤷 🙋 🙇".split(" "),
+        ],
+        [
+          "❤️",
+          "Серця",
+          "❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💔 💕 💖 💯 ✨ 🔥 ⭐ 🎉".split(" "),
+        ],
+        [
+          "📚",
+          "Навчання",
+          "📚 📖 ✏️ 📝 📎 📌 📊 📅 ⏰ 🧪 💊 🔬 🧬 🩺 🎓 🏆 ✅ ❌ ⚠️ ❓ ❗ 💡".split(
+            " ",
+          ),
+        ],
+      ];
+      let chRecent = ["👍", "❤️", "😂", "🙏", "🔥"];
+
+      /* стан */
+      let chUn = null,
+        chAct = null,
+        chFilter = "all",
+        chQ = "",
+        chFU = null; /* id першого непрочитаного у відкритому чаті */
+      const chDraft = {},
+        chRep = {} /* chatId → id повідомлення, на яке відповідаємо */,
+        chSel = new Set(); /* вибрані повідомлення */
+      let chRec = null /* активний запис голосового */,
+        chRecX = null; /* скасування запису (ставиться в pane) */
+      let chMn = null,
+        chModal = null,
+        chLP = 0;
+
+      /* --- спливаюче меню --- */
+      const chMnClose = () => {
+        chMn && chMn.remove();
+        chMn = null;
+      };
+      const chB = (a, ic, col, t, cls = "") =>
+        `<button data-a="${a}"${cls ? ` class="${cls}"` : ""}><i style="--c:${col}">${I(ic)}</i>${t}</button>`;
+      const chPop = (x, y, html, fn) => {
+        chMnClose();
+        chMn = document.createElement("div");
+        chMn.className = "lc-menu";
+        chMn.innerHTML = html;
+        document.body.appendChild(chMn);
+        chMn.style.left =
+          Math.max(8, Math.min(x, innerWidth - chMn.offsetWidth - 8)) + "px";
+        chMn.style.top =
+          Math.max(8, Math.min(y, innerHeight - chMn.offsetHeight - 8)) + "px";
+        chMn.onclick = (e) => {
+          const b = e.target.closest("[data-a],[data-e]");
+          if (!b) return;
+          chMnClose();
+          fn(b.dataset.a, b.dataset.e);
+        };
+      };
+      /* --- модальне вікно --- */
+      let chPrevFocus = null;
+      const chModalClose = () => {
+        chModal && chModal.remove();
+        chModal = null;
+        chPrevFocus && chPrevFocus.focus && chPrevFocus.focus();
+        chPrevFocus = null;
+      };
+      const chModalOpen = (html) => {
+        const prev = document.activeElement;
+        chModalClose();
+        chPrevFocus = prev;
+        chModal = document.createElement("div");
+        chModal.className = "lc-mbg";
+        chModal.innerHTML = `<div class="lc-mod" role="dialog" aria-modal="true">${html}</div>`;
+        chModal.addEventListener("mousedown", (e) => e.target === chModal && chModalClose());
+        chModal.addEventListener("keydown", (e) => {
+          if (e.key != "Tab") return;
+          const f = [...chModal.querySelectorAll("button:not([disabled]),input,textarea,[tabindex='0']")];
+          if (!f.length) return;
+          const i = f.indexOf(document.activeElement);
+          if (e.shiftKey && i <= 0) (e.preventDefault(), f[f.length - 1].focus());
+          else if (!e.shiftKey && i == f.length - 1) (e.preventDefault(), f[0].focus());
+        });
+        document.body.appendChild(chModal);
+        return chModal.firstChild;
+      };
+      const chConfirm = (t, d, ok, fn) => {
+        const m = chModalOpen(
+          `<div class="lc-mh"><b>${t}</b></div><div class="lc-mb">${d}</div><div class="lc-mf"><span></span><span class="lc-mbtns"><button class="lc-btn" data-x>Скасувати</button><button class="lc-btn lc-p lc-dng" data-ok>${ok}</button></span></div>`,
+        );
+        m.onclick = (e) => {
+          if (e.target.closest("[data-x]")) chModalClose();
+          else if (e.target.closest("[data-ok]")) (chModalClose(), fn());
+        };
+      };
+      const chCopy = (t) => {
+        const fb = () => {
+          const a = document.createElement("textarea");
+          a.value = t;
+          a.style.cssText = "position:fixed;opacity:0";
+          document.body.append(a);
+          a.select();
+          try {
+            document.execCommand("copy");
+          } catch (e) {}
+          a.remove();
+        };
+        navigator.clipboard && navigator.clipboard.writeText
+          ? navigator.clipboard.writeText(t).catch(fb)
+          : fb();
+        toast("Скопійовано");
+      };
+
+      /* глобальні слухачі (додаються один раз) */
+      document.addEventListener("click", (e) => {
+        if (e.lcKeep) return;
+        chMn && !chMn.contains(e.target) && chMnClose();
+        const em = document.getElementById("lcEmo");
+        em && !em.hidden && !em.contains(e.target) && (em.hidden = true);
+      });
+      addEventListener("hashchange", () => (chMnClose(), chModalClose()));
+      addEventListener("keydown", (e) => {
+        if (e.key != "Escape") return;
+        if (chRecX && chRecX()) return;
+        if (chModal) return chModalClose();
+        if (chMn) return chMnClose();
+        const em = document.getElementById("lcEmo");
+        if (em && !em.hidden) return void (em.hidden = true);
+        const r = document.getElementById("lcRoot");
+        r && r.dispatchEvent(new CustomEvent("lcesc"));
+      });
+
+      /* ---------- голосові: відтворення ---------- */
+      const chFmt = (s) => Math.floor(s / 60) + ":" + chPad(Math.floor(s % 60));
+      const chVP = { id: null, audio: null, t0: 0, off: 0, raf: 0, speed: 1, playing: false, dur: 0 };
+      const vEl = () => chVP.id && document.querySelector(`[data-v="${chVP.id}"]`);
+      const vPos = () =>
+        chVP.audio ? chVP.audio.currentTime : chVP.off + (chVP.playing ? ((Date.now() - chVP.t0) / 1000) * chVP.speed : 0);
+      const vReset = (el) => {
+        if (!el) return;
+        el.querySelectorAll(".lc-wv i").forEach((b) => b.classList.remove("lc-pd"));
+        el.querySelector(".lc-du").textContent = chFmt(+el.dataset.d);
+        const pl = el.querySelector(".lc-pl");
+        pl.innerHTML = I("play");
+        pl.classList.remove("lc-pause");
+        el.querySelector(".lc-spd").hidden = true;
+      };
+      const vStop = () => {
+        const el = vEl();
+        cancelAnimationFrame(chVP.raf);
+        if (chVP.audio) (chVP.audio.pause(), (chVP.audio = null));
+        chVP.id = null;
+        chVP.playing = false;
+        vReset(el);
+      };
+      const vPaint = () => {
+        const el = vEl();
+        if (!chVP.id) return;
+        if (!el) return vStop();
+        const pos = Math.min(vPos(), chVP.dur),
+          bars = el.querySelectorAll(".lc-wv i"),
+          n = Math.round((pos / chVP.dur) * bars.length);
+        bars.forEach((b, i) => b.classList.toggle("lc-pd", i < n));
+        el.querySelector(".lc-du").textContent = chFmt(pos);
+        const pl = el.querySelector(".lc-pl");
+        pl.innerHTML = I(chVP.playing ? "pause" : "play");
+        pl.classList.toggle("lc-pause", chVP.playing);
+        const sp = el.querySelector(".lc-spd");
+        sp.hidden = false;
+        sp.textContent = chVP.speed + "×";
+      };
+      const vTick = () => {
+        if (!chVP.playing) return;
+        if (vPos() >= chVP.dur) return vStop();
+        vPaint();
+        chVP.raf = requestAnimationFrame(vTick);
+      };
+      const vPause = () => {
+        if (!chVP.playing) return;
+        chVP.off = vPos();
+        chVP.playing = false;
+        chVP.audio && chVP.audio.pause();
+        cancelAnimationFrame(chVP.raf);
+        vPaint();
+      };
+      const vPlay = (m, from = 0) => {
+        if (chVP.id != m.id) {
+          vStop();
+          Object.assign(chVP, { id: m.id, dur: m.voice.dur, off: 0 });
+          if (m.voice.url && window.Audio) {
+            chVP.audio = new Audio(m.voice.url);
+            chVP.audio.onended = () => vStop();
+          }
+        }
+        if (chVP.audio) {
+          chVP.audio.currentTime = from;
+          chVP.audio.playbackRate = chVP.speed;
+          chVP.audio.play().catch(() => {});
+        }
+        chVP.off = from;
+        chVP.t0 = Date.now();
+        chVP.playing = true;
+        vTick();
+      };
+      /* амплітуди запису → 36 стовпчиків хвилі */
+      const chResample = (a, n = 36) => {
+        const mx = Math.max(0.05, ...a);
+        return Array.from({ length: n }, (_, i) => {
+          const s = Math.floor((i * a.length) / n),
+            e = Math.max(s + 1, Math.floor(((i + 1) * a.length) / n));
+          const v = a.slice(s, e).reduce((x, y) => Math.max(x, y), 0) / mx;
+          return +(0.25 + 0.75 * Math.min(1, v)).toFixed(2);
+        });
+      };
+
+      /* =====================================================================
+         Етап 7: присутність, «друкує…», сповіщення, анімації, доступність
+         ===================================================================== */
+      /* демо-режим: онлайн-співрозмовник «друкує» і відповідає (вимкнути: chat.html?nosim) */
+      const chSim = !/[?&]nosim\b/.test(location.search);
+      const chTyping = {},
+        chSimT = {},
+        chWin = {} /* скільки повідомлень відмальовано в чаті (ліниве підвантаження) */,
+        chShown = new Set() /* вже показані — щоб анімувати лише нові */;
+      let chUi = null; /* зв'язок із замиканням R.chat.i() */
+      const chFresh = {};
+      /* «нове» = ще не показувалось; клас тримається 0.5 с, щоб пережити повторне перемальовування */
+      const chIsNew = (id) => {
+        if (chShown.size && !chShown.has(id)) chFresh[id] = Date.now();
+        return Date.now() - (chFresh[id] || 0) < 500;
+      };
+      const chSeen = (u) => {
+        if (!u.seen) return "був(ла) нещодавно";
+        const d = Date.now() - u.seen,
+          t = new Date(u.seen);
+        if (d < 6e4) return "був(ла) щойно";
+        if (d < 36e5) return "був(ла) " + Math.round(d / 6e4) + " хв тому";
+        if (t.toDateString() == new Date().toDateString()) return "був(ла) сьогодні о " + chHM(u.seen);
+        if (t.toDateString() == new Date(Date.now() - 864e5).toDateString()) return "був(ла) вчора о " + chHM(u.seen);
+        return "був(ла) " + chT(u.seen);
+      };
+      const chPhr = ["Дякую!", "Добре, зрозуміло 👍", "Одну хвилину, перевірю", "Гаразд, я подивлюсь", "Так, звісно", "Окей 🙂", "Зараз уточню і напишу"];
+      const chSimReply = (cid) => {
+        const c = chSim && LMSChat.chat(cid),
+          p = c && LMSChat.peer(c);
+        if (!p || !p.online || chSimT[cid]) return;
+        chSimT[cid] = setTimeout(() => {
+          chTyping[cid] = true;
+          chUi && (chUi.list(), chUi.hd());
+          chSimT[cid] = setTimeout(() => {
+            delete chTyping[cid];
+            delete chSimT[cid];
+            try {
+              LMSChat.send(cid, { text: chPhr[Math.floor(Math.random() * chPhr.length)], author: p.id });
+            } catch (e) {}
+            chUi && (chUi.list(), chUi.hd());
+          }, 1600 + Math.random() * 1500);
+        }, 900 + Math.random() * 900);
+      };
+      const chNotify = (c, m) => {
+        const box = document.getElementById("lcToasts") || document.body.appendChild(Object.assign(document.createElement("div"), { id: "lcToasts" })),
+          txt = (c.type == "direct" ? "" : chNm(m.author) + ": ") + chPrev(m),
+          el = document.createElement("div");
+        el.className = "lc-bn";
+        el.setAttribute("role", "status");
+        el.innerHTML = `${chAv(c)}<div class="lc-m"><b>${chEsc(LMSChat.title(c))}</b><span>${chEsc(txt)}</span></div>`;
+        el.onclick = () => (el.remove(), chUi && chUi.open(c.id));
+        box.prepend(el);
+        while (box.children.length > 3) box.lastChild.remove();
+        setTimeout(() => el.remove(), 5500);
+        if (window.Notification && Notification.permission == "granted" && document.hidden) {
+          try {
+            const n = new Notification(LMSChat.title(c), { body: txt, tag: c.id });
+            n.onclick = () => (window.focus(), chUi && chUi.open(c.id), n.close());
+          } catch (e) {}
+        }
+      };
+      /* доступність: aria-label з title для кнопок-іконок */
+      new MutationObserver(() =>
+        requestAnimationFrame(() =>
+          document.querySelectorAll(".lc-root button[title]:not([aria-label]),.lc-mbg button[title]:not([aria-label]),.lc-menu button[title]:not([aria-label])").forEach((b) => b.setAttribute("aria-label", b.title)),
+        ),
+      ).observe(document.body, { childList: true, subtree: true });
+      /* гарячі клавіші: Ctrl/⌘+K або «/» — пошук; Alt+↑/↓ — наступний чат */
+      addEventListener("keydown", (e) => {
+        const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName || "") || e.target.isContentEditable;
+        if (((e.key == "k" || e.key == "K") && (e.ctrlKey || e.metaKey)) || (e.key == "/" && !typing && !e.ctrlKey && !e.metaKey)) {
+          const f = document.getElementById("lcSearch");
+          if (f) (e.preventDefault(), f.focus(), f.select());
+        } else if (e.altKey && (e.key == "ArrowUp" || e.key == "ArrowDown") && chUi) {
+          e.preventDefault();
+          chUi.step(e.key == "ArrowDown" ? 1 : -1);
+        }
+      });
+
+      R.chat = {
+        full: 1,
+        cr: ["Чат"],
+        h: () =>
+          `<div class="lc-root" id="lcRoot"><aside class="lc-side"><div class="lc-lh"><h2>Чат</h2><button class="lc-ib" id="lcNew" title="Новий чат або група">${I("edit")}</button></div><div class="inp row lc-sr"><span class="mu">${I("search")}</span><input id="lcSearch" placeholder="Пошук (Ctrl+K)" autocomplete="off" value="${chEsc(chQ)}" style="border:0;outline:0;background:none;flex:1;min-width:0"></div><div class="lc-fs" id="lcFilters"></div><div id="lcPrompt"></div><div class="lc-list" id="lcList"></div></aside><section class="lc-pane" id="lcPane"></section></div>`,
+        i() {
+          chUn && chUn();
+          const ME = LMSChat.ME;
+          const FL = [
+            ["all", "Усі"],
+            ["unread", "Непрочитані"],
+            ["direct", "Особисті"],
+            ["group", "Групи"],
+          ];
+          const vis = (c) =>
+            (chFilter == "all" ||
+              (chFilter == "unread" && LMSChat.unread(c.id) > 0) ||
+              (chFilter == "direct" && c.type == "direct") ||
+              (chFilter == "group" && c.type != "direct")) &&
+            (!chQ ||
+              (LMSChat.title(c) + " " + (LMSChat.last(c.id)?.text || ""))
+                .toLowerCase()
+                .includes(chQ));
+          const mine = () =>
+            LMSChat.chats.filter((c) => c.members.includes(ME));
+          const msgOf = (id) => LMSChat.msgs(chAct).find((m) => m.id == id);
+
+          /* ---------- список ---------- */
+          const row = (c) => {
+            const l = LMSChat.last(c.id),
+              u = LMSChat.unread(c.id),
+              dr = chDraft[c.id];
+            let pv;
+            if (chTyping[c.id]) pv = '<span class="lc-typt">друкує…</span>';
+            else if (dr)
+              pv = `<span class="lc-dr">Чернетка:</span> ${chEsc(dr.replace(/\n/g, " "))}`;
+            else if (!l) pv = "Немає повідомлень";
+            else {
+              const pre =
+                l.type == "system"
+                  ? ""
+                  : l.author == ME
+                    ? "Ви: "
+                    : c.type != "direct"
+                      ? chNm(l.author) + ": "
+                      : "";
+              pv = chEsc(pre + chPrev(l));
+            }
+            const own = l && l.author == ME && !l.deleted;
+            return `<div class="lc-row${c.id == chAct ? " lc-cur" : ""}" data-c="${c.id}" tabindex="0" role="button">${chAvw(c)}<div class="lc-m"><div class="lc-ln"><b>${chEsc(LMSChat.title(c))}</b>${c.muted ? I("bellOff") : ""}</div><span>${pv}</span></div><div class="lc-r"><span class="lc-tl">${own ? chTick(l, c) : ""}${l ? chT(l.ts) : ""}</span>${u ? `<em class="lc-cbd${c.muted ? " lc-q" : ""}">${u}</em>` : c.pinned ? `<span class="lc-pn">${I("pin")}</span>` : ""}</div></div>`;
+          };
+          const hitRows = () => {
+            if (chQ.length < 2) return "";
+            const rs = [];
+            mine().forEach((c) => LMSChat.msgs(c.id).forEach((m) => !m.deleted && m.type == "text" && m.text.toLowerCase().includes(chQ) && rs.push([c, m])));
+            rs.sort((a, b) => b[1].ts - a[1].ts);
+            if (!rs.length) return "";
+            return (
+              `<div class="lc-sec">Повідомлення · ${rs.length}</div>` +
+              rs.slice(0, 30).map(([c, m]) => {
+                const t = m.text,
+                  i = t.toLowerCase().indexOf(chQ),
+                  a = Math.max(0, i - 18),
+                  sn = (a ? "…" : "") + chEsc(t.slice(a, i)) + "<mark>" + chEsc(t.slice(i, i + chQ.length)) + "</mark>" + chEsc(t.slice(i + chQ.length, i + chQ.length + 40));
+                return `<div class="lc-row lc-hit" tabindex="0" role="button" data-hit="${c.id}|${m.id}">${chAvw(c)}<div class="lc-m"><div class="lc-ln"><b>${chEsc(LMSChat.title(c))}</b></div><span>${m.author == ME ? "Ви: " : c.type != "direct" ? chNm(m.author) + ": " : ""}${sn}</span></div><div class="lc-r"><span class="lc-tl">${chT(m.ts)}</span></div></div>`;
+              }).join("")
+            );
+          };
+          const list = () => {
+            const cs = mine().sort(
+              (a, b) =>
+                (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) ||
+                (LMSChat.last(b.id)?.ts || b.created) -
+                  (LMSChat.last(a.id)?.ts || a.created),
+            );
+            const nu = cs.filter((c) => LMSChat.unread(c.id)).length;
+            lcFilters.innerHTML = FL.map(
+              ([k, t]) =>
+                `<button data-f="${k}" class="${k == chFilter ? "lc-on" : ""}">${t}${k == "unread" && nu ? `<em class="lc-cbd">${nu}</em>` : ""}</button>`,
+            ).join("");
+            const v = cs.filter(vis),
+              hits = hitRows();
+            lcList.innerHTML = v.length || hits
+              ? v.map(row).join("") + hits
+              : `<div class="lc-none">${chQ ? "Нічого не знайдено" : chFilter == "unread" ? "Непрочитаних чатів немає" : "Чатів поки немає"}</div>`;
+          };
+
+          /* ---------- повідомлення ---------- */
+          const msgHTML = (c, ms) => {
+            const full = ms;
+            ms = ms.slice(Math.max(0, ms.length - (chWin[c.id] || 40)));
+            const grp = c.type != "direct";
+            const same = (a, b) =>
+              a &&
+              b &&
+              a.type != "system" &&
+              b.type != "system" &&
+              a.author == b.author &&
+              chDay(a.ts) == chDay(b.ts) &&
+              b.ts - a.ts < 300000;
+            let h =
+                full.length > ms.length
+                  ? `<div class="lc-more" data-more role="button" tabindex="0">Показати попередні повідомлення · ${full.length - ms.length}</div>`
+                  : "",
+              day = "";
+            ms.forEach((m, i) => {
+              const pv = ms[i - 1],
+                nx = ms[i + 1],
+                d = chDay(m.ts);
+              if (d != day)
+                ((h += `<div class="lc-dsp"><span>${d}</span></div>`),
+                  (day = d));
+              if (m.id == chFU)
+                h += `<div class="lc-unr" id="lcUnr">Нові повідомлення</div>`;
+              const cx = m.ctx
+                ? `<div class="lc-cx"><i>${I(m.ctx.kind == "grade" ? "ck" : "assign")}</i><div class="lc-cm"><small>${m.ctx.kind == "grade" ? "Оцінка за завдання" : "Приватний коментар до завдання"}</small><b>${chEsc(m.ctx.title)}</b><a class="lc-go" href="${chHref(m.ctx.href)}">Відкрити завдання${I("ext")}</a></div></div>`
+                : "";
+              if (m.type == "system" && !m.ctx) {
+                h += `<div class="lc-sy" data-m="${m.id}"><span class="lc-pill">${chEsc(m.text)}</span></div>`;
+                return;
+              }
+              if (m.type == "system") {
+                h += `<div class="lc-sy" data-m="${m.id}"><div class="lc-cx"><i>${I("ck")}</i><div class="lc-cm"><small>${chEsc(m.text)}</small><b>${chEsc(m.ctx?.title || "")}</b>${m.ctx ? `<a class="lc-go" href="${chHref(m.ctx.href)}">Відкрити завдання${I("ext")}</a>` : ""}</div></div></div>`;
+                return;
+              }
+              const out = m.author == ME,
+                first = !same(pv, m),
+                last = !same(m, nx),
+                u = LMSChat.byId[m.author],
+                vc = m.type == "voice";
+              const rq = m.replyTo ? full.find((x) => x.id == m.replyTo) : null;
+              const rx = Object.entries(m.reactions);
+              const tm = `<span class="lc-mt">${chHM(m.ts)}${out ? chTick(m, c) : ""}</span>`;
+              const body = m.deleted
+                ? `<span class="lc-del">Повідомлення видалено</span>`
+                : vc
+                  ? `<div class="lc-vo" data-v="${m.id}" data-d="${m.voice.dur}"><button class="lc-pl" data-a="vplay" title="Відтворити">${I("play")}</button><div class="lc-wv" data-a="vseek">${m.voice.wave.map((v) => `<i style="height:${Math.round(v * 100)}%"></i>`).join("")}</div><span class="lc-du">${chFmt(m.voice.dur)}</span><button class="lc-spd" data-a="vspd" title="Швидкість" hidden>1×</button></div>`
+                  : `<span class="lc-tx">${chEsc(m.text)}</span>`;
+              /* час плаває в кінці тексту; якщо є реакції або голосове — окремий рядок */
+              const foot =
+                !m.deleted && (rx.length || vc)
+                  ? `<div class="lc-ft"><div class="lc-rxs">${rx.map(([e, us]) => `<span class="lc-rx${us.includes(ME) ? " lc-me" : ""}" data-e="${e}" title="${chEsc(chWho(us))}">${e}${us.length > 1 ? " " + us.length : ""}</span>`).join("")}</div>${tm}</div>`
+                  : tm;
+              const bub = `<div class="lc-bub">${grp && !out && first ? `<span class="lc-nn" style="color:${chUC(m.author)}">${chEsc(chNm(m.author))}</span>` : ""}${m.fwdFrom ? `<div class="lc-fwd">Переслано від ${chEsc(chNm(m.fwdFrom.author))}</div>` : ""}${rq ? `<div class="lc-rq" data-q="${rq.id}" style="--c:${chUC(rq.author)}"><b>${chEsc(chNm(rq.author))}</b><span>${chEsc(chPrev(rq))}</span></div>` : ""}${cx}${body}${foot}</div>`;
+              const acts = m.deleted
+                ? ""
+                : `<div class="lc-act"><button data-a="reply" title="Відповісти">${I("reply")}</button><button data-a="react" title="Реакція">${I("smile")}</button><button data-a="more" title="Ще">${I("more")}</button></div>`;
+              const slot =
+                grp && !out
+                  ? `<div class="lc-slot">${last ? `<span class="lc-av lc-s" style="--c:${chUC(m.author)}">${chEsc(ini(u.name))}</span>` : ""}</div>`
+                  : "";
+              h += `<div class="lc-mg lc-${out ? "out" : "in"}${first ? " lc-f" : ""}${chIsNew(m.id) ? " lc-new" : ""}${last ? " lc-l" : ""}${chSel.has(m.id) ? " lc-pick" : ""}" data-m="${m.id}"><span class="lc-ck">${I("ck")}</span>${slot}${out ? acts + bub : bub + acts}</div>`;
+            });
+            ms.forEach((m) => chShown.add(m.id));
+            return h;
+          };
+          const near = () => {
+            const f = document.getElementById("lcFeed");
+            return !f || f.scrollHeight - f.scrollTop - f.clientHeight < 90;
+          };
+          const feed = (force) => {
+            const f = document.getElementById("lcFeed"),
+              c = LMSChat.chat(chAct);
+            if (!f || !c) return;
+            const ms = LMSChat.msgs(c.id);
+            [...chSel].forEach(
+              (id) =>
+                ms.some((m) => m.id == id && !m.deleted) || chSel.delete(id),
+            );
+            const nb = near(),
+              st = f.scrollTop;
+            f.classList.toggle("lc-selmode", chSel.size > 0);
+            f.innerHTML = msgHTML(c, ms);
+            f.scrollTop = force || nb ? f.scrollHeight : st;
+            jump();
+            renderHd();
+            renderReply();
+            vPaint();
+          };
+          const jump = () => {
+            const f = document.getElementById("lcFeed");
+            if (!f) return;
+            const away = f.scrollHeight - f.scrollTop - f.clientHeight > 160,
+              u = LMSChat.unread(chAct);
+            lcJump.hidden = !away;
+            lcJumpN.hidden = !u;
+            lcJumpN.textContent = u;
+          };
+          const jumpTo = (id) => {
+            let el = lcFeed.querySelector(`[data-m="${id}"]`);
+            if (!el) {
+              const all = LMSChat.msgs(chAct),
+                i = all.findIndex((x) => x.id == id);
+              if (i < 0) return;
+              chWin[chAct] = Math.max(chWin[chAct] || 40, all.length - i + 10);
+              all.forEach((x) => chShown.add(x.id));
+              feed();
+              el = lcFeed.querySelector(`[data-m="${id}"]`);
+              if (!el) return;
+            }
+            el.scrollIntoView &&
+              el.scrollIntoView({ block: "center", behavior: "smooth" });
+            el.classList.add("lc-hl");
+            setTimeout(() => el.classList.remove("lc-hl"), 1400);
+          };
+
+          /* ---------- шапка діалогу / панель вибору ---------- */
+          const sub = (c) => {
+            if (c.type == "direct") {
+              const p = LMSChat.peer(c);
+              if (chTyping[c.id]) return '<span class="lc-on lc-typ">друкує<i></i><i></i><i></i></span>';
+              return `<span class="${p.online ? "lc-on" : ""}">${p.online ? "в мережі" : chSeen(p)} · ${chEsc(chRole(p))}</span>`;
+            }
+            const on = c.members.filter(
+              (x) => x != ME && LMSChat.byId[x].online,
+            ).length;
+            return `<span>${c.members.length} учасників${on ? ", " + on + " в мережі" : ""}</span>`;
+          };
+          const renderHd = () => {
+            const c = LMSChat.chat(chAct),
+              el = document.getElementById("lcHd");
+            if (!c || !el) return;
+            if (chSel.size) {
+              const ms = [...chSel].map(msgOf).filter(Boolean);
+              const canDel = ms.length && ms.every((m) => m.author == ME);
+              const canFw = ms.some(LMSChat.canForward);
+              el.innerHTML = `<button class="lc-ib" data-a="x" title="Скасувати вибір">${I("x")}</button><b>Вибрано: ${chSel.size}</b><span class="lc-sp"></span><button class="lc-btn" data-a="fwd"${canFw ? "" : " disabled"}>Переслати</button><button class="lc-btn lc-dng" data-a="del"${canDel ? "" : " disabled"}>Видалити</button>`;
+            } else
+              el.innerHTML = `<button class="lc-ib lc-bk" data-a="back" title="Назад">${I("ch", 'i" style="transform:rotate(180deg)')}</button><div class="lc-hi" data-a="info" title="Інформація про чат">${chAvw(c)}<div class="lc-hm"><b>${chEsc(LMSChat.title(c))}</b>${sub(c)}</div></div>`;
+          };
+          const renderReply = () => {
+            const el = document.getElementById("lcReply");
+            if (!el) return;
+            const m = chRep[chAct] && msgOf(chRep[chAct]);
+            el.innerHTML = m
+              ? `<div class="lc-rep" style="--c:${chUC(m.author)}">${I("reply")}<div class="lc-rm"><b>Відповідь ${chEsc(m.author == ME ? "собі" : chNm(m.author))}</b><span>${chEsc(chPrev(m))}</span></div><button class="lc-ib" data-a="x" title="Скасувати відповідь" style="border:0">${I("x")}</button></div>`
+              : "";
+          };
+
+          /* ---------- дії з повідомленнями ---------- */
+          const vAct = (b, e, id) => {
+            const m = msgOf(id),
+              a = b.dataset.a;
+            if (!m || !m.voice) return;
+            if (a == "vplay") chVP.id == id ? (chVP.playing ? vPause() : vPlay(m, vPos())) : vPlay(m, 0);
+            else if (a == "vseek") {
+              const r = b.getBoundingClientRect();
+              vPlay(m, Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1))) * m.voice.dur);
+            } else if (a == "vspd") {
+              const S = [1, 1.5, 2];
+              chVP.off = vPos();
+              chVP.t0 = Date.now();
+              chVP.speed = S[(S.indexOf(chVP.speed) + 1) % 3];
+              chVP.audio && (chVP.audio.playbackRate = chVP.speed);
+              vPaint();
+            }
+          };
+          /* ---------- новий чат / нова група / учасники ---------- */
+          const uAv = (u) => `<span class="lc-avw"><span class="lc-av" style="--c:${chUC(u.id)}">${chEsc(ini(u.name))}</span>${u.online ? '<i class="lc-od"></i>' : ""}</span>`;
+          const uSort = (a, b) =>
+            (a.role == b.role ? 0 : a.role == "teacher" ? -1 : 1) ||
+            (a.group || "").localeCompare(b.group || "") ||
+            a.name.localeCompare(b.name, "uk");
+          const resetList = () => {
+            chFilter = "all";
+            chQ = "";
+            lcSearch.value = "";
+          };
+          /* вибір однієї людини (новий особистий чат) */
+          const pickUsers = (o) => {
+            const mineIds = new Set(LMSChat.pool().flatMap((n) => n.ids));
+            let q = "",
+              fl = "all";
+            const mod = chModalOpen(`<div class="lc-mh"><b>${o.title}</b><button class="lc-ib" data-x style="border:0" title="Закрити">${I("x")}</button></div><div class="inp row lc-sr2"><span class="mu">${I("search")}</span><input data-q placeholder="Пошук за ім'ям або групою" autocomplete="off" style="border:0;outline:0;background:none;flex:1;min-width:0"></div><div class="lc-fs lc-pf" data-fs></div><div class="lc-ml" data-l></div>`);
+            const $m = (a) => mod.querySelector(a);
+            const rl = () => {
+              const FS = [["all", "Усі"], ["teacher", "Викладачі"], ["student", "Студенти"], ...(mineIds.size ? [["mine", "Мої студенти"]] : [])];
+              $m("[data-fs]").innerHTML = FS.map(([k, t]) => `<button data-f="${k}" class="${k == fl ? "lc-on" : ""}">${t}</button>`).join("");
+              const us = LMSChat.searchUsers(q)
+                .filter((u) => fl == "all" || (fl == "mine" ? mineIds.has(u.id) : u.role == fl))
+                .sort(uSort);
+              let h = q ? "" : `<div class="lc-grp" data-grp role="button" tabindex="0"><i>${I("users")}</i>Створити групу</div>`,
+                sec = "";
+              us.forEach((u) => {
+                const sc = u.role == "teacher" ? "Викладачі" : u.group;
+                if (sc != sec) ((h += `<div class="lc-sec">${chEsc(sc)}</div>`), (sec = sc));
+                h += `<div class="lc-row" data-u="${u.id}" tabindex="0" role="button">${uAv(u)}<div class="lc-m"><div class="lc-ln"><b>${chEsc(u.name)}</b></div><span>${chEsc(chRole(u))}</span></div></div>`;
+              });
+              $m("[data-l]").innerHTML = us.length ? h : h + '<div class="lc-none">Нікого не знайдено</div>';
+            };
+            rl();
+            $m("[data-q]").oninput = (e) => ((q = e.target.value.trim()), rl());
+            mod.onkeydown = (e) => (e.key == "Enter" || e.key == " ") && e.target.matches("[data-u],[data-grp]") && (e.preventDefault(), e.target.click());
+            mod.onclick = (e) => {
+              const t = (a) => e.target.closest(a);
+              let b;
+              if (t("[data-x]")) return chModalClose();
+              if (t("[data-grp]")) return (chModalClose(), newGroup());
+              if ((b = t("[data-f]"))) return ((fl = b.dataset.f), rl());
+              if ((b = t("[data-u]"))) o.done([b.dataset.u]);
+            };
+            $m("[data-q]").focus();
+          };
+
+          /* вибір багатьох: «Нова група» та «Додати учасників» — широке двопанельне вікно
+             ліворуч: про групу, швидкий вибір, обрані; праворуч: пошук, вкладки, список */
+          const pickMany = (o) => {
+            const tree = LMSChat.pool().map((st) => ({
+              label: st.label, ids: st.ids, key: "s" + st.stream,
+              kids: st.groups.map((g) => ({
+                label: g.group, ids: g.ids, key: "g" + g.group,
+                kids: g.subs.map((b) => ({ label: b.sub, ids: b.ids, key: "b" + b.sub, kids: [] })),
+              })),
+            }));
+            const flat = (ns) => ns.flatMap((n) => [n, ...flat(n.kids)]);
+            const nodes = flat(tree),
+              mineIds = new Set(tree.flatMap((n) => n.ids)),
+              ex = new Set(),
+              pick = new Set(),
+              excl = o.exclude || [],
+              min = o.min || 1,
+              TABS = [["all", "Усі"], ["teacher", "Викладачі"], ["student", "Студенти"], ...(tree.length ? [["mine", "Мої студенти"]] : [])];
+            let q = "",
+              tab = "all",
+              name = "",
+              col = chCol[0],
+              secs = [];
+            const small = window.matchMedia && matchMedia("(max-width:760px)").matches;
+            const mod = chModalOpen(`<div class="lc-mh"><b>${o.title}</b><button class="lc-ib" data-x style="border:0" title="Закрити">${I("x")}</button></div>
+<div class="lc-wb">
+ <section class="lc-wl" aria-label="Налаштування групи">
+  ${o.named ? `<div><div class="lc-wid"><span class="lc-av lc-wav" data-av style="--c:${col}">?</span><input class="lc-wf" data-name placeholder="Назва групи" maxlength="60" autocomplete="off" aria-label="Назва групи"></div><div class="lc-sw" role="radiogroup" aria-label="Колір групи">${chCol.map((c, i) => `<button data-col="${c}" role="radio" aria-checked="${i == 0}" aria-label="Колір ${i + 1}" style="--c:${c}" class="${i ? "" : "lc-on"}"></button>`).join("")}</div></div>` : ""}
+  ${tree.length ? `<details class="lc-qd"${small ? "" : " open"}><summary>Швидкий вибір · мої студенти</summary><div data-qs></div></details>` : ""}
+  <div class="lc-wsel"><div class="lc-wlab"><span>Обрані учасники</span><button class="lc-lk" data-clear>Очистити</button></div><div class="lc-chips2" data-chips></div></div>
+ </section>
+ <section class="lc-wr2" aria-label="Вибір учасників">
+  <div class="lc-wsr">${I("search")}<input data-q placeholder="Пошук за ім'ям або групою" autocomplete="off" aria-label="Пошук"></div>
+  <div class="lc-wt" role="tablist" data-tabs></div>
+  <div class="lc-wls" data-l></div>
+ </section>
+</div>
+<div class="lc-mf"><span class="lc-wn"><b data-n></b><small data-hint></small></span><span class="lc-mbtns"><button class="lc-btn" data-x>Скасувати</button><button class="lc-btn lc-p" data-ok disabled>${o.ok || "Готово"}</button></span></div>`);
+            mod.classList.add("lc-wide");
+            const $m = (a) => mod.querySelector(a);
+            const qnode = (n, d) => {
+              const k = n.ids.filter((id) => pick.has(id)).length,
+                st = !k ? "" : k == n.ids.length ? " lc-on" : " lc-part",
+                op = ex.has(n.key);
+              return `<div class="lc-qn" style="--d:${d}"><button class="lc-qc${st}" data-qk="${n.key}" aria-pressed="${k == n.ids.length}">${chEsc(n.label)} <small>${k && k < n.ids.length ? k + "/" : ""}${n.ids.length}</small></button>${n.kids.length ? `<button class="lc-qx" data-ex="${n.key}" title="Показати склад" aria-expanded="${op}">${I(op ? "cv" : "ch")}</button>` : ""}</div>${op ? n.kids.map((x) => qnode(x, d + 1)).join("") : ""}`;
+            };
+            const rowH = (u) => `<label class="lc-wr" data-u="${u.id}"><input type="checkbox" data-id="${u.id}"><span class="lc-wck">${I("ck")}</span>${uAv(u)}<span class="lc-m"><b>${chEsc(u.name)}</b><span>${chEsc(chRole(u))}</span></span></label>`;
+            /* оновлення «на місці»: стан чекбоксів, підписи, дерево, чіпи, футер — без перемальовування рядків */
+            const sync = () => {
+              mod.querySelectorAll("[data-id]").forEach((i) => (i.checked = pick.has(i.dataset.id)));
+              mod.querySelectorAll("[data-all]").forEach((b) => {
+                const it = secs[+b.dataset.all];
+                b.textContent = it.every((u) => pick.has(u.id)) ? "Зняти всіх" : "Обрати всіх";
+              });
+              const qs = $m("[data-qs]");
+              qs && (qs.innerHTML = tree.map((n) => qnode(n, 0)).join(""));
+              $m("[data-chips]").innerHTML = pick.size
+                ? [...pick].map((id) => `<span class="lc-sc">${chEsc(LMSChat.byId[id].short || LMSChat.byId[id].name)}<button data-rm="${id}" aria-label="Прибрати ${chEsc(LMSChat.byId[id].name)}">${I("x")}</button></span>`).join("")
+                : '<div class="lc-emptyc">Нікого не обрано.<br>Позначте людей у списку<br>або скористайтесь швидким вибором.</div>';
+              $m("[data-clear]").hidden = !pick.size;
+              $m("[data-n]").textContent = "Обрано: " + pick.size;
+              const need = o.named && !name.trim() ? "Вкажіть назву групи" : pick.size < min ? "Оберіть учасників (мінімум " + min + ")" : "";
+              $m("[data-hint]").textContent = need;
+              $m("[data-ok]").disabled = !!need;
+            };
+            const rl = () => {
+              $m("[data-tabs]").innerHTML = TABS.map(([k, t]) => `<button role="tab" data-tab="${k}" aria-selected="${k == tab}" class="${k == tab ? "lc-on" : ""}">${t}</button>`).join("");
+              const us = LMSChat.searchUsers(q)
+                .filter((u) => !excl.includes(u.id) && (tab == "all" || (tab == "mine" ? mineIds.has(u.id) : u.role == tab)))
+                .sort(uSort);
+              const by = new Map();
+              us.forEach((u) => {
+                const k = u.role == "teacher" ? "Викладачі" : u.group;
+                (by.get(k) || by.set(k, []).get(k)).push(u);
+              });
+              secs = [];
+              let h = "";
+              [...by].forEach(([title, items], i) => {
+                secs.push(items);
+                h += `<div class="lc-ws"><span>${chEsc(title)} · ${items.length}</span><button class="lc-lk" data-all="${i}"></button></div>` + items.map(rowH).join("");
+              });
+              $m("[data-l]").innerHTML = h || '<div class="lc-none">Нікого не знайдено. Змініть запит або вкладку.</div>';
+              sync();
+            };
+            rl();
+            $m("[data-q]").oninput = (e) => ((q = e.target.value.trim()), rl());
+            const nm = $m("[data-name]");
+            if (nm) {
+              nm.oninput = () => {
+                name = nm.value;
+                $m("[data-av]").textContent = ini(name.replace(/[^\p{L}\s]/gu, "").trim() || "?");
+                sync();
+              };
+              nm.onkeydown = (e) => e.key == "Enter" && !$m("[data-ok]").disabled && $m("[data-ok]").click();
+            }
+            mod.addEventListener("change", (e) => {
+              const i = e.target.closest("[data-id]");
+              if (!i) return;
+              i.checked ? pick.add(i.dataset.id) : pick.delete(i.dataset.id);
+              sync();
+            });
+            mod.onclick = (e) => {
+              const t = (a) => e.target.closest(a);
+              let b;
+              if (t("[data-x]")) return chModalClose();
+              if ((b = t("[data-tab]"))) return ((tab = b.dataset.tab), rl());
+              if ((b = t("[data-all]"))) {
+                const it = secs[+b.dataset.all],
+                  all = it.every((u) => pick.has(u.id));
+                it.forEach((u) => (all ? pick.delete(u.id) : pick.add(u.id)));
+                return sync();
+              }
+              if ((b = t("[data-ex]"))) return (ex.has(b.dataset.ex) ? ex.delete(b.dataset.ex) : ex.add(b.dataset.ex), sync());
+              if ((b = t("[data-qk]"))) {
+                const n = nodes.find((x) => x.key == b.dataset.qk),
+                  all = n.ids.every((id) => pick.has(id));
+                n.ids.forEach((id) => (all ? pick.delete(id) : pick.add(id)));
+                return sync();
+              }
+              if ((b = t("[data-rm]"))) return (pick.delete(b.dataset.rm), sync());
+              if (t("[data-clear]")) return (pick.clear(), sync());
+              if ((b = t("[data-col]"))) {
+                col = b.dataset.col;
+                mod.querySelectorAll("[data-col]").forEach((x) => (x.classList.toggle("lc-on", x == b), x.setAttribute("aria-checked", x == b)));
+                return $m("[data-av]").style.setProperty("--c", col);
+              }
+              if (t("[data-ok]") && !$m("[data-ok]").disabled) o.done([...pick], name.trim(), col);
+            };
+            ($m("[data-name]") || $m("[data-q]")).focus();
+          };
+          const newChat = () =>
+            pickUsers({
+              title: "Новий чат",
+              done: ([id]) => {
+                const c = LMSChat.openDirect(id);
+                chModalClose();
+                resetList();
+                chAct == c.id ? list() : open(c.id);
+              },
+            });
+          const newGroup = () =>
+            pickMany({
+              title: "Нова група",
+              multi: true,
+              named: true,
+              min: 2,
+              ok: "Створити",
+              done: (ids, name, color) => {
+                try {
+                  const c = LMSChat.createGroup({ title: name, members: ids, color });
+                  LMSChat.sys(c.id, "Групу створено");
+                  chModalClose();
+                  resetList();
+                  open(c.id);
+                } catch (e) {
+                  toast(e.message);
+                }
+              },
+            });
+          /* інформація про чат: профіль / учасники групи */
+          const info = (cid) => {
+            const c = LMSChat.chat(cid);
+            if (!c) return;
+            const grp = c.type == "group",
+              mine2 = grp && c.owner == ME,
+              flags = `<div class="lc-acts"><button class="lc-btn" data-a="pin">${c.pinned ? "Відкріпити" : "Закріпити"}</button><button class="lc-btn" data-a="mute">${c.muted ? "Увімкнути сповіщення" : "Вимкнути сповіщення"}</button></div>`;
+            let body;
+            if (!grp) {
+              const u = LMSChat.peer(c);
+              body = `<div class="lc-info"><div class="lc-big">${uAv(u)}<b style="font-size:18px">${chEsc(u.name)}</b><span class="mu">${u.online ? "в мережі" : chSeen(u)}</span></div>${u.role == "student" ? `<div class="lc-fact"><span>Група</span><b>${u.group}</b></div><div class="lc-fact"><span>Підгрупа</span><b>${u.sub}</b></div><div class="lc-fact"><span>Потік</span><b>${u.stream}</b></div>` : `<div class="lc-fact"><span>Кафедра</span><b>${chEsc(u.dept)}</b></div>`}${flags}</div>`;
+            } else {
+              const ms = c.members.map((id) => LMSChat.byId[id]).sort((a, b) => (b.id == c.owner) - (a.id == c.owner) || (b.id == ME) - (a.id == ME) || uSort(a, b));
+              body = `<div class="lc-info" style="padding-bottom:6px"><div class="lc-big">${chAv(c)}<div class="lc-ttl" data-ttl><b style="font-size:18px">${chEsc(c.title)}</b>${mine2 ? `<button class="lc-ib" data-a="rename" title="Змінити назву" style="border:0;width:28px;height:28px">${I("edit")}</button>` : ""}</div><span class="mu">${c.members.length} учасників</span></div>${flags}</div><div class="lc-sec" style="display:flex;justify-content:space-between;align-items:center">Учасники${mine2 ? `<button class="lc-btn" data-a="add" style="padding:3px 10px;text-transform:none;letter-spacing:0">+ Додати</button>` : ""}</div><div class="lc-ml" style="max-height:260px">${ms.map((u) => `<div class="lc-mem">${uAv(u)}<div class="lc-m"><b>${chEsc(u.id == ME ? u.name + " (Ви)" : u.name)}</b><span>${chEsc(chRole(u))}</span></div>${u.id == c.owner ? '<span class="lc-own">власник</span>' : mine2 ? `<button data-rm="${u.id}" title="Видалити з групи">${I("x")}</button>` : ""}</div>`).join("")}</div><div class="lc-mf"><button class="lc-btn lc-dng" data-a="leave">Вийти з групи</button><button class="lc-btn" data-x>Закрити</button></div>`;
+            }
+            const m = chModalOpen(`<div class="lc-mh"><b>${grp ? "Група" : "Інформація"}</b><button class="lc-ib" data-x style="border:0">${I("x")}</button></div>${body}`);
+            m.onclick = (e) => {
+              const t = (a) => e.target.closest(a);
+              if (t("[data-x]")) return chModalClose();
+              const rm = t("[data-rm]");
+              if (rm) {
+                try {
+                  LMSChat.removeMember(cid, rm.dataset.rm);
+                } catch (x) {
+                  toast(x.message);
+                }
+                return info(cid);
+              }
+              const b = t("[data-a]");
+              if (!b) return;
+              const a = b.dataset.a;
+              if (a == "pin") (LMSChat.setFlag(cid, "pinned", !c.pinned), info(cid));
+              else if (a == "mute") (LMSChat.setFlag(cid, "muted", !c.muted), info(cid));
+              else if (a == "add")
+                pickMany({
+                  title: "Додати учасників",
+                  multi: true,
+                  exclude: c.members,
+                  ok: "Додати",
+                  done: (ids) => {
+                    try {
+                      LMSChat.addMembers(cid, ids);
+                    } catch (x) {
+                      toast(x.message);
+                    }
+                    info(cid);
+                  },
+                });
+              else if (a == "leave")
+                chConfirm("Вийти з групи?", "Ви більше не отримуватимете повідомлення цього чату.", "Вийти", () => {
+                  LMSChat.leave(cid);
+                  chAct == cid && close();
+                  list();
+                });
+              else if (a == "rename") {
+                const box = m.querySelector("[data-ttl]");
+                box.innerHTML = `<input value="${chEsc(c.title)}" maxlength="60" style="border:1px solid var(--bd);border-radius:8px;padding:6px 10px;background:var(--sf2);outline:0;text-align:center"><button class="lc-btn lc-p" data-a="save" style="padding:5px 10px">OK</button>`;
+                const inp = box.querySelector("input");
+                inp.focus();
+                inp.select();
+                inp.onkeydown = (k) => k.key == "Enter" && box.querySelector("[data-a=save]").click();
+              } else if (a == "save") {
+                try {
+                  LMSChat.rename(cid, m.querySelector("[data-ttl] input").value);
+                  info(cid);
+                } catch (x) {
+                  toast(x.message);
+                }
+              }
+            };
+          };
+
+          const doReply = (id) => {
+            chRep[chAct] = id;
+            renderReply();
+            lcInput.focus();
+          };
+          const doDelete = (ids) =>
+            chConfirm(
+              ids.length > 1
+                ? `Видалити ${ids.length} повідомлень?`
+                : "Видалити повідомлення?",
+              "Повідомлення буде видалено для всіх учасників чату.",
+              "Видалити",
+              () => {
+                ids.forEach((id) => LMSChat.remove(id));
+                chSel.clear();
+                feed();
+              },
+            );
+          const doForward = (ids) => {
+            const src = ids.map(msgOf).filter(Boolean),
+              ok = src.filter(LMSChat.canForward);
+            if (!ok.length)
+              return toast(
+                "Приватні коментарі та системні картки не пересилаються",
+              );
+            const pick = new Set();
+            let q = "";
+            const m = chModalOpen(
+              `<div class="lc-mh"><b>Переслати${ok.length > 1 ? " (" + ok.length + ")" : ""}</b><button class="lc-ib" data-x style="border:0">${I("x")}</button></div><div class="inp row lc-sr2"><span class="mu">${I("search")}</span><input data-q placeholder="Кому переслати?" autocomplete="off" style="border:0;outline:0;background:none;flex:1;min-width:0"></div><div class="lc-ml" data-l></div><div class="lc-mf"><span class="lc-mn" data-n>Оберіть чат</span><span class="lc-mbtns"><button class="lc-btn lc-p" data-ok disabled>Переслати</button></span></div>`,
+            );
+            const L = m.querySelector("[data-l]"),
+              N = m.querySelector("[data-n]"),
+              OK = m.querySelector("[data-ok]");
+            const rl = () => {
+              const cs = mine().filter(
+                (c) => !q || LMSChat.title(c).toLowerCase().includes(q),
+              );
+              L.innerHTML = cs.length
+                ? cs
+                    .map(
+                      (c) =>
+                        `<div class="lc-row${pick.has(c.id) ? " lc-pick" : ""}" data-c="${c.id}"><span class="lc-ck">${I("ck")}</span>${chAvw(c)}<div class="lc-m"><div class="lc-ln"><b>${chEsc(LMSChat.title(c))}</b></div><span>${c.type == "direct" ? chEsc(chRole(LMSChat.peer(c))) : c.members.length + " учасників"}</span></div></div>`,
+                    )
+                    .join("")
+                : '<div class="lc-none">Нічого не знайдено</div>';
+              N.textContent = pick.size
+                ? "Обрано: " + pick.size
+                : "Оберіть чат";
+              OK.disabled = !pick.size;
+            };
+            rl();
+            m.querySelector("[data-q]").oninput = (e) => {
+              q = e.target.value.trim().toLowerCase();
+              rl();
+            };
+            m.onclick = (e) => {
+              if (e.target.closest("[data-x]")) return chModalClose();
+              const r = e.target.closest("[data-c]");
+              if (r) {
+                pick.has(r.dataset.c)
+                  ? pick.delete(r.dataset.c)
+                  : pick.add(r.dataset.c);
+                return rl();
+              }
+              if (e.target.closest("[data-ok]") && pick.size) {
+                const to = [...pick],
+                  res = LMSChat.forward(
+                    ok.map((x) => x.id),
+                    to,
+                  );
+                chModalClose();
+                chSel.clear();
+                toast(
+                  res.skipped
+                    ? "Переслано. Приватні коментарі не пересилаються"
+                    : "Переслано",
+                );
+                to.length == 1
+                  ? chAct == to[0]
+                    ? feed(true)
+                    : open(to[0])
+                  : feed();
+              }
+            };
+            m.querySelector("[data-q]").focus();
+          };
+          const msgMenu = (x, y, id, onlyReact) => {
+            const m = msgOf(id);
+            if (!m || m.type == "system") return;
+            const my = Object.keys(m.reactions).find((e) =>
+              m.reactions[e].includes(ME),
+            );
+            const rr = m.deleted
+              ? ""
+              : `<div class="lc-rrow${onlyReact ? " lc-only" : ""}">${chQuick.map((e) => `<button data-e="${e}"${e == my ? ' class="lc-on"' : ""}>${e}</button>`).join("")}</div>`;
+            const items =
+              onlyReact || m.deleted
+                ? ""
+                : chB("reply", "reply", "#6366f1", "Відповісти") +
+                  (m.type == "text"
+                    ? chB("copy", "copy", "#64748b", "Копіювати")
+                    : "") +
+                  (LMSChat.canForward(m)
+                    ? chB("fwd", "fwd", "#0ea5e9", "Переслати")
+                    : "") +
+                  chB("sel", "ck", "#10b981", "Вибрати") +
+                  (m.author == ME
+                    ? chB("del", "trash", "#ef4444", "Видалити", "lc-dng")
+                    : "");
+            if (!rr && !items) return;
+            chPop(x, y, rr + items, (a, e) => {
+              if (e) return LMSChat.react(id, e);
+              if (a == "reply") doReply(id);
+              else if (a == "copy") chCopy(m.text);
+              else if (a == "fwd") doForward([id]);
+              else if (a == "sel") (chSel.add(id), feed());
+              else if (a == "del") doDelete([id]);
+            });
+          };
+
+          /* ---------- смайли ---------- */
+          const emoInit = () => {
+            let tab = chRecent.length ? -1 : 0;
+            const draw = () => {
+              const cats = [
+                ["🕘", "Нещодавні", chRecent],
+                ...chEmo.map((x) => [x[0], x[1], x[2]]),
+              ];
+              const cur = cats[tab + 1];
+              lcEmo.innerHTML = `<div class="lc-et">${cats.map((c, i) => `<button data-t="${i - 1}" title="${c[1]}" class="${i - 1 == tab ? "lc-on" : ""}">${c[0]}</button>`).join("")}</div><div class="lc-eg"><div class="lc-et2">${cur[1]}</div>${cur[2].map((e) => `<button data-e="${e}">${e}</button>`).join("")}</div>`;
+            };
+            lcEmoBtn.onclick = (e) => {
+              e.lcKeep = true;
+              lcEmo.hidden = !lcEmo.hidden;
+              if (!lcEmo.hidden) ((tab = chRecent.length ? -1 : 0), draw());
+            };
+            lcEmo.onclick = (e) => {
+              e.lcKeep = true;
+              const t = e.target.closest("[data-t]");
+              if (t) return ((tab = +t.dataset.t), draw());
+              const b = e.target.closest("[data-e]");
+              if (!b) return;
+              const em = b.dataset.e,
+                s = lcInput.selectionStart ?? lcInput.value.length,
+                en = lcInput.selectionEnd ?? s;
+              lcInput.setRangeText(em, s, en, "end");
+              chRecent = [em, ...chRecent.filter((x) => x != em)].slice(0, 16);
+              lcInput.dispatchEvent(new Event("input"));
+              lcInput.focus();
+            };
+          };
+
+          /* ---------- панель діалогу ---------- */
+          const pane = () => {
+            const c = LMSChat.chat(chAct);
+            if (!c) {
+              lcPane.innerHTML = `<div class="lc-emp">${I("msg")}<div>Оберіть чат, щоб почати спілкування</div><button class="lc-btn lc-p" data-new>Новий чат</button></div>`;
+              return;
+            }
+            lcPane.innerHTML = `<div class="lc-hd" id="lcHd"></div><div class="lc-fw"><div class="lc-feed" id="lcFeed" role="log" aria-live="polite" aria-label="Повідомлення"></div><button class="lc-jb" id="lcJump" title="Вниз" hidden>${I("dn")}<em class="lc-cbd" id="lcJumpN" hidden></em></button></div><div class="lc-cmw" id="lcCmp"><div id="lcReply"></div><div class="lc-emo" id="lcEmo" hidden></div><div class="lc-cmp"><button class="lc-ib lc-emb" id="lcEmoBtn" title="Смайли">${I("smile")}</button><textarea id="lcInput" rows="1" placeholder="Повідомлення"></textarea><div class="lc-rec"><button class="lc-ib lc-rc" id="lcRecX" title="Скасувати запис">${I("trash")}</button><i class="lc-dot"></i><span class="lc-tm" id="lcRecT">0:00</span><div class="lc-live" id="lcLive"></div><span class="lc-hint">← Свайп — скасувати</span><span class="lc-hint lc-hc">Відпустіть, щоб скасувати</span></div><button class="lc-snd" id="lcSend"></button></div></div>`;
+            const size = () => {
+              lcInput.style.height = "auto";
+              lcInput.style.height = Math.min(lcInput.scrollHeight, 140) + "px";
+            };
+            const setSend = () => {
+              const has = !!lcInput.value.trim(),
+                r = chRec;
+              lcSend.dataset.mode = r ? (r.locked ? "recsend" : "rechold") : has ? "send" : "mic";
+              lcSend.innerHTML = I(r ? (r.locked ? "send" : "mic") : has ? "send" : "mic");
+              lcSend.title = r ? (r.locked ? "Надіслати голосове" : "Відпустіть, щоб надіслати") : has ? "Надіслати" : "Голосове повідомлення (утримуйте)";
+              lcCmp.classList.toggle("lc-recording", !!r);
+              lcCmp.classList.toggle("lc-locked", !!(r && r.locked));
+              lcCmp.classList.toggle("lc-cancel", !!(r && r.cancelZone));
+            };
+            lcInput.value = chDraft[chAct] || "";
+            setSend();
+            size();
+            lcInput.oninput = () => {
+              const v = lcInput.value;
+              v.trim() ? (chDraft[chAct] = v) : delete chDraft[chAct];
+              setSend();
+              size();
+              list();
+            };
+            const go2 = () => {
+              const t = lcInput.value.trim();
+              if (!t) return;
+              try {
+                LMSChat.send(chAct, { text: t, replyTo: chRep[chAct] });
+              } catch (e) {
+                return toast(e.message);
+              }
+              chFU = null;
+              delete chDraft[chAct];
+              delete chRep[chAct];
+              lcInput.value = "";
+              setSend();
+              size();
+              lcEmo.hidden = true;
+              feed(true);
+              chSimReply(chAct);
+              lcInput.focus();
+            };
+            lcInput.onkeydown = (e) => {
+              if (e.key == "Enter" && !e.shiftKey && !e.isComposing) {
+                e.preventDefault();
+                go2();
+              }
+            };
+            /* --- запис голосового: утримуйте кнопку (← скасувати, ↑ закріпити) або натисніть один раз --- */
+            const recDraw = () => {
+              const r = chRec;
+              if (!r) return;
+              const s = (Date.now() - r.t0) / 1000;
+              lcRecT.textContent = chFmt(s);
+              lcLive.innerHTML = r.samples.slice(-40).map((v) => `<i style="height:${Math.round(10 + v * 90)}%"></i>`).join("");
+              if (s >= 300) recFinish(true);
+            };
+            const recClean = () => {
+              const r = chRec;
+              if (!r) return;
+              clearInterval(r.iv);
+              r.stream && r.stream.getTracks().forEach((t) => t.stop());
+              r.ctx && r.ctx.close && r.ctx.close().catch(() => {});
+              chRec = null;
+              setSend();
+            };
+            const recCancel = () => {
+              const r = chRec;
+              if (!r) return false;
+              if (r.mr && r.mr.state != "inactive") ((r.mr.onstop = null), r.mr.stop());
+              recClean();
+              return true;
+            };
+            chRecX = recCancel;
+            const recFinish = (send) => {
+              const r = chRec;
+              if (!r) return;
+              const dur = (Date.now() - r.t0) / 1000;
+              if (r.pending) return void recCancel();
+              if (!send || dur < 0.7) {
+                recCancel();
+                return void (send && toast("Занадто коротке повідомлення"));
+              }
+              const wave = chResample(r.samples),
+                fin = (url) => {
+                  try {
+                    LMSChat.send(chAct, { voice: { dur: Math.max(1, Math.round(dur)), wave, url }, replyTo: chRep[chAct] });
+                  } catch (e) {
+                    return toast(e.message);
+                  }
+                  chFU = null;
+                  delete chRep[chAct];
+                  feed(true);
+                  chSimReply(chAct);
+                };
+              if (r.mr && r.mr.state != "inactive") {
+                r.mr.onstop = () => {
+                  fin(URL.createObjectURL(new Blob(r.chunks, { type: r.mr.mimeType || "audio/webm" })));
+                  recClean();
+                };
+                r.mr.stop();
+              } else {
+                recClean();
+                fin(undefined);
+              }
+            };
+            const recStart = async (e) => {
+              if (chRec) return;
+              lcEmo.hidden = true;
+              const r = (chRec = { t0: Date.now(), down: Date.now(), x0: e.clientX || 0, y0: e.clientY || 0, locked: false, samples: [], chunks: [], pending: true });
+              setSend();
+              r.iv = setInterval(() => {
+                r.samples.push(r.level ? r.level() : Math.min(1, Math.abs(Math.sin(Date.now() / 140)) * 0.6 + Math.random() * 0.4));
+                recDraw();
+              }, 80);
+              recDraw();
+              try {
+                lcSend.setPointerCapture && e.pointerId != null && lcSend.setPointerCapture(e.pointerId);
+              } catch (x) {}
+              const mv = (ev) => {
+                if (chRec !== r || r.locked) return;
+                const dx = (ev.clientX || 0) - r.x0,
+                  dy = (ev.clientY || 0) - r.y0;
+                if (dy < -70) r.locked = true;
+                r.cancelZone = dx < -80;
+                setSend();
+              };
+              const up = () => {
+                ["pointermove", "pointerup", "pointercancel"].forEach((n) => lcSend.removeEventListener(n, n == "pointermove" ? mv : up));
+                if (chRec !== r) return;
+                r.upAt = Date.now();
+                if (r.cancelZone) return void recCancel();
+                if (r.locked) return;
+                if (Date.now() - r.down < 400) ((r.locked = true), setSend());
+                else recFinish(true);
+              };
+              ["pointermove", "pointerup", "pointercancel"].forEach((n) => lcSend.addEventListener(n, n == "pointermove" ? mv : up));
+              try {
+                if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) throw 0;
+                const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+                if (chRec !== r) return void st.getTracks().forEach((t) => t.stop());
+                r.stream = st;
+                const AC = window.AudioContext || window.webkitAudioContext,
+                  ctx = new AC(),
+                  an = ctx.createAnalyser(),
+                  buf = new Uint8Array(256);
+                an.fftSize = 256;
+                ctx.createMediaStreamSource(st).connect(an);
+                r.ctx = ctx;
+                r.level = () => {
+                  an.getByteTimeDomainData(buf);
+                  let s = 0;
+                  for (const v of buf) s += (v - 128) ** 2;
+                  return Math.min(1, Math.sqrt(s / buf.length) / 40);
+                };
+                r.mr = new MediaRecorder(st);
+                r.mr.ondataavailable = (ev) => ev.data.size && r.chunks.push(ev.data);
+                r.mr.start();
+                r.t0 = Date.now();
+              } catch (x) {
+                r.sim = true;
+                toast("Мікрофон недоступний — запис імітується");
+              }
+              r.pending = false;
+            };
+            lcSend.addEventListener("pointerdown", (e) => {
+              if (lcSend.dataset.mode == "mic" && e.button !== 2) (e.preventDefault(), recStart(e));
+            });
+            lcSend.onclick = (e) => {
+              const md = lcSend.dataset.mode;
+              if (chRec && Date.now() - (chRec.upAt || 0) < 350) return; /* клік одразу після відпускання */
+              if (md == "send") go2();
+              else if (md == "recsend") recFinish(true);
+              else if (md == "mic" && !e.detail) (recStart(e), chRec && ((chRec.locked = true), setSend())); /* з клавіатури */
+            };
+            lcRecX.onclick = () => recCancel();
+            emoInit();
+
+            /* шапка та відповідь */
+            lcHd.onclick = (e) => {
+              const b = e.target.closest("[data-a]");
+              if (!b) return;
+              const a = b.dataset.a;
+              if (a == "back") close();
+              else if (a == "info") info(chAct);
+              else if (a == "x") (chSel.clear(), feed());
+              else if (a == "fwd") doForward([...chSel]);
+              else if (a == "del") doDelete([...chSel]);
+            };
+            lcReply.onclick = (e) => {
+              if (e.target.closest("[data-a]"))
+                (delete chRep[chAct], renderReply());
+            };
+
+            /* стрічка */
+            const tgl = (id) => {
+              chSel.has(id) ? chSel.delete(id) : chSel.add(id);
+              feed();
+            };
+            lcFeed.onkeydown = (e) => e.key == "Enter" && e.target.closest("[data-more]") && loadMore();
+            lcFeed.onscroll = () => {
+              if (lcFeed.scrollTop < 60) loadMore();
+              if (near() && LMSChat.unread(chAct)) LMSChat.markRead(chAct);
+              jump();
+            };
+            lcFeed.onclick = (e) => {
+              if (Date.now() - chLP < 600) return;
+              if (e.target.closest("[data-more]")) return void loadMore();
+              const mg = e.target.closest("[data-m]");
+              if (!mg) return;
+              const id = mg.dataset.m;
+              if (chSel.size && !e.target.closest("a")) return tgl(id);
+              const va = e.target.closest("[data-a^=v]");
+              if (va) return vAct(va, e, id);
+              const ab = e.target.closest(".lc-act button");
+              if (ab) {
+                e.lcKeep = true;
+                const r = ab.getBoundingClientRect(),
+                  a = ab.dataset.a;
+                if (a == "reply") doReply(id);
+                else msgMenu(r.left, r.bottom + 6, id, a == "react");
+                return;
+              }
+              const rx = e.target.closest(".lc-rx");
+              if (rx) return LMSChat.react(id, rx.dataset.e);
+              const q = e.target.closest("[data-q]");
+              if (q) jumpTo(q.dataset.q);
+            };
+            lcFeed.oncontextmenu = (e) => {
+              const mg = e.target.closest(".lc-mg");
+              if (!mg || e.target.closest("a")) return;
+              e.preventDefault();
+              if (chSel.size) return;
+              msgMenu(e.clientX, e.clientY, mg.dataset.m);
+            };
+            lcFeed.ondblclick = (e) => {
+              const bub = e.target.closest(".lc-bub");
+              if (
+                !bub ||
+                chSel.size ||
+                e.target.closest("a,button,.lc-rx,.lc-rq")
+              )
+                return;
+              getSelection && getSelection().removeAllRanges();
+              const mg = bub.closest("[data-m]");
+              LMSChat.react(mg.dataset.m, "❤️");
+            };
+            let lp = 0;
+            lcFeed.addEventListener(
+              "touchstart",
+              (e) => {
+                const mg = e.target.closest(".lc-mg");
+                if (!mg || chSel.size) return;
+                const t = e.touches[0];
+                lp = setTimeout(() => {
+                  chLP = Date.now();
+                  msgMenu(t.clientX, t.clientY, mg.dataset.m);
+                }, 500);
+              },
+              { passive: true },
+            );
+            ["touchend", "touchmove", "touchcancel"].forEach((n) =>
+              lcFeed.addEventListener(n, () => clearTimeout(lp), {
+                passive: true,
+              }),
+            );
+            lcJump.onclick = () => {
+              lcFeed.scrollTop = lcFeed.scrollHeight;
+              LMSChat.unread(chAct) && LMSChat.markRead(chAct);
+              jump();
+            };
+
+            feed(true);
+            const u = document.getElementById("lcUnr");
+            if (u) lcFeed.scrollTop = Math.max(0, u.offsetTop - 48);
+            jump();
+            if (window.matchMedia && matchMedia("(hover:hover)").matches)
+              lcInput.focus();
+          };
+
+          const loadMore = () => {
+            const all = LMSChat.msgs(chAct),
+              w = chWin[chAct] || 40;
+            if (!chAct || w >= all.length) return false;
+            const f = lcFeed,
+              h0 = f.scrollHeight,
+              t0 = f.scrollTop;
+            all.forEach((m) => chShown.add(m.id));
+            chWin[chAct] = w + 30;
+            feed();
+            f.scrollTop = t0 + (f.scrollHeight - h0);
+            return true;
+          };
+          const goMsg = (cid, mid) => {
+            cid == chAct || open(cid);
+            jumpTo(mid);
+          };
+          const prompt = () => {
+            let ok = false;
+            try {
+              ok = window.Notification && Notification.permission == "default" && !localStorage.getItem("lms.chat.nonote");
+            } catch (e) {}
+            lcPrompt.innerHTML = ok ? `<div class="lc-pr">${I("bellOff")}<div>Отримувати сповіщення про нові повідомлення?</div><button class="lc-btn lc-p" data-pr="1">Увімкнути</button><button class="lc-ib" data-pr="0" title="Не зараз" style="border:0">${I("x")}</button></div>` : "";
+          };
+          const open = (id) => {
+            if (id == chAct) return;
+            vStop();
+            chRecX && chRecX();
+            chAct = id;
+            chShown.clear();
+            delete chWin[id];
+            chSel.clear();
+            const f = LMSChat.msgs(id).find(
+              (m) => m.author != ME && !m.readBy.includes(ME) && !m.deleted,
+            );
+            chFU = f ? f.id : null;
+            LMSChat.markRead(id);
+            lcRoot.classList.add("lc-op");
+            list();
+            pane();
+          };
+          const close = () => {
+            vStop();
+            chRecX && chRecX();
+            chAct = null;
+            chFU = null;
+            chShown.clear();
+            chSel.clear();
+            lcRoot.classList.remove("lc-op");
+            list();
+            pane();
+          };
+
+          /* ---------- події списку ---------- */
+          const rowMenu = (x, y, id) => {
+            const c = LMSChat.chat(id),
+              u = LMSChat.unread(id);
+            chPop(
+              x,
+              y,
+              chB(
+                "pin",
+                "pin",
+                "#f59e0b",
+                c.pinned ? "Відкріпити" : "Закріпити",
+              ) +
+                chB(
+                  "mute",
+                  "bellOff",
+                  "#64748b",
+                  c.muted ? "Увімкнути сповіщення" : "Вимкнути сповіщення",
+                ) +
+                (u ? chB("read", "ck", "#10b981", "Позначити прочитаним") : ""),
+              (a) => {
+                if (a == "pin") LMSChat.setFlag(id, "pinned", !c.pinned);
+                else if (a == "mute") LMSChat.setFlag(id, "muted", !c.muted);
+                else LMSChat.markRead(id);
+              },
+            );
+          };
+          lcList.onclick = (e) => {
+            if (Date.now() - chLP < 600) return;
+            const h = e.target.closest("[data-hit]");
+            if (h) return goMsg(...h.dataset.hit.split("|"));
+            const r = e.target.closest("[data-c]");
+            r && open(r.dataset.c);
+          };
+          lcList.oncontextmenu = (e) => {
+            const r = e.target.closest("[data-c]");
+            if (!r) return;
+            e.preventDefault();
+            rowMenu(e.clientX, e.clientY, r.dataset.c);
+          };
+          let lp2 = 0;
+          lcList.addEventListener(
+            "touchstart",
+            (e) => {
+              const r = e.target.closest("[data-c]");
+              if (!r) return;
+              const t = e.touches[0];
+              lp2 = setTimeout(() => {
+                chLP = Date.now();
+                rowMenu(t.clientX, t.clientY, r.dataset.c);
+              }, 500);
+            },
+            { passive: true },
+          );
+          ["touchend", "touchmove", "touchcancel"].forEach((n) =>
+            lcList.addEventListener(n, () => clearTimeout(lp2), {
+              passive: true,
+            }),
+          );
+          lcNew.onclick = newChat;
+          lcPane.addEventListener("click", (e) => e.target.closest("[data-new]") && newChat());
+          lcFilters.onclick = (e) => {
+            const b = e.target.closest("[data-f]");
+            if (!b) return;
+            chFilter = b.dataset.f;
+            list();
+          };
+          lcSearch.onkeydown = (e) => {
+            if (e.key == "Escape" && lcSearch.value) {
+              e.stopPropagation();
+              lcSearch.value = "";
+              chQ = "";
+              list();
+            }
+          };
+          lcSearch.oninput = () => {
+            chQ = lcSearch.value.trim().toLowerCase();
+            list();
+          };
+          /* Esc: спочатку вибір, потім відповідь, потім сам чат */
+          lcRoot.addEventListener("lcesc", () => {
+            if (chSel.size) return (chSel.clear(), feed());
+            if (chRep[chAct]) return (delete chRep[chAct], renderReply());
+            chAct && close();
+          });
+
+          if (chAct && !LMSChat.chat(chAct)) chAct = null;
+          list();
+          pane();
+          if (chAct) lcRoot.classList.add("lc-op");
+          lcPrompt.onclick = (e) => {
+            const b = e.target.closest("[data-pr]");
+            if (!b) return;
+            if (b.dataset.pr == "1") Notification.requestPermission().then(prompt);
+            else {
+              try {
+                localStorage.setItem("lms.chat.nonote", "1");
+              } catch (x) {}
+              prompt();
+            }
+          };
+          lcList.onkeydown = (e) => {
+            const r = e.target.closest(".lc-row");
+            if (r && (e.key == "Enter" || e.key == " ")) (e.preventDefault(), r.click());
+          };
+          chUi = {
+            list,
+            hd: renderHd,
+            open: (id) => open(id),
+            step: (d) => {
+              const rs = [...lcList.querySelectorAll(".lc-row[data-c]")];
+              if (!rs.length) return;
+              const i = rs.findIndex((r) => r.dataset.c == chAct);
+              open(rs[i < 0 ? (d > 0 ? 0 : rs.length - 1) : (i + d + rs.length) % rs.length].dataset.c);
+            },
+          };
+          prompt();
+          /* deep-link з LMS: chat.html#user=<ПІБ або id>, chat.html#c=<id чату> */
+          const deep = () => {
+            const h = decodeURIComponent(location.hash.slice(1));
+            let m;
+            if ((m = h.match(/^user=(.+)$/))) {
+              const u = LMSChat.users.find((x) => x.id == m[1] || x.name == m[1] || x.short == m[1]);
+              if (u && u.id != ME) {
+                const c = LMSChat.openDirect(u.id);
+                resetList();
+                chAct == c.id ? list() : open(c.id);
+              } else toast("Користувача не знайдено в чаті");
+            } else if ((m = h.match(/^c=(.+)$/)) && LMSChat.chat(m[1]) && LMSChat.chat(m[1]).members.includes(ME)) open(m[1]);
+            else return;
+            try {
+              history.replaceState(null, "", location.pathname + location.search);
+            } catch (e) {}
+          };
+          deep();
+          addEventListener("hashchange", deep);
+          chUn = LMSChat.subscribe((ev) => {
+            if (!document.getElementById("lcList"))
+              return (chUn(), (chUn = null));
+            list();
+            if (ev.t == "msg" && ev.id) {
+              const c = LMSChat.chat(ev.chatId),
+                m = LMSChat.msgs(ev.chatId).find((x) => x.id == ev.id);
+              if (c && m && m.author != ME && m.author != "system" && !c.muted && c.members.includes(ME) && !(ev.chatId == chAct && document.hasFocus() && near())) chNotify(c, m);
+            }
+            if (ev.chatId == chAct && ["msg", "react", "del"].includes(ev.t)) {
+              feed();
+              if (near() && LMSChat.unread(chAct)) LMSChat.markRead(chAct);
+            }
+          });
+        },
+      };
+
+      /* лічильник непрочитаних для LMS (читає localStorage) */
+      const lcSave = () => {
+        try {
+          localStorage.setItem("lms.chat.unread", LMSChat.totalUnread());
+        } catch (e) {}
+      };
+      LMSChat.subscribe(lcSave);
+      lcSave();
+
+      /* монтаж сторінки */
+      v.innerHTML = R.chat.h();
+      R.chat.i();
+    </script>
+  </body>
+</html>

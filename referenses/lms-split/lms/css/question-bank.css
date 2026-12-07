@@ -1,0 +1,226 @@
+/* Банк питань (qb-*) */
+/* банк питань */
+.qb {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+/* grid-елементи не стискались нижче min-content таблиці → скрол усієї сторінки */
+.qb > * {
+  min-width: 0;
+}
+.qb-cats {
+  position: sticky;
+  top: 12px;
+  padding: 8px;
+}
+.qb-ch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px 8px;
+  font-weight: 700;
+}
+.qb-c {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  padding-left: calc(8px + var(--d) * 16px);
+}
+.qb-c:hover {
+  background: var(--sf2);
+}
+.qb-c.on {
+  background: var(--acs);
+  color: var(--ac);
+  font-weight: 600;
+}
+.qb-c .nm {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.qb-c .cnt {
+  font-size: 12px;
+  color: var(--mu);
+}
+.qb-c .qz-ib {
+  width: 24px;
+  height: 24px;
+  display: none;
+}
+.qb-c:hover .qz-ib,
+.qb-c:focus-within .qz-ib {
+  display: grid;
+}
+.qb-c .tw {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  background: none;
+  color: var(--mu);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.qb-c .tw svg {
+  width: 14px;
+  height: 14px;
+}
+.qb-c .tw.op svg {
+  transform: rotate(90deg);
+}
+.qb-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--bd);
+}
+.qb-bar .inp {
+  width: auto;
+}
+.qb-sel {
+  display: none;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--acs);
+  color: var(--ac);
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+.qb-sel.on {
+  display: flex;
+}
+.qb-t {
+  width: 100%;
+  border-collapse: collapse;
+}
+.qb-t th {
+  text-align: left;
+  font-size: 12px;
+  color: var(--mu);
+  font-weight: 600;
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+.qb-t th button {
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.qb-t th button.on {
+  color: var(--ac);
+}
+.qb-t td {
+  padding: 10px 12px;
+  border-top: 1px solid var(--bd);
+  vertical-align: middle;
+}
+.qb-t tr:hover td {
+  background: var(--sf2);
+}
+.qb-t .nm {
+  min-width: 220px;
+}
+.qb-t .nm b {
+  display: block;
+  font-weight: 600;
+}
+.qb-t .nm span {
+  display: block;
+  font-size: 12.5px;
+  color: var(--mu);
+  max-width: 420px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.qb-pg {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-top: 1px solid var(--bd);
+  flex-wrap: wrap;
+}
+.qb-pg .pn {
+  display: flex;
+  gap: 4px;
+}
+.qb-pg .pn button {
+  min-width: 32px;
+  height: 32px;
+  border: 1px solid var(--bd);
+  border-radius: 8px;
+  background: var(--sf);
+  color: var(--tx);
+  cursor: pointer;
+}
+.qb-pg .pn button.on {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: #fff;
+}
+.qb-pg .pn button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+/* банки курсу: корені дерева */
+.qb-c.bk {
+  font-weight: 600;
+}
+.qb-c .bi {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--mu);
+}
+.qb-c.on .bi {
+  color: var(--ac);
+}
+.qb-c .tag {
+  font-size: 10.5px;
+  padding: 1px 6px;
+}
+.qb-hd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--bd);
+}
+.qb-hd b {
+  font-size: 15px;
+}
+.qb-hd .mu {
+  min-width: 0;
+}
+.qb-empty {
+  padding: 40px 20px;
+  text-align: center;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.qb-empty .row {
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}

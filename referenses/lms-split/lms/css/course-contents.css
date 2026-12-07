@@ -1,0 +1,130 @@
+/* Сторінка курсу: зміст, теми, акордіони */
+@media (max-width: 1150px) {
+  .gl3 {
+    grid-template-columns: 1fr;
+  }
+}
+.cg {
+  padding: 6px 12px 12px calc(var(--d, 0) * 22px + 40px);
+}
+.fv {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  color: #c3c8d8;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
+.fv:hover,
+.fv.on {
+  color: #f59e0b;
+}
+.cs.d0 {
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  box-shadow: var(--sh);
+  margin-bottom: 0;
+  overflow: hidden;
+}
+.csh {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.cs.d0 > .csh {
+  padding: 13px 16px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.cs.d1 > .csh {
+  border-top: 1px solid var(--bd);
+  background: var(--sf2);
+}
+.cs.fd > .csh {
+  background: none;
+  font-weight: 600;
+}
+.csh .t {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, #f59e0b 16%, var(--sf));
+  color: #f59e0b;
+  flex: none;
+}
+.cb2 {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.22s;
+}
+.cs.cl > .cb2 {
+  grid-template-rows: 0fr;
+}
+.cb2 > div {
+  overflow: hidden;
+  min-height: 0;
+}
+.cs.d1 > .cb2 > div {
+  margin-left: 20px;
+  border-left: 2px solid var(--bd);
+}
+.lb {
+  padding: 10px 16px;
+  border-top: 1px solid var(--bd);
+  color: var(--mu);
+  font-style: italic;
+  background: var(--sf2);
+}
+.it.hid {
+  opacity: 0.6;
+}
+.ixl {
+  display: block;
+  padding: 5px 8px;
+  border-radius: 8px;
+  color: var(--mu);
+  font-size: 13px;
+  cursor: pointer;
+}
+.ixl:hover {
+  background: var(--sf2);
+  color: var(--ac);
+}
+.lbl {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--mu);
+  padding: 14px 10px 6px;
+  font-weight: 600;
+}
+.app.hide {
+  grid-template-columns: 1fr;
+}
+.app.hide aside.nv {
+  display: none;
+}
+.fi2 {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--c) 14%, var(--sf));
+  color: var(--c);
+  font-size: 10px;
+  font-weight: 800;
+  flex: none;
+}

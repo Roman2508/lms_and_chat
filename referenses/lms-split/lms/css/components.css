@@ -1,0 +1,370 @@
+/* Спільні компоненти: pills, card, btn, inp, seg, chip, tag, bar, обкладинки курсів, hero */
+.pills {
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  padding: 4px 0 14px;
+  margin-bottom: 6px;
+  border-bottom: 1px dashed var(--bd);
+}
+.pills a {
+  white-space: nowrap;
+  padding: 6px 13px;
+  border-radius: 99px;
+  border: 1px solid var(--bd);
+  background: var(--sf);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--mu);
+}
+.pills a.on {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: #fff;
+}
+.card {
+  background: var(--sf);
+  border: 1px solid var(--bd);
+  border-radius: 16px;
+  box-shadow: var(--sh);
+}
+.cb {
+  padding: 16px 18px;
+}
+.ch {
+  padding: 13px 18px;
+  border-bottom: 1px solid var(--bd);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ch h2 {
+  flex: 1;
+  font-size: 15px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wr {
+  flex-wrap: wrap;
+}
+.g {
+  display: grid;
+  gap: 16px;
+}
+.two {
+  grid-template-columns: 1fr 310px;
+  align-items: start;
+}
+.btn {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--bd);
+  background: var(--sf);
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--sf2);
+}
+.btn.p {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: #fff;
+}
+.btn.p:hover {
+  filter: brightness(1.08);
+}
+.btn.s {
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.inp,
+select.inp,
+textarea.inp {
+  width: 100%;
+  border: 1px solid var(--bd);
+  background: var(--sf);
+  border-radius: 10px;
+  padding: 0 12px;
+  height: 38px;
+  outline: 0;
+}
+textarea.inp {
+  height: auto;
+  padding: 10px 12px;
+  resize: vertical;
+}
+.inp:focus {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 18%, transparent);
+}
+.fl {
+  display: block;
+}
+.fl > span {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+.fl small {
+  display: block;
+  color: var(--mu);
+  font-size: 11.5px;
+  margin-top: 4px;
+}
+.seg {
+  display: flex;
+  background: var(--sf2);
+  border-radius: 10px;
+  padding: 3px;
+}
+.seg button {
+  border: 0;
+  background: none;
+  border-radius: 8px;
+  padding: 5px 10px;
+  color: var(--mu);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.seg button.on {
+  background: var(--sf);
+  color: var(--tx);
+  box-shadow: var(--sh);
+}
+.chip {
+  border: 1px solid var(--bd);
+  background: var(--sf);
+  border-radius: 99px;
+  padding: 5px 13px;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 13px;
+}
+.chip.on {
+  background: var(--ac);
+  border-color: var(--ac);
+  color: #fff;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 99px;
+  padding: 2px 10px;
+  background: var(--sf2);
+  color: var(--mu);
+}
+.tag svg.i {
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+.tag.ok {
+  background: color-mix(in srgb, var(--ok) 14%, transparent);
+  color: var(--ok);
+}
+.tag.w {
+  background: color-mix(in srgb, var(--warn) 15%, transparent);
+  color: var(--warn);
+}
+.tag.b {
+  background: color-mix(in srgb, var(--bad) 13%, transparent);
+  color: var(--bad);
+}
+.tag.a {
+  background: var(--acs);
+  color: var(--ac);
+}
+.bar {
+  height: 6px;
+  background: var(--sf2);
+  border-radius: 9px;
+  overflow: hidden;
+  flex: 1;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--ac);
+  border-radius: 9px;
+}
+.bar.ok i {
+  background: var(--ok);
+}
+.ini {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--acs);
+  color: var(--ac);
+  font-size: 9.5px;
+  font-weight: 700;
+  font-style: normal;
+}
+.cv {
+  position: relative;
+  overflow: hidden;
+  color: #fff;
+}
+.cv > svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cv .ci {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  opacity: 0.92;
+  stroke-width: 1.5;
+}
+.sec {
+  margin: 26px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sec .d {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.sec a {
+  color: var(--ac);
+  font-weight: 600;
+  font-size: 13px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+.cc {
+  overflow: hidden;
+  display: block;
+  transition: 0.18s;
+}
+.cc:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(60, 60, 140, 0.16);
+}
+.cvw {
+  position: relative;
+}
+.cvw .cv {
+  height: 132px;
+}
+.cvw .st {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1d2238;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 99px;
+  padding: 2px 10px;
+}
+.cvw .st.dn {
+  background: #16a34a;
+  color: #fff;
+}
+.cc .cb {
+  display: grid;
+  gap: 8px;
+}
+.cc h3 {
+  line-height: 1.3;
+  min-height: 39px;
+}
+.pr {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.pr b {
+  font-size: 12px;
+}
+.lr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--bd);
+}
+.lr:last-child {
+  border: 0;
+}
+.lr:hover {
+  background: var(--sf2);
+}
+.lr .cv {
+  width: 56px;
+  height: 56px;
+  border-radius: 12px;
+  flex: none;
+}
+.lr .cv .ci {
+  width: 26px;
+  height: 26px;
+}
+.lr .m {
+  flex: 1;
+  min-width: 0;
+}
+.lr .m b {
+  display: block;
+}
+.lr .pr {
+  width: 150px;
+}
+.hero {
+  border-radius: 20px;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 16px;
+}
+.hero .cv {
+  height: 170px;
+  --h: 170px;
+}
+.hero .tx {
+  position: absolute;
+  inset: 0;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #fff;
+  background: linear-gradient(
+    0deg,
+    rgba(10, 10, 40, 0.38),
+    transparent 70%
+  );
+}
+.hero h1 {
+  font-size: 28px;
+}

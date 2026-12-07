@@ -1,0 +1,32 @@
+/* Бейдж чату в меню та хедері */
+/* бейдж чату в меню та хедері (значення приходить з chat.html) */
+.lc-nbd,
+.lc-cbd {
+  font-style: normal;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--ac);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.lc-nbd {
+  margin-left: auto;
+}
+.lc-nbd[hidden],
+.lc-cbd[hidden] {
+  display: none;
+}
+#lcHdrBtn {
+  position: relative;
+}
+#lcHdrBtn .lc-cbd {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  box-shadow: 0 0 0 2px var(--bg);
+}

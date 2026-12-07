@@ -1,0 +1,5073 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>LMS — ЖБФФК</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    />
+    <style>
+      :root {
+        --bg: #f6f7fb;
+        --sf: #fff;
+        --sf2: #f1f3f9;
+        --bd: #e5e8f0;
+        --tx: #151a2d;
+        --mu: #6b7490;
+        --ac: #4f46e5;
+        --acs: #eef0ff;
+        --ok: #16a34a;
+        --bad: #dc2626;
+        --warn: #d97706;
+        --sh:
+          0 1px 2px rgba(20, 25, 50, 0.05), 0 4px 14px rgba(20, 25, 50, 0.05);
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0d1020;
+          --sf: #161a2e;
+          --sf2: #1d2238;
+          --bd: #2a3050;
+          --tx: #e8ebf8;
+          --mu: #8e97b8;
+          --ac: #818cf8;
+          --acs: #23284a;
+          --sh: 0 1px 2px #0006;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0d1020;
+        --sf: #161a2e;
+        --sf2: #1d2238;
+        --bd: #2a3050;
+        --tx: #e8ebf8;
+        --mu: #8e97b8;
+        --ac: #818cf8;
+        --acs: #23284a;
+        --sh: 0 1px 2px #0006;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--tx);
+        font:
+          14px/1.45 Inter,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      svg.i {
+        width: 18px;
+        height: 18px;
+        flex: none;
+      }
+      h1 {
+        font-size: 24px;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+      h2 {
+        font-size: 17px;
+        margin: 0;
+      }
+      h3 {
+        font-size: 15px;
+        margin: 0;
+      }
+      .app {
+        display: grid;
+        grid-template-columns: 232px 1fr;
+        min-height: 100vh;
+      }
+      aside.nv {
+        background: var(--sf);
+        border-right: 1px solid var(--bd);
+        padding: 16px 12px;
+        position: sticky;
+        top: 0;
+        align-self: start;
+        height: 100vh;
+        overflow: auto;
+      }
+      .logo {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 4px 8px 16px;
+        font-weight: 700;
+      }
+      .logo i {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        display: grid;
+        place-items: center;
+        color: #fff;
+        font-style: normal;
+        font-size: 13px;
+      }
+      .logo small {
+        display: block;
+        color: var(--mu);
+        font-weight: 500;
+        font-size: 11px;
+      }
+      nav a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        border-radius: 9px;
+        color: var(--mu);
+        font-weight: 500;
+        cursor: pointer;
+      }
+      nav a:hover {
+        background: var(--sf2);
+        color: var(--tx);
+      }
+      nav a.on {
+        background: var(--acs);
+        color: var(--ac);
+        font-weight: 600;
+      }
+      main {
+        min-width: 0;
+        padding: 0 24px 48px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 0 8px;
+      }
+      .sp {
+        flex: 1;
+      }
+      .mu {
+        color: var(--mu);
+      }
+      .sm {
+        font-size: 12.5px;
+      }
+      .crumb {
+        color: var(--mu);
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .crumb b {
+        color: var(--tx);
+        font-weight: 600;
+      }
+      .crumb a:hover {
+        color: var(--ac);
+      }
+      .ib {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        color: var(--mu);
+      }
+      .pills {
+        display: flex;
+        gap: 6px;
+        overflow: auto;
+        padding: 4px 0 14px;
+        margin-bottom: 6px;
+        border-bottom: 1px dashed var(--bd);
+      }
+      .pills a {
+        white-space: nowrap;
+        padding: 6px 13px;
+        border-radius: 99px;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--mu);
+      }
+      .pills a.on {
+        background: var(--ac);
+        border-color: var(--ac);
+        color: #fff;
+      }
+      .card {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 16px;
+        box-shadow: var(--sh);
+      }
+      .cb {
+        padding: 16px 18px;
+      }
+      .ch {
+        padding: 13px 18px;
+        border-bottom: 1px solid var(--bd);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .ch h2 {
+        flex: 1;
+        font-size: 15px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .wr {
+        flex-wrap: wrap;
+      }
+      .g {
+        display: grid;
+        gap: 16px;
+      }
+      .two {
+        grid-template-columns: 1fr 310px;
+        align-items: start;
+      }
+      .btn {
+        display: inline-flex;
+        gap: 7px;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: var(--sf2);
+      }
+      .btn.p {
+        background: var(--ac);
+        border-color: var(--ac);
+        color: #fff;
+      }
+      .btn.p:hover {
+        filter: brightness(1.08);
+      }
+      .btn.s {
+        padding: 5px 10px;
+        font-size: 12.5px;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .inp,
+      select.inp,
+      textarea.inp {
+        width: 100%;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 10px;
+        padding: 0 12px;
+        height: 38px;
+        outline: 0;
+      }
+      textarea.inp {
+        height: auto;
+        padding: 10px 12px;
+        resize: vertical;
+      }
+      .inp:focus {
+        border-color: var(--ac);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 18%, transparent);
+      }
+      .fl {
+        display: block;
+      }
+      .fl > span {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 5px;
+      }
+      .fl small {
+        display: block;
+        color: var(--mu);
+        font-size: 11.5px;
+        margin-top: 4px;
+      }
+      .seg {
+        display: flex;
+        background: var(--sf2);
+        border-radius: 10px;
+        padding: 3px;
+      }
+      .seg button {
+        border: 0;
+        background: none;
+        border-radius: 8px;
+        padding: 5px 10px;
+        color: var(--mu);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+      .seg button.on {
+        background: var(--sf);
+        color: var(--tx);
+        box-shadow: var(--sh);
+      }
+      .chip {
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 99px;
+        padding: 5px 13px;
+        font-weight: 500;
+        cursor: pointer;
+        font-size: 13px;
+      }
+      .chip.on {
+        background: var(--ac);
+        border-color: var(--ac);
+        color: #fff;
+      }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11.5px;
+        font-weight: 600;
+        border-radius: 99px;
+        padding: 2px 10px;
+        background: var(--sf2);
+        color: var(--mu);
+      }
+      .tag svg.i {
+        width: 12px;
+        height: 12px;
+        flex: none;
+      }
+      .tag.ok {
+        background: color-mix(in srgb, var(--ok) 14%, transparent);
+        color: var(--ok);
+      }
+      .tag.w {
+        background: color-mix(in srgb, var(--warn) 15%, transparent);
+        color: var(--warn);
+      }
+      .tag.b {
+        background: color-mix(in srgb, var(--bad) 13%, transparent);
+        color: var(--bad);
+      }
+      .tag.a {
+        background: var(--acs);
+        color: var(--ac);
+      }
+      .bar {
+        height: 6px;
+        background: var(--sf2);
+        border-radius: 9px;
+        overflow: hidden;
+        flex: 1;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        background: var(--ac);
+        border-radius: 9px;
+      }
+      .bar.ok i {
+        background: var(--ok);
+      }
+      .ini {
+        display: inline-grid;
+        place-items: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--acs);
+        color: var(--ac);
+        font-size: 9.5px;
+        font-weight: 700;
+        font-style: normal;
+      }
+      .cv {
+        position: relative;
+        overflow: hidden;
+        color: #fff;
+      }
+      .cv > svg:first-child {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .cv .ci {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 46px;
+        height: 46px;
+        transform: translate(-50%, -50%);
+        opacity: 0.92;
+        stroke-width: 1.5;
+      }
+      .sec {
+        margin: 26px 0 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .sec .d {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+      }
+      .sec a {
+        color: var(--ac);
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        gap: 16px;
+      }
+      .cc {
+        overflow: hidden;
+        display: block;
+        transition: 0.18s;
+      }
+      .cc:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 30px rgba(60, 60, 140, 0.16);
+      }
+      .cvw {
+        position: relative;
+      }
+      .cvw .cv {
+        height: 132px;
+      }
+      .cvw .st {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #1d2238;
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 99px;
+        padding: 2px 10px;
+      }
+      .cvw .st.dn {
+        background: #16a34a;
+        color: #fff;
+      }
+      .cc .cb {
+        display: grid;
+        gap: 8px;
+      }
+      .cc h3 {
+        line-height: 1.3;
+        min-height: 39px;
+      }
+      .pr {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .pr b {
+        font-size: 12px;
+      }
+      .lr {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--bd);
+      }
+      .lr:last-child {
+        border: 0;
+      }
+      .lr:hover {
+        background: var(--sf2);
+      }
+      .lr .cv {
+        width: 56px;
+        height: 56px;
+        border-radius: 12px;
+        flex: none;
+      }
+      .lr .cv .ci {
+        width: 26px;
+        height: 26px;
+      }
+      .lr .m {
+        flex: 1;
+        min-width: 0;
+      }
+      .lr .m b {
+        display: block;
+      }
+      .lr .pr {
+        width: 150px;
+      }
+      .hero {
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+        margin-bottom: 16px;
+      }
+      .hero .cv {
+        height: 170px;
+        --h: 170px;
+      }
+      .hero .tx {
+        position: absolute;
+        inset: 0;
+        padding: 22px 26px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        color: #fff;
+        background: linear-gradient(
+          0deg,
+          rgba(10, 10, 40, 0.38),
+          transparent 70%
+        );
+      }
+      .hero h1 {
+        font-size: 28px;
+      }
+      /* ===== вкладка «Завдання»: оцінювані діяльності курсу ===== */
+      .tsk-g {
+        margin-bottom: 14px;
+        overflow: hidden;
+      }
+      .tsk-g .ch .mu {
+        margin-left: 10px;
+      }
+      .tsk-r {
+        flex-wrap: wrap;
+        row-gap: 10px;
+      }
+      .tsk-r .m {
+        flex: 1 1 240px;
+      }
+      .tsk-c {
+        display: grid;
+        gap: 6px;
+        width: 330px;
+        flex: none;
+      }
+      .tsk-s {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        text-align: center;
+      }
+      .tsk-s b {
+        display: block;
+        font-size: 18px;
+        line-height: 1.15;
+      }
+      .tsk-s span {
+        display: block;
+        font-size: 11.5px;
+        color: var(--mu);
+      }
+      .tsk-s .todo b {
+        color: var(--warn);
+      }
+      .tsk-bar {
+        display: flex;
+        height: 6px;
+        border-radius: 3px;
+        overflow: hidden;
+        background: var(--sf2);
+      }
+      .tsk-bar i {
+        display: block;
+        height: 100%;
+      }
+      .tsk-bar .g {
+        background: var(--ok);
+      }
+      .tsk-bar .w {
+        background: var(--warn);
+      }
+      .tsk-na {
+        width: 330px;
+        flex: none;
+        text-align: center;
+      }
+      .tsk-r .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        flex: none;
+      }
+      .tsk-r .btn[disabled] {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .tsk-sum {
+        margin: 0 0 12px;
+      }
+      @media (max-width: 900px) {
+        .tsk-c,
+        .tsk-na {
+          width: 100%;
+          order: 5;
+        }
+      }
+      .tabs {
+        display: flex;
+        gap: 4px;
+        border-bottom: 1px solid var(--bd);
+        margin-bottom: 16px;
+        overflow: auto;
+      }
+      .tabs a {
+        padding: 10px 16px;
+        color: var(--mu);
+        font-weight: 600;
+        border-bottom: 2px solid transparent;
+        white-space: nowrap;
+      }
+      .tabs a.on {
+        color: var(--ac);
+        border-color: var(--ac);
+      }
+      .it {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 16px;
+        border-top: 1px solid var(--bd);
+      }
+      .it:hover {
+        background: var(--sf2);
+      }
+      .it .t {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        background: color-mix(in srgb, var(--c) 15%, var(--sf));
+        color: var(--c);
+        flex: none;
+      }
+      .it .m {
+        flex: 1;
+        min-width: 0;
+      }
+      .it .m b {
+        display: block;
+        font-weight: 600;
+      }
+      .ck {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid var(--bd);
+        background: none;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        padding: 0;
+      }
+      .ck.on {
+        background: var(--ok);
+        border-color: var(--ok);
+      }
+      .ck svg {
+        width: 14px;
+        height: 14px;
+      }
+      .sh {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 16px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .sh .cv2 {
+        margin-left: auto;
+        transition: 0.2s;
+      }
+      .sc.cl .it,
+      .sc.cl .ad {
+        display: none;
+      }
+      .sc.cl .cv2 {
+        transform: rotate(-90deg);
+      }
+      .ad,
+      .ed {
+        display: none;
+      }
+      .edit .ad {
+        display: flex;
+        padding: 10px 16px;
+        border-top: 1px dashed var(--bd);
+        color: var(--ac);
+        font-weight: 600;
+        gap: 6px;
+        cursor: pointer;
+      }
+      .edit .ed {
+        display: grid;
+      }
+      .ed {
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        color: var(--mu);
+        border: 1px solid var(--bd);
+      }
+      .ring {
+        width: 96px;
+        height: 96px;
+        border-radius: 50%;
+        background: conic-gradient(var(--ac) calc(var(--p) * 1%), var(--sf2) 0);
+        display: grid;
+        place-items: center;
+        margin: 0 auto;
+      }
+      .ring b {
+        width: 74px;
+        height: 74px;
+        border-radius: 50%;
+        background: var(--sf);
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+      }
+      .kv {
+        display: grid;
+        grid-template-columns: 130px 1fr;
+        gap: 8px 12px;
+        font-size: 13px;
+      }
+      .kv dt {
+        color: var(--mu);
+      }
+      .kv dd {
+        margin: 0;
+        font-weight: 500;
+      }
+      .dz {
+        border: 2px dashed var(--bd);
+        border-radius: 14px;
+        padding: 22px;
+        text-align: center;
+        color: var(--mu);
+        cursor: pointer;
+        transition: 0.15s;
+      }
+      .dz:hover {
+        border-color: var(--ac);
+        background: var(--acs);
+        color: var(--ac);
+      }
+      .fc {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 12px;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        background: var(--sf2);
+        margin-top: 8px;
+      }
+      .fc .m {
+        flex: 1;
+      }
+      .sw {
+        width: 42px;
+        height: 24px;
+        border-radius: 99px;
+        background: var(--bd);
+        position: relative;
+        cursor: pointer;
+        border: 0;
+        flex: none;
+        transition: 0.15s;
+      }
+      .sw:after {
+        content: "";
+        position: absolute;
+        left: 3px;
+        top: 3px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: #fff;
+        transition: 0.15s;
+        box-shadow: 0 1px 3px #0004;
+      }
+      .sw.on {
+        background: var(--ac);
+      }
+      .sw.on:after {
+        left: 21px;
+      }
+      .fr {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 12px 0;
+        border-top: 1px solid var(--bd);
+      }
+      .fr:first-child {
+        border: 0;
+      }
+      .fg {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+      .fg .w {
+        grid-column: 1/-1;
+      }
+      .tb {
+        display: flex;
+        gap: 4px;
+        border: 1px solid var(--bd);
+        border-bottom: 0;
+        border-radius: 10px 10px 0 0;
+        padding: 5px;
+        background: var(--sf2);
+      }
+      .tb button {
+        border: 0;
+        background: none;
+        width: 30px;
+        height: 28px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 700;
+      }
+      .tb + textarea {
+        border-radius: 0 0 10px 10px;
+      }
+      .save {
+        position: sticky;
+        bottom: 12px;
+        margin-top: 16px;
+        display: none;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 16px;
+        background: var(--tx);
+        color: var(--bg);
+        border-radius: 14px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      }
+      .save.on {
+        display: flex;
+      }
+      .save .btn {
+        border: 0;
+      }
+      .qo {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        border: 1.5px solid var(--bd);
+        border-radius: 12px;
+        padding: 13px 16px;
+        cursor: pointer;
+        margin-top: 10px;
+        font-weight: 500;
+        transition: 0.12s;
+      }
+      .qo:hover {
+        border-color: var(--ac);
+      }
+      .qo.on {
+        border-color: var(--ac);
+        background: var(--acs);
+      }
+      .qo i {
+        width: 20px;
+        height: 20px;
+        border: 2px solid var(--bd);
+        border-radius: 50%;
+        flex: none;
+        display: grid;
+        place-items: center;
+      }
+      .qo.m i {
+        border-radius: 6px;
+      }
+      .qo.on i {
+        border-color: var(--ac);
+        background: var(--ac);
+        color: #fff;
+      }
+      .qo i svg {
+        width: 12px;
+        height: 12px;
+      }
+      .qn {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+      }
+      .qn button {
+        height: 40px;
+        border-radius: 10px;
+        border: 1.5px solid var(--bd);
+        background: var(--sf);
+        font-weight: 600;
+        cursor: pointer;
+        position: relative;
+      }
+      .qn .an {
+        background: var(--acs);
+        border-color: color-mix(in srgb, var(--ac) 40%, var(--bd));
+        color: var(--ac);
+      }
+      .qn .cu {
+        border-color: var(--ac);
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--ac) 20%, transparent);
+      }
+      .qn .fg2:after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--warn);
+      }
+      .tm {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        background: var(--sf2);
+        border-radius: 99px;
+        padding: 6px 14px;
+      }
+      .tm.lo {
+        background: color-mix(in srgb, var(--bad) 14%, transparent);
+        color: var(--bad);
+      }
+      .ov {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 12, 30, 0.5);
+        display: grid;
+        place-items: center;
+        z-index: 40;
+        padding: 16px;
+      }
+      .md {
+        background: var(--sf);
+        border-radius: 18px;
+        padding: 22px;
+        max-width: 420px;
+        width: 100%;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      }
+      .sb {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--bd);
+        cursor: pointer;
+      }
+      .sb:hover {
+        background: var(--sf2);
+      }
+      .sb.on {
+        background: var(--acs);
+        box-shadow: inset 3px 0 var(--ac);
+      }
+      .sb .m {
+        flex: 1;
+        min-width: 0;
+      }
+      .sb .m b {
+        display: block;
+        font-weight: 600;
+      }
+      .gr {
+        font-weight: 700;
+        min-width: 36px;
+        text-align: right;
+      }
+      .stt {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin: 14px 0;
+      }
+      .stt div {
+        padding: 14px 16px;
+      }
+      .stt b {
+        font-size: 24px;
+        display: block;
+      }
+      .doc {
+        background: var(--sf2);
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        padding: 20px 24px;
+        display: grid;
+        gap: 9px;
+      }
+      .doc i {
+        display: block;
+        height: 8px;
+        border-radius: 4px;
+        background: var(--bd);
+      }
+      .rb {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        border-top: 1px solid var(--bd);
+      }
+      .rb span {
+        flex: 1;
+      }
+      .rb input {
+        width: 64px;
+        height: 34px;
+        text-align: center;
+      }
+      .nd {
+        margin-bottom: 4px;
+      }
+      .nh {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        border-radius: 10px;
+        cursor: pointer;
+        user-select: none;
+        font-weight: 600;
+      }
+      .nh:hover {
+        background: var(--sf2);
+      }
+      .nh .cv2 {
+        transition: 0.2s;
+        color: var(--mu);
+        width: 16px;
+        height: 16px;
+      }
+      .nd.cl > .nh .cv2 {
+        transform: rotate(-90deg);
+      }
+      .nb {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 0.22s;
+      }
+      .nd.cl > .nb {
+        grid-template-rows: 0fr;
+      }
+      .nb > div {
+        overflow: hidden;
+        min-height: 0;
+        margin-left: 15px;
+        padding: 2px 4px 2px 14px;
+        border-left: 2px solid color-mix(in srgb, var(--c) 28%, var(--bd));
+      }
+      .nb > div > .cards,
+      .nb > div > .card {
+        margin: 4px 0 12px;
+      }
+      .d0 > .nh {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        background: var(--bg);
+        padding: 10px 8px;
+        margin-top: 12px;
+        border-bottom: 1px solid var(--bd);
+        border-radius: 0;
+      }
+      .d0 > .nh b {
+        font-size: 17px;
+      }
+      .d0 > .nh:before {
+        content: "";
+        order: 2;
+        width: 0;
+      }
+      .d0 > .nh .tg0 {
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+        background: var(--c);
+      }
+      .d1 > .nh {
+        font-size: 14.5px;
+      }
+      .d2 > .nh {
+        font-size: 13.5px;
+        color: var(--mu);
+      }
+      .cards.sm {
+        grid-template-columns: repeat(
+          auto-fill,
+          minmax(max(186px, calc((100% - 40px) / 5)), 1fr)
+        );
+        gap: 10px;
+      }
+      .cards.sm .cc:hover {
+        transform: translateY(-2px);
+      }
+      .cards.sm .cv .ci {
+        width: 24px;
+        height: 24px;
+      }
+      .cards.sm .cb {
+        padding: 9px 11px;
+        gap: 5px;
+      }
+      .cards.sm h3 {
+        font-size: 13.5px;
+        min-height: 0;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        line-height: 1.3;
+      }
+      .tc {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 12px;
+        color: var(--mu);
+      }
+      .cvw .nm {
+        position: absolute;
+        right: 8px;
+        bottom: 5px;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .cvw .st {
+        top: 6px;
+        left: 6px;
+        font-size: 10.5px;
+        padding: 1px 8px;
+      }
+      .cards.sm .pr b {
+        font-size: 11px;
+      }
+      .lr.c {
+        padding: 6px 12px;
+        gap: 12px;
+      }
+      .lr.c .cv {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+      }
+      .lr.c .cv .ci {
+        width: 16px;
+        height: 16px;
+      }
+      .lr.c .m {
+        flex: 1.3;
+      }
+      .lr.c .m b {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 600;
+      }
+      .lr.c .tc {
+        flex: 1;
+        min-width: 0;
+      }
+      .lr.c .pr {
+        width: 110px;
+      }
+      .nh {
+        cursor: default;
+      }
+      .ar {
+        border: 0;
+        background: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        color: var(--mu);
+        padding: 0;
+        flex: none;
+      }
+      .ar:hover {
+        background: var(--bd);
+        color: var(--tx);
+      }
+      .nl {
+        font-weight: 600;
+      }
+      .nl:hover {
+        color: var(--ac);
+        text-decoration: underline;
+      }
+      .d0 > .nh .nl {
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .hero.sm .cv {
+        height: 128px;
+        --h: 128px;
+      }
+      .hero.sm h1 {
+        font-size: 26px;
+      }
+      .vs {
+        border: 1px dashed var(--bd);
+        background: none;
+      }
+      .vs button {
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+      .tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 260px;
+        align-items: center;
+        gap: 12px;
+        padding: 0 12px 0 calc(var(--d, 0) * 22px + 10px);
+        min-height: 38px;
+        border-top: 1px solid var(--bd);
+      }
+      .tr:not(.cr):not(.hd) {
+        padding-left: calc(var(--d, 0) * 22px + 40px);
+      }
+      .tr:hover {
+        background: var(--sf2);
+      }
+      .tn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      .tn a {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 500;
+      }
+      .tn a:hover {
+        color: var(--ac);
+        text-decoration: underline;
+      }
+      .tn .tag {
+        flex: none;
+      }
+      .dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 5px;
+        flex: none;
+      }
+      .tp {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .tp b {
+        font-size: 12px;
+        width: 34px;
+        text-align: right;
+      }
+      .ts {
+        text-align: right;
+        color: var(--mu);
+        font-size: 12.5px;
+      }
+      .hd {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        background: var(--sf2) !important;
+        border-radius: 16px 16px 0 0;
+        border-top: 0;
+        min-height: 36px;
+        padding-left: 46px !important;
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--mu);
+        font-weight: 600;
+      }
+      .hd .ts {
+        font-size: 11.5px;
+      }
+      .cr {
+        font-weight: 600;
+      }
+      .e0 > .cr {
+        background: var(--sf2);
+        min-height: 44px;
+        font-size: 15px;
+      }
+      .e0 > .cr:hover {
+        background: color-mix(in srgb, var(--tx) 6%, var(--sf2));
+      }
+      .e1 > .cr {
+        font-size: 14px;
+      }
+      .e2 > .cr {
+        font-size: 13.5px;
+        color: var(--mu);
+      }
+      .bb {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 0.22s;
+      }
+      .bn.cl > .bb {
+        grid-template-rows: 0fr;
+      }
+      .bb > div {
+        overflow: hidden;
+        min-height: 0;
+      }
+      .bn.cl > .cr .cv2 {
+        transform: rotate(-90deg);
+      }
+      .bn > .cr .cv2 {
+        transition: 0.2s;
+        width: 16px;
+        height: 16px;
+      }
+      .pn {
+        border: 0;
+        background: none;
+        color: var(--bd);
+        font-size: 17px;
+        cursor: pointer;
+        padding: 0;
+        line-height: 1;
+      }
+      .pn:hover,
+      .pn.on {
+        color: #f59e0b;
+      }
+      .pins {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        align-items: center;
+        margin: 14px 0 4px;
+      }
+      .pc {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        padding: 6px 12px;
+        font-weight: 500;
+        font-size: 13px;
+        box-shadow: var(--sh);
+      }
+      .pc:hover {
+        border-color: var(--ac);
+      }
+      @media (max-width: 820px) {
+        .tr {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .tr .tc {
+          display: none;
+        }
+      }
+      .dot {
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        display: grid;
+        place-items: center;
+        color: #fff;
+      }
+      .dot svg {
+        width: 14px;
+        height: 14px;
+      }
+      .ti2 {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: var(--sf2);
+        color: var(--mu);
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .ti2 svg {
+        width: 26px;
+        height: 26px;
+      }
+      .pt {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .pt th {
+        text-align: left;
+        font-size: 11.5px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--mu);
+        padding: 10px 12px;
+        background: var(--sf2);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .pt td {
+        padding: 9px 12px;
+        border-top: 1px solid var(--bd);
+        white-space: nowrap;
+      }
+      .pt tbody tr:hover td {
+        background: var(--sf2);
+      }
+      .pt input[type="checkbox"],
+      .sb input[type="checkbox"],
+      .cd input[type="checkbox"] {
+        accent-color: var(--ac);
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
+      .bk {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 10px 14px;
+        background: var(--acs);
+        border-bottom: 1px solid var(--bd);
+        font-weight: 600;
+        color: var(--ac);
+        flex-wrap: wrap;
+      }
+      .bk .btn {
+        color: var(--tx);
+      }
+      .ov.r {
+        display: flex;
+        justify-content: flex-end;
+        padding: 0;
+      }
+      .dw {
+        width: 460px;
+        max-width: 100%;
+        height: 100%;
+        background: var(--sf);
+        box-shadow: -20px 0 50px rgba(0, 0, 0, 0.25);
+        display: flex;
+        flex-direction: column;
+      }
+      .dw > .dh {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--bd);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .dw > .db {
+        flex: 1;
+        overflow: auto;
+        padding: 16px 20px;
+      }
+      .dw > .df {
+        padding: 14px 20px;
+        border-top: 1px solid var(--bd);
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        align-items: center;
+      }
+      .cd {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        padding: 9px 10px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .cd:hover,
+      .cd.on {
+        background: var(--acs);
+      }
+      .cd .m {
+        flex: 1;
+        min-width: 0;
+      }
+      .cd .m b {
+        display: block;
+        font-weight: 600;
+      }
+      .gst {
+        display: flex;
+        gap: 12px;
+        margin: 0 0 14px;
+        flex-wrap: wrap;
+      }
+      .gc {
+        flex: 1;
+        min-width: 120px;
+        border: 1px solid var(--bd);
+        background: var(--sf);
+        border-radius: 14px;
+        padding: 12px 16px;
+        text-align: left;
+        cursor: pointer;
+        box-shadow: var(--sh);
+      }
+      .gc b {
+        font-size: 26px;
+        display: block;
+        line-height: 1.1;
+      }
+      .gc span {
+        color: var(--mu);
+        font-size: 13px;
+      }
+      .gc.on {
+        border-color: var(--ac);
+        background: var(--acs);
+      }
+      .gl3 {
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr) 300px;
+        gap: 16px;
+        align-items: start;
+      }
+      .gh2 {
+        padding: 7px 14px;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--mu);
+        background: var(--sf2);
+      }
+      .rd {
+        color: var(--bad) !important;
+      }
+      .at {
+        display: flex;
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        overflow: hidden;
+        margin-top: 10px;
+        cursor: pointer;
+      }
+      .at:hover {
+        border-color: var(--ac);
+      }
+      .at .th {
+        width: 92px;
+        display: grid;
+        place-items: center;
+        background: var(--sf2);
+        color: var(--mu);
+      }
+      .at .th svg {
+        width: 28px;
+        height: 28px;
+      }
+      .at .m {
+        padding: 10px 14px;
+        flex: 1;
+        min-width: 0;
+      }
+      .at .m b {
+        display: block;
+      }
+      .cm {
+        background: var(--sf2);
+        border-radius: 12px;
+        padding: 9px 12px;
+        margin-top: 8px;
+        font-size: 13px;
+      }
+      @media (max-width: 1150px) {
+        .gl3 {
+          grid-template-columns: 1fr;
+        }
+      }
+      .cg {
+        padding: 6px 12px 12px calc(var(--d, 0) * 22px + 40px);
+      }
+      .fv {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        border: 0;
+        background: rgba(255, 255, 255, 0.92);
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        color: #c3c8d8;
+        cursor: pointer;
+        font-size: 15px;
+        line-height: 1;
+      }
+      .fv:hover,
+      .fv.on {
+        color: #f59e0b;
+      }
+      .cs.d0 {
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 16px;
+        box-shadow: var(--sh);
+        margin-bottom: 0;
+        overflow: hidden;
+      }
+      .csh {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .cs.d0 > .csh {
+        padding: 13px 16px;
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .cs.d1 > .csh {
+        border-top: 1px solid var(--bd);
+        background: var(--sf2);
+      }
+      .cs.fd > .csh {
+        background: none;
+        font-weight: 600;
+      }
+      .csh .t {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        background: color-mix(in srgb, #f59e0b 16%, var(--sf));
+        color: #f59e0b;
+        flex: none;
+      }
+      .cb2 {
+        display: grid;
+        grid-template-rows: 1fr;
+        transition: grid-template-rows 0.22s;
+      }
+      .cs.cl > .cb2 {
+        grid-template-rows: 0fr;
+      }
+      .cb2 > div {
+        overflow: hidden;
+        min-height: 0;
+      }
+      .cs.d1 > .cb2 > div {
+        margin-left: 20px;
+        border-left: 2px solid var(--bd);
+      }
+      .lb {
+        padding: 10px 16px;
+        border-top: 1px solid var(--bd);
+        color: var(--mu);
+        font-style: italic;
+        background: var(--sf2);
+      }
+      .it.hid {
+        opacity: 0.6;
+      }
+      .ixl {
+        display: block;
+        padding: 5px 8px;
+        border-radius: 8px;
+        color: var(--mu);
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .ixl:hover {
+        background: var(--sf2);
+        color: var(--ac);
+      }
+      .lbl {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--mu);
+        padding: 14px 10px 6px;
+        font-weight: 600;
+      }
+      .app.hide {
+        grid-template-columns: 1fr;
+      }
+      .app.hide aside.nv {
+        display: none;
+      }
+      .fi2 {
+        display: inline-grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--c) 14%, var(--sf));
+        color: var(--c);
+        font-size: 10px;
+        font-weight: 800;
+        flex: none;
+      }
+      .rv main {
+        padding: 0;
+        height: 100vh;
+        height: calc(
+          100dvh - env(safe-area-inset-top, 0px) -
+            env(safe-area-inset-bottom, 0px)
+        );
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .rv #v {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .rv .rb2 {
+        flex: 1;
+      }
+      .rv .top {
+        padding: 8px 16px;
+        flex: none;
+      }
+      .rh {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 0 16px;
+        min-height: 60px;
+        background: var(--sf);
+        border-bottom: 1px solid var(--bd);
+        flex: none;
+        flex-wrap: wrap;
+      }
+      .rfn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 12px;
+        min-width: 0;
+      }
+      .rfn b {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 34vw;
+        font-weight: 600;
+      }
+      .ib:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .rb2 {
+        flex: 1;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        grid-template-rows: minmax(0, 1fr);
+        min-height: 0;
+        overflow: hidden;
+      }
+      .pvw {
+        position: relative;
+        overflow: auto;
+        background: color-mix(in srgb, var(--mu) 18%, var(--bg));
+        padding: 24px;
+      }
+      .rs {
+        border-left: 1px solid var(--bd);
+        background: var(--sf);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        min-height: 0;
+      }
+      .rsh {
+        padding: 18px 18px 0;
+        flex: none;
+      }
+      .rfl {
+        padding: 0 18px;
+        flex: none;
+      }
+      .fls {
+        max-height: 32vh;
+        overflow: auto;
+        padding-right: 2px;
+      }
+      .gr2 {
+        padding: 14px 18px 0;
+        flex: none;
+      }
+      .cmw {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        padding: 18px 18px 18px;
+      }
+      .cml {
+        flex: 1;
+        min-height: 70px;
+        overflow: auto;
+        padding-right: 2px;
+      }
+      .cmf {
+        flex: none;
+        margin-top: 10px;
+      }
+      .lbl2 {
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--mu);
+        margin-bottom: 8px;
+      }
+      .pg {
+        background: #fff;
+        color: #1b1f33;
+        width: min(794px, 100%);
+        margin: 0 auto 20px;
+        padding: 48px 56px;
+        border-radius: 4px;
+        box-shadow: 0 2px 14px rgba(20, 25, 60, 0.2);
+        min-height: 760px;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      .pg h4 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      .pg .c {
+        color: #6b7280;
+        margin: 0 0 16px;
+      }
+      .pg h5 {
+        font-size: 15px;
+        margin: 20px 0 6px;
+      }
+      .dt {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 12px 0;
+      }
+      .dt th,
+      .dt td {
+        border: 1px solid #cfd3e0;
+        padding: 7px 10px;
+        text-align: left;
+        font-size: 12.5px;
+      }
+      .dt th {
+        background: #f1f3f9;
+      }
+      .pg i.ln {
+        display: block;
+        height: 8px;
+        background: #e5e8f0;
+        border-radius: 4px;
+        margin: 10px 0;
+      }
+      .sl {
+        background: #fff;
+        color: #1b1f33;
+        width: min(760px, 100%);
+        aspect-ratio: 16/9;
+        margin: 0 auto 20px;
+        border-radius: 6px;
+        box-shadow: 0 2px 14px rgba(20, 25, 60, 0.2);
+        padding: 36px 48px;
+        overflow: hidden;
+      }
+      .sl h4 {
+        font-size: 24px;
+        margin: 0 0 14px;
+        color: #2563eb;
+      }
+      .sl li {
+        margin: 8px 0;
+        font-size: 16px;
+      }
+      .mw2 {
+        position: relative;
+      }
+      .menu {
+        position: absolute;
+        right: 0;
+        top: 44px;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        padding: 6px;
+        min-width: 240px;
+        z-index: 50;
+      }
+      .menu[hidden] {
+        display: none;
+      }
+      .menu button {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: none;
+        padding: 9px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      .menu button:hover {
+        background: var(--sf2);
+      }
+      .fl2 {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 10px;
+        border: 1px solid var(--bd);
+        border-radius: 10px;
+        margin-bottom: 8px;
+        cursor: pointer;
+      }
+      .fl2:hover {
+        border-color: var(--ac);
+      }
+      .fl2.on {
+        border-color: var(--ac);
+        background: var(--acs);
+      }
+      .fl2 .m {
+        min-width: 0;
+        flex: 1;
+      }
+      .fl2 .m b {
+        display: block;
+        word-break: break-all;
+        font-weight: 600;
+        font-size: 13px;
+      }
+      .zm {
+        position: sticky;
+        bottom: 8px;
+        width: max-content;
+        margin: 0 auto;
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 99px;
+        padding: 4px 8px;
+        box-shadow: var(--sh);
+      }
+      .zm button {
+        border: 0;
+        background: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 16px;
+      }
+      .zm button:hover {
+        background: var(--sf2);
+      }
+      @media (max-width: 900px) {
+        .rb2 {
+          grid-template-columns: 1fr;
+          grid-template-rows: none;
+          overflow: auto;
+        }
+        .rv main {
+          height: auto;
+          min-height: 100vh;
+        }
+        .rs {
+          display: block;
+          overflow: visible;
+          border-left: 0;
+          border-top: 1px solid var(--bd);
+        }
+        .fls,
+        .cml {
+          max-height: none;
+        }
+        .cmw {
+          display: block;
+        }
+      }
+      @media (max-width: 820px) {
+        .app.open aside.nv {
+          display: block;
+          position: fixed;
+          left: 0;
+          top: 0;
+          bottom: 0;
+          width: 264px;
+          z-index: 35;
+          box-shadow: 12px 0 40px rgba(0, 0, 0, 0.3);
+        }
+      }
+      .cv .dc {
+        position: absolute;
+        border-radius: 50%;
+        background: #fff;
+        pointer-events: none;
+      }
+      /* кола повторюють композицію малих карток (viewBox 200×120): великий — зверху праворуч (r = ½ висоти),
+         менший — знизу ліворуч (r = 0.4 висоти). Розміри рахуються від висоти картки (--h) */
+      .cv .dc.a {
+        width: var(--h);
+        height: var(--h);
+        right: calc(var(--h) * -0.2917);
+        top: calc(var(--h) * -0.35);
+        opacity: 0.13;
+      }
+      .cv .dc.b {
+        width: calc(var(--h) * 0.8);
+        height: calc(var(--h) * 0.8);
+        left: calc(var(--h) * -0.275);
+        bottom: calc(var(--h) * -0.3333);
+        opacity: 0.1;
+      }
+      .cc .cv > svg:first-child {
+        transform: scale(1.13);
+      }
+      .cv .wv {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .cards.sm .cvw .cv {
+        height: 78px;
+      }
+      .cards.sm .cv .ci {
+        width: 30px;
+        height: 30px;
+      }
+      .swg {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+        gap: 10px;
+      }
+      .swc {
+        aspect-ratio: 1.4;
+        border: 0;
+        border-radius: 12px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        color: #fff;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+        transition: 0.12s;
+      }
+      .swc svg {
+        width: 20px;
+        height: 20px;
+        opacity: 0;
+        stroke-width: 3;
+      }
+      .swc.on svg {
+        opacity: 1;
+      }
+      .swc.on {
+        outline: 3px solid var(--ac);
+        outline-offset: 2px;
+      }
+      .swc:hover {
+        transform: translateY(-1px);
+      }
+      #sf .cv {
+        height: 124px;
+      }
+      @media (max-width: 1000px) {
+        .two {
+          grid-template-columns: 1fr;
+        }
+        .stt {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 820px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        aside.nv {
+          display: none;
+        }
+        main {
+          padding: 0 12px 40px;
+        }
+        .fg {
+          grid-template-columns: 1fr;
+        }
+        .lr .pr {
+          display: none;
+        }
+      }
+
+      /* --- редагування структури курсу --- */
+      .dh {
+        display: none;
+        width: 20px;
+        height: 24px;
+        place-items: center;
+        color: var(--mu);
+        cursor: grab;
+        flex: none;
+        border-radius: 6px;
+        margin-left: -4px;
+      }
+      .dh:hover {
+        background: var(--bd);
+        color: var(--tx);
+      }
+      .dh:active {
+        cursor: grabbing;
+      }
+      .dh svg {
+        width: 14px;
+        height: 14px;
+        stroke-width: 3.4;
+      }
+      .edit .dh {
+        display: grid;
+      }
+      .lb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .lb .nm {
+        flex: 1;
+      }
+      .ed[data-ren] {
+        cursor: pointer;
+      }
+      .ed[data-ren]:hover {
+        color: var(--ac);
+        border-color: var(--ac);
+      }
+      .nm[contenteditable="true"] {
+        outline: 0;
+        background: var(--sf);
+        color: var(--tx);
+        font-style: normal;
+        box-shadow: 0 0 0 2px var(--ac);
+        border-radius: 6px;
+        padding: 0 6px;
+        margin: -1px -6px;
+        cursor: text;
+        user-select: text;
+      }
+      .ins {
+        position: relative;
+        height: 0;
+        z-index: 6;
+      }
+      .ins.t {
+        height: 14px;
+      }
+      .ins.t.f {
+        height: 0;
+      }
+      .ins.end:not(.t) {
+        display: none;
+        height: 16px;
+      }
+      .edit .ins.end:not(.t) {
+        display: block;
+      }
+      .cs.cl > .ins {
+        display: none !important;
+      }
+      .cs.d1 > .ins {
+        margin-left: 20px;
+      }
+      .iz {
+        display: none;
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 22px;
+        margin-top: -11px;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.12s;
+      }
+      .iz:before {
+        content: "";
+        position: absolute;
+        left: 8px;
+        right: 8px;
+        top: 50%;
+        height: 2px;
+        margin-top: -1px;
+        border-radius: 2px;
+        background: var(--ac);
+        opacity: 0.55;
+      }
+      .edit .iz {
+        display: flex;
+      }
+      .edit .ins:hover .iz,
+      .ins.on .iz {
+        opacity: 1;
+      }
+      .ib2 {
+        position: relative;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        border: 2px solid var(--ac);
+        background: var(--sf);
+        color: var(--ac);
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        padding: 0;
+        box-shadow: 0 2px 6px rgba(20, 25, 50, 0.18);
+      }
+      .ib2 svg {
+        width: 12px;
+        height: 12px;
+        stroke-width: 3;
+      }
+      .ib2:hover {
+        background: var(--ac);
+        color: #fff;
+      }
+      .ins.empty {
+        display: none;
+        height: auto !important;
+        padding: 10px 16px;
+      }
+      .edit .ins.empty {
+        display: block;
+      }
+      .ins.t.empty {
+        padding: 0;
+      }
+      .ae {
+        width: 100%;
+        border: 1.5px dashed var(--bd);
+        background: none;
+        border-radius: 10px;
+        padding: 9px;
+        color: var(--ac);
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .ae:hover,
+      .ins.over .ae {
+        border-color: var(--ac);
+        background: var(--acs);
+      }
+      .ae svg {
+        width: 15px;
+        height: 15px;
+      }
+      .am {
+        position: fixed;
+        z-index: 60;
+        width: 244px;
+        background: var(--sf);
+        border: 1px solid var(--bd);
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+        padding: 6px;
+        max-height: 70vh;
+        overflow: auto;
+      }
+      .am .ah {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--mu);
+        font-weight: 600;
+        padding: 6px 10px 4px;
+      }
+      .am hr {
+        border: 0;
+        border-top: 1px solid var(--bd);
+        margin: 6px 0;
+      }
+      .am button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: none;
+        padding: 7px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+      }
+      .am button:hover {
+        background: var(--sf2);
+      }
+      .am button i {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+        background: color-mix(in srgb, var(--c) 15%, var(--sf));
+        color: var(--c);
+        flex: none;
+      }
+      .am button svg {
+        width: 16px;
+        height: 16px;
+      }
+      .dragging {
+        opacity: 0.4;
+      }
+      #cs.dg-topic .cs.d0 > .cb2 {
+        grid-template-rows: 0fr;
+      }
+      /* Лінії вставки під час drag — абсолютні (position:absolute у .iz),
+         тому висоту самих слотів (.ins) НЕ чіпаємо: макет не зсувається. */
+      #cs.dg .ins.ok.end:not(.t) {
+        display: block;
+      }
+      #cs.dg .ins.ok .iz {
+        display: flex;
+        opacity: 1;
+        height: 16px; /* зона скидання для слотів з нульовою висотою: ±8px від лінії */
+        margin-top: -8px;
+      }
+      /* слоти, що вже мають власну висоту (кінець списку, між темами) —
+         зона скидання = весь їхній бокс */
+      #cs.dg .ins.ok.end .iz,
+      #cs.dg .ins.ok.t:not(.f) .iz {
+        top: 0;
+        bottom: 0;
+        height: auto;
+        margin-top: 0;
+      }
+      #cs.dg .ins.ok .ib2 {
+        display: none;
+      }
+      #cs.dg .ins:not(.ok) .iz {
+        display: none;
+      }
+      #cs.dg .ins.ok .iz:before {
+        opacity: 0.45;
+        height: 2px;
+        background: repeating-linear-gradient(
+          90deg,
+          var(--ac) 0 6px,
+          transparent 6px 10px
+        );
+      }
+      #cs.dg .ins.ok.over .iz:before {
+        opacity: 1;
+        height: 4px;
+        margin-top: -2px;
+        background: var(--ac);
+      }
+      #cs.dg .ins.ok.over .iz,
+      #cs.dg .ins.ok.empty.over {
+        background: color-mix(in srgb, var(--ac) 12%, transparent);
+        border-radius: 6px;
+      }
+      /* бейдж чату в меню та хедері (значення приходить з chat.html) */
+      .lc-nbd,
+      .lc-cbd {
+        font-style: normal;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 9px;
+        background: var(--ac);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 18px;
+        text-align: center;
+      }
+      .lc-nbd {
+        margin-left: auto;
+      }
+      .lc-nbd[hidden],
+      .lc-cbd[hidden] {
+        display: none;
+      }
+      #lcHdrBtn {
+        position: relative;
+      }
+      #lcHdrBtn .lc-cbd {
+        position: absolute;
+        top: -6px;
+        right: -6px;
+        box-shadow: 0 0 0 2px var(--bg);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="nv">
+        <div class="logo">
+          <i>ЖБ</i>
+          <div>ЖБФФК<small>ЖОР</small></div>
+        </div>
+        <nav id="nav"></nav>
+      </aside>
+      <main>
+        <div class="top">
+          <button class="ib" id="sbt" title="Сховати / показати меню"></button>
+          <div class="crumb" id="cr"></div>
+          <div class="sp"></div>
+          <a class="ib" id="lcHdrBtn" href="chat.html" title="Чат"></a>
+          <button class="ib" id="th">◐</button>
+        </div>
+        <div id="v"></div>
+      </main>
+    </div>
+    <script>
+      try {
+        const t = localStorage.getItem("lms.theme");
+        if (t) document.documentElement.dataset.theme = t;
+      } catch (e) {}
+      const P = {
+        eyeoff: "M17.9 17.9A10.5 10.5 0 0 1 12 19c-6.4 0-10-7-10-7a18 18 0 0 1 4.1-4.9M9.9 5.2A9.7 9.7 0 0 1 12 5c6.4 0 10 7 10 7a18 18 0 0 1-2.2 3.2M14.1 14.1a3 3 0 1 1-4.2-4.2M3 3l18 18",
+        grip: "M9 6h.01M9 12h.01M9 18h.01M15 6h.01M15 12h.01M15 18h.01",
+        book: "M4 19V6a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM8 8h7M8 12h5",
+        pill: "M10.5 20.5l-7-7a4.9 4.9 0 0 1 7-7l7 7a4.9 4.9 0 0 1-7 7zM8.5 8.5l7 7",
+        flask: "M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3",
+        leaf: "M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l8-8",
+        dna: "M7 3c0 6 10 6 10 12s-10 6-10 6M17 3c0 6-10 6-10 12M8.5 7h7M8.5 17h7",
+        bug: "M9 9h6v8a3 3 0 0 1-6 0zM9 13H4M15 13h5M9 9L7 5M15 9l2-4",
+        code: "M8 8l-5 4 5 4M16 8l5 4-5 4M14 5l-4 14",
+        globe:
+          "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+        users:
+          "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14a7 7 0 0 1 4 6",
+        search: "M11 18a7 7 0 1 1 0-14 7 7 0 0 1 0 14zM21 21l-5-5",
+        grid: "M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",
+        list: "M4 6h16M4 12h16M4 18h16",
+        ch: "M9 6l6 6-6 6",
+        cv: "M6 9l6 6 6-6",
+        ck: "M5 12l5 5 9-10",
+        clock: "M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+        file: "M6 3h9l4 4v14H6zM9 12h7M9 16h7",
+        link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+        msg: "M4 5h16v11H9l-5 4z",
+        assign: "M5 4h14v16H5zM9 9h6M9 13h6M9 17h3",
+        quiz: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.2",
+        flag: "M5 21V4M5 5h12l-2 4 2 4H5",
+        up: "M12 16V4M7 9l5-5 5 5M5 20h14",
+        x: "M6 6l12 12M18 6L6 18",
+        plus: "M12 5v14M5 12h14",
+        dl: "M12 4v11M7 11l5 5 5-5M5 20h14",
+        edit: "M4 20h4L19 9l-4-4L4 16z",
+        home: "M4 11l8-7 8 7v9H4z",
+        trash: "M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13",
+        img: "M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9.5v.1",
+      };
+      const I = (k, c = "i") =>
+        `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${P[k]}"/></svg>`;
+      const $ = (s) => document.querySelector(s),
+        $$ = (s) => [...document.querySelectorAll(s)];
+      const CHAT_URL = "chat.html"; /* чат — окремий файл */
+      const NV = [
+        [
+          "LMS",
+          [
+            ["courses", "Список курсів", "book"],
+            ["mycourses", "Мої курси", "home"],
+            ["category", "Категорія", "grid"],
+          ],
+        ],
+        ["Спілкування", [["chat", "Чат", "msg"]]],
+        [
+          "Курс «Фармакологія»",
+          [
+            ["course", "Курс", "book"],
+            ["participants", "Учасники", "users"],
+            ["tasks", "Завдання курсу", "assign"],
+            ["settings", "Налаштування курсу", "edit"],
+            ["import", "Імпорт", "dl"],
+            ["assignment", "Завдання", "assign"],
+            ["quiz", "Тестування", "quiz"],
+            ["grading", "Перевірка робіт", "ck"],
+            ["review", "Перегляд роботи", "file"],
+          ],
+        ],
+      ];
+      nav.innerHTML = NV.map(
+        (g) =>
+          `<div class="lbl">${g[0]}</div>` +
+          g[1]
+            .map(
+              (a) =>
+                `<a href="${a[0] == "chat" ? CHAT_URL : "#" + a[0]}" data-r="${a[0]}">${I(a[2])}${a[1]}${a[0] == "chat" ? '<em class="lc-nbd" id="lcNavBadge" hidden></em>' : ""}</a>`,
+            )
+            .join(""),
+      ).join("");
+      sbt.innerHTML = I("list");
+      sbt.onclick = () => {
+        const a = $(".app");
+        innerWidth <= 820
+          ? a.classList.toggle("open")
+          : a.classList.toggle("hide");
+      };
+      const GR = [
+        ["#6366f1", "#8b5cf6"],
+        ["#0ea5e9", "#6366f1"],
+        ["#10b981", "#0ea5e9"],
+        ["#f59e0b", "#ef4444"],
+        ["#ec4899", "#8b5cf6"],
+        ["#14b8a6", "#22c55e"],
+        ["#f97316", "#ec4899"],
+        ["#3b82f6", "#06b6d4"],
+        ["#84cc16", "#10b981"],
+        ["#f43f5e", "#f97316"],
+        ["#a855f7", "#3b82f6"],
+        ["#eab308", "#84cc16"],
+        ["#0d9488", "#2563eb"],
+        ["#475569", "#1e293b"],
+        ["#b91c1c", "#7c2d12"],
+        ["#0e7490", "#164e63"],
+        ["#d946ef", "#6366f1"],
+        ["#fb923c", "#facc15"],
+        ["#2dd4bf", "#38bdf8"],
+        ["#4d7c0f", "#065f46"],
+      ];
+      const cv = (g, ic, cl = "") =>
+        `<div class="cv ${cl}" style="background:linear-gradient(135deg,${GR[g % GR.length][0]},${GR[g % GR.length][1]})">${cl == "hv" ? '<i class="dc a"></i><i class="dc b"></i><svg class="wv" viewBox="0 0 200 120" preserveAspectRatio="none"><path d="M0 92Q50 62 100 86T200 72V120H0Z" fill="#fff" opacity=".12"/></svg>' : `<svg viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice"><circle cx="175" cy="18" r="60" fill="#fff" opacity=".13"/><circle cx="15" cy="112" r="48" fill="#fff" opacity=".1"/><path d="M0 92Q50 62 100 86T200 72V120H0Z" fill="#fff" opacity=".12"/></svg>`}${I(ic, "i ci")}</div>`;
+      const CN = {
+          ph: "Фармація",
+          ld: "Лабораторна діагностика",
+          gn: "Загальноосвітні дисципліни",
+        },
+        CC = { ph: "#6366f1", ld: "#0ea5e9", gn: "#f59e0b" };
+      const C = [
+        ["Фармакологія", "ph", "Зубрицька Т.Р.", 68, 42, "p", "pill", 0],
+        ["Технологія ліків", "ph", "Зубрицька Т.Р.", 45, 40, "p", "flask", 2],
+        [
+          "Фармацевтична хімія",
+          "ph",
+          "Приступко О.М.",
+          82,
+          38,
+          "p",
+          "flask",
+          1,
+        ],
+        [
+          "Фармакогнозія з основами ботаніки",
+          "ph",
+          "Сенькiв Н.М.",
+          100,
+          36,
+          "d",
+          "leaf",
+          5,
+        ],
+        ["Клінічна біохімія", "ld", "Приступко О.М.", 30, 24, "p", "dna", 7],
+        ["Мікробіологія", "ld", "Сенькiв Н.М.", 12, 24, "p", "bug", 4],
+        ["Інформатика", "gn", "Пташник Р.В.", 55, 110, "p", "code", 3],
+        [
+          "Ділова англійська мова",
+          "gn",
+          "Процюк І.Є.",
+          74,
+          98,
+          "p",
+          "globe",
+          8,
+        ],
+        ["Соціологія", "gn", "Музичук В.В.", 100, 95, "d", "users", 6],
+      ];
+      const ini = (n) =>
+        n
+          .split(" ")
+          .map((x) => x[0])
+          .join("")
+          .slice(0, 2);
+      const card = (c) =>
+        `<a class="cc card" href="#course"><div class="cvw">${cv(c[7], c[6])}<span class="st ${c[5] == "d" ? "dn" : ""}">${c[5] == "d" ? "Завершено" : "В процесі"}</span></div><div class="cb"><div class="mu sm">${CN[c[1]]}</div><h3>${c[0]}</h3><div class="row mu sm"><i class="ini">${ini(c[2])}</i>${c[2]}</div><div class="pr"><div class="bar ${c[3] == 100 ? "ok" : ""}"><i style="width:${c[3]}%"></i></div><b>${c[3]}%</b></div><div class="mu sm row">${I("users", 'i" style="width:14px;height:14px')}${c[4]} студентів</div></div></a>`;
+      const lrow = (c) =>
+        `<a class="lr" href="#course">${cv(c[7], c[6])}<div class="m"><b>${c[0]}</b><span class="mu sm">${c[2]}</span></div><span class="tag" style="color:${CC[c[1]]}">${CN[c[1]]}</span><div class="pr"><div class="bar ${c[3] == 100 ? "ok" : ""}"><i style="width:${c[3]}%"></i></div><b>${c[3]}%</b></div><span class="mu sm" style="width:70px">${c[4]} студ.</span>${I("ch")}</a>`;
+      let vm = "list",
+        fq = "",
+        fs = "all",
+        tm;
+      const crs = () =>
+        C.filter(
+          (c) =>
+            (fs == "all" || c[5] == fs) &&
+            c[0].toLowerCase().includes(fq.toLowerCase()),
+        );
+      const tools = `<div class="row wr"><div class="inp row" style="width:250px"><span class="mu">${I("search")}</span><input id="fq" placeholder="Пошук курсу…" style="border:0;outline:0;background:none;flex:1;min-width:0"></div><div class="seg" id="vm"><button data-v="cards" title="Картки">${I("grid")}</button><button data-v="list" title="Список">${I("list")}</button></div></div>`;
+      function toolsInit(draw) {
+        const f = $("#fq");
+        f.value = fq;
+        f.oninput = () => {
+          fq = f.value;
+          draw();
+        };
+        $$("#vm button").forEach((b) => {
+          b.classList.toggle("on", b.dataset.v == vm);
+          b.onclick = () => {
+            vm = b.dataset.v;
+            $$("#vm button").forEach((x) => x.classList.toggle("on", x == b));
+            draw();
+          };
+        });
+      }
+      const view = (cs) =>
+        vm == "cards"
+          ? `<div class="cards">${cs.map(card).join("")}</div>`
+          : `<div class="card">${cs.map(lrow).join("")}</div>`;
+      const R = {};
+      const TN = {
+        z: "Зубрицька Т.Р.",
+        p: "Приступко О.М.",
+        s: "Сенькiв Н.М.",
+        k: "Косяченко Н.М.",
+        zn: "Завадська Н.П.",
+        pt: "Пташник Р.В.",
+        pi: "Процюк І.Є.",
+        m: "Музичук В.В.",
+        kz: "Козаченко Р.О.",
+        sk: "Скорик В.Г.",
+        b: "Бобкова І.А.",
+      };
+      const tt = (...k) => k.map((x) => TN[x]).join(", "),
+        IC = ["pill", "flask", "leaf", "dna", "bug", "code", "globe", "users"];
+      const hs = (x) => {
+        let h = 7;
+        for (const c of x) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+        return h;
+      };
+      const mk = (a) => {
+        const h = hs(a[0]),
+          d = h % 6 == 0;
+        return [
+          a[0],
+          a[1],
+          d ? 100 : h % 96,
+          18 + (h % 90),
+          d ? "d" : "p",
+          IC[h % 8],
+          (h >>> 3) % GR.length,
+        ];
+      };
+      const LL = (a) => a.map(mk),
+        FM = (d, z) =>
+          [
+            d.length && { n: "Денна форма", c: LL(d) },
+            z.length && { n: "Заочна форма", c: LL(z) },
+          ].filter(Boolean);
+      const TR = [
+        {
+          n: "Фармація",
+          ch: [
+            {
+              n: "Фармакологія",
+              ch: FM(
+                [
+                  ["Фармакологія. 2 курс", tt("z", "p")],
+                  ["Клінічна фармакологія", tt("z")],
+                  ["Фармакологія. Практикум", tt("z", "k")],
+                ],
+                [["Фармакологія (заочна форма)", tt("z")]],
+              ),
+            },
+            {
+              n: "Технологія ліків",
+              ch: FM(
+                [
+                  ["Технологія ліків. Частина 1", tt("z")],
+                  ["Технологія ліків. Частина 2", tt("z", "s")],
+                  ["Промислова технологія ліків", tt("p")],
+                ],
+                [["Технологія ліків (заочна форма)", tt("z")]],
+              ),
+            },
+            {
+              n: "Фармацевтична хімія",
+              ch: FM(
+                [
+                  ["Неорганічна хімія", tt("p")],
+                  ["Органічна хімія", tt("p", "s")],
+                  ["Аналітична хімія", tt("p")],
+                  ["Фармацевтична хімія. 3 курс", tt("p", "z")],
+                ],
+                [["Фармацевтична хімія (заочна форма)", tt("p")]],
+              ),
+            },
+            {
+              n: "Фармакогнозія",
+              ch: FM(
+                [
+                  ["Фармакогнозія з основами ботаніки", tt("s")],
+                  ["Ботаніка", tt("s")],
+                ],
+                [["Фармакогнозія (заочна форма)", tt("s")]],
+              ),
+            },
+            {
+              n: "Організація та економіка фармації",
+              ch: FM(
+                [
+                  ["Організація та економіка фармації", tt("zn", "k")],
+                  ["Менеджмент і маркетинг у фармації", tt("k")],
+                ],
+                [
+                  [
+                    "Організація фармацевтичної справи (заочна форма)",
+                    tt("zn"),
+                  ],
+                ],
+              ),
+            },
+          ],
+        },
+        {
+          n: "Лабораторна діагностика",
+          ch: [
+            {
+              n: "Клінічна біохімія",
+              ch: FM(
+                [
+                  ["Клінічна біохімія", tt("p")],
+                  ["Біохімія крові", tt("p", "s")],
+                ],
+                [["Клінічна біохімія (заочна форма)", tt("p")]],
+              ),
+            },
+            {
+              n: "Мікробіологія",
+              ch: FM(
+                [
+                  ["Мікробіологія", tt("s")],
+                  ["Санітарна мікробіологія", tt("s", "z")],
+                  ["Вірусологія", tt("s")],
+                ],
+                [["Мікробіологія (заочна форма)", tt("s")]],
+              ),
+            },
+            {
+              n: "Гематологія та імунологія",
+              ch: FM(
+                [
+                  ["Гематологія", tt("p")],
+                  ["Імунологія", tt("z", "p")],
+                ],
+                [],
+              ),
+            },
+            {
+              n: "Виробнича практика",
+              c: LL([
+                ["Практика в клінічній лабораторії", tt("p", "s")],
+                ["Практика в санепідстанції", tt("s")],
+              ]),
+            },
+          ],
+        },
+        {
+          n: "Загальноосвітні дисципліни",
+          ch: [
+            {
+              n: "Гуманітарні",
+              c: LL([
+                ["Соціологія", tt("m")],
+                ["Історія України", tt("b")],
+                ["Філософія", tt("m", "b")],
+                ["Основи права", tt("b")],
+              ]),
+            },
+            {
+              n: "Мови",
+              ch: [
+                {
+                  n: "Англійська мова",
+                  ch: FM(
+                    [
+                      ["Ділова англійська мова", tt("pi")],
+                      ["Англійська для фармацевтів", tt("pi", "m")],
+                    ],
+                    [["Ділова англійська мова (заочна форма)", tt("pi")]],
+                  ),
+                },
+                {
+                  n: "Українська мова",
+                  c: LL([
+                    ["Українська мова за професійним спрямуванням", tt("b")],
+                  ]),
+                },
+              ],
+            },
+            {
+              n: "Природничі та точні",
+              ch: [
+                {
+                  n: "Інформатика",
+                  ch: FM(
+                    [
+                      ["Інформатика", tt("pt")],
+                      ["Комп'ютерні технології у фармації", tt("pt", "s")],
+                    ],
+                    [["Інформатика (заочна форма)", tt("pt")]],
+                  ),
+                },
+                {
+                  n: "Математика",
+                  c: LL([
+                    ["Вища математика", tt("sk")],
+                    ["Статистика для медиків", tt("sk", "pt")],
+                  ]),
+                },
+              ],
+            },
+            {
+              n: "Економіка",
+              c: LL([
+                ["Економічна теорія", tt("kz")],
+                ["Основи підприємництва", tt("kz", "k")],
+              ]),
+            },
+          ],
+        },
+      ];
+      const CT = ["#6366f1", "#0ea5e9", "#f59e0b"],
+        col = new Set();
+      const tot = (n) =>
+          (n.c || []).length + (n.ch || []).reduce((a, x) => a + tot(x), 0),
+        nn = (n) => 1 + (n.ch || []).reduce((a, x) => a + nn(x), 0),
+        ap = (n, p, a) => {
+          a.push(p);
+          (n.ch || []).forEach((x, i) => ap(x, p + "." + i, a));
+          return a;
+        };
+      const TOT = TR.reduce((a, n) => a + tot(n), 0),
+        NC = TR.reduce((a, n) => a + nn(n), 0),
+        AP = TR.flatMap((n, i) => ap(n, "" + i, []));
+      AP.forEach((x) => col.add(x));
+      const mt = (c) =>
+        !fq || (c[0] + " " + c[1]).toLowerCase().includes(fq.toLowerCase());
+      const cnt = (n) =>
+          (n.c || []).filter(mt).length +
+          (n.ch || []).reduce((a, x) => a + cnt(x), 0),
+        fl = (n) => [...(n.c || []).filter(mt), ...(n.ch || []).flatMap(fl)],
+        ALL = [],
+        gb = (c) => `linear-gradient(135deg,${GR[c[6]][0]},${GR[c[6]][1]})`;
+      const walk = (n, a = []) => {
+        const b = [...a, n.n];
+        (n.c || []).forEach((c) => {
+          c.cat = b.slice(-2).join(" · ");
+          ALL.push(c);
+        });
+        (n.ch || []).forEach((x) => walk(x, b));
+      };
+      TR.forEach((n) => walk(n));
+      const VM = `<div class="seg" id="vm"><button data-v="cards" title="Картки">${I("grid")}</button><button data-v="list" title="Список">${I("list")}</button></div>`;
+      const vmi = (d) =>
+        $$("#vm button").forEach((b) => {
+          b.classList.toggle("on", b.dataset.v == vm);
+          b.onclick = () => {
+            vm = b.dataset.v;
+            $$("#vm button").forEach((x) => x.classList.toggle("on", x == b));
+            d();
+          };
+        });
+      const brow = (c, d) =>
+        `<div class="tr" style="--d:${d}"><span class="tn"><i class="dot" style="background:${gb(c)}">${I(c[5])}</i><a href="#course" title="${c[0]}">${c[0]}</a></span><span class="tc" title="${c[1]}">${c[1]}</span></div>`;
+      const card3 = (c) =>
+        `<a class="cc card" href="#course"><div class="cvw">${cv(c[6], c[5])}</div><div class="cb"><h3>${c[0]}</h3><div class="tc" title="${c[1]}">${c[1]}</div></div></a>`;
+      const cl3 = (cs, d) =>
+        !cs.length
+          ? ""
+          : vm == "cards"
+            ? `<div class="cg" style="--d:${d}"><div class="cards sm">${cs.map(card3).join("")}</div></div>`
+            : cs.map((c) => brow(c, d)).join("");
+      function tn(n, d, p) {
+        const k = cnt(n);
+        if (!k) return "";
+        const cl = !fq && col.has(p);
+        return `<div class="bn e${Math.min(d, 2)}${cl ? " cl" : ""}"><div class="tr cr" style="--d:${d}"><span class="tn"><button class="ar" data-t="${p}" title="Розгорнути / згорнути">${I("cv", "i cv2")}</button><a class="nl" href="#category" data-p="${p}" title="Відкрити категорію">${n.n}</a><span class="tag">${fq ? k + " з " + tot(n) : k}</span></span><span class="tc"></span></div><div class="bb"><div>${(n.ch || []).map((x, i) => tn(x, d + 1, p + "." + i)).join("")}${cl3((n.c || []).filter(mt), d + 1)}</div></div></div>`;
+      }
+      const body = (ns, pre, dc) =>
+        `<div class="card">${vm == "list" ? '<div class="tr hd"><span>Назва</span><span class="tc">Викладачі</span></div>' : ""}${cl3(dc, 0)}${ns.map((n, i) => tn(n, 0, pre + i)).join("")}</div>`;
+      const tgl = () => (e) => {
+        const a = e.target.closest(".ar");
+        if (!a || fq) return;
+        const m = a.closest(".bn");
+        m.classList.toggle("cl");
+        m.classList.contains("cl")
+          ? col.add(a.dataset.t)
+          : col.delete(a.dataset.t);
+      };
+      const emp =
+        '<div class="cb mu" style="text-align:center;padding:50px">Курсів не знайдено</div>';
+      R.courses = {
+        cr: ["Курси"],
+        h: () =>
+          `<div class="row wr"><div><h1>Курси</h1><div class="mu" id="sub"></div></div><div class="sp"></div><div class="inp row" style="width:290px"><span class="mu">${I("search")}</span><input id="fq" placeholder="Пошук..." style="border:0;outline:0;background:none;flex:1;min-width:0"></div>${VM}<button class="btn s" id="ea">Розгорнути все</button><button class="btn s" id="ca">Згорнути все</button><a class="btn p" href="#settings">${I("plus")}Створити курс</a></div><div id="cl" style="margin-top:14px"></div>`,
+        i() {
+          const d = () => {
+            const k = TR.reduce((a, n) => a + cnt(n), 0);
+            $("#sub").textContent = fq
+              ? `Знайдено курсів: ${k}`
+              : `Усього ${TOT} курсів у ${NC} категоріях`;
+            $("#cl").innerHTML = k ? body(TR, "", []) : emp;
+          };
+          const f = $("#fq");
+          f.value = fq;
+          f.oninput = () => {
+            fq = f.value;
+            d();
+          };
+          vmi(d);
+          $("#cl").onclick = tgl();
+          $("#ea").onclick = () => {
+            col.clear();
+            d();
+          };
+          $("#ca").onclick = () => {
+            AP.forEach((x) => col.add(x));
+            d();
+          };
+          d();
+        },
+      };
+      let curP = "0";
+      const nodeAt = (q) =>
+          q.split(".").reduce((n, i, k) => (k ? n.ch[+i] : TR[+i]), null),
+        all0 = (n) => [...(n.c || []), ...(n.ch || []).flatMap(all0)];
+      R.category = {
+        cr: () => {
+          const q = [];
+          return [
+            "Курси",
+            ...curP.split(".").map((x) => {
+              q.push(x);
+              return [nodeAt(q.join(".")).n, q.join(".")];
+            }),
+          ];
+        },
+        h: () => {
+          const n = nodeAt(curP),
+            A = all0(n),
+            tch = new Set(A.flatMap((c) => c[1].split(", "))).size,
+            ns = n.ch || [];
+          return `<div class="card cb row wr" style="gap:16px;margin-bottom:14px"><div class="ti2">${I("book")}</div><div><div class="mu sm">${curP.includes(".") ? "Підкатегорія" : "Категорія"}</div><h1>${n.n}</h1><div class="mu">${ns.length ? ns.length + " підкатегорій · " : ""}${A.length} курсів · ${tch} викладачів</div></div><div class="sp"></div>${VM}<button class="btn s" id="ea">Розгорнути все</button><button class="btn s" id="ca">Згорнути все</button></div>
+<div id="cl"></div>`;
+        },
+        i() {
+          fq = "";
+          const n = nodeAt(curP),
+            ns = n.ch || [],
+            pre = curP + ".",
+            AQ = ns.flatMap((x, i) => ap(x, pre + i, [])),
+            d = () => {
+              $("#cl").innerHTML = body(ns, pre, n.c || []);
+            };
+          vmi(d);
+          $("#cl").onclick = tgl();
+          $("#ea").onclick = () => {
+            AQ.forEach((x) => col.delete(x));
+            d();
+          };
+          $("#ca").onclick = () => {
+            AQ.forEach((x) => col.add(x));
+            d();
+          };
+          d();
+        },
+      };
+      document.addEventListener("click", (e) => {
+        const a = e.target.closest("a[data-p]");
+        if (!a) return;
+        curP = a.dataset.p;
+        fq = "";
+        if (location.hash == "#category") {
+          e.preventDefault();
+          go();
+        }
+      });
+      const TYC = {
+        file: ["#3b82f6", "file"],
+        url: ["#06b6d4", "link"],
+        page: ["#14b8a6", "book"],
+        assign: ["#f97316", "assign"],
+        quiz: ["#8b5cf6", "quiz"],
+        forum: ["#ec4899", "msg"],
+        folder: ["#f59e0b", "file"],
+      };
+      const I_ = (t, n, m, h, x) => ({ t, n, m, h, ...x }),
+        S_ = (n, ...ch) => ({ t: "sec", n, ch });
+      const CT2 = [
+        S_(
+          "Вступ",
+          I_("file", "Силабус курсу", "PDF · 240 КБ", 0, { dn: 1 }),
+          I_("forum", "Оголошення", "Форум новин курсу", 0, { dn: 1 }),
+          I_("url", "Вступне відео", "Зовнішнє посилання", 0, { dn: 1 }),
+        ),
+        S_(
+          "Тема 1. Загальна фармакологія",
+          I_(
+            "label",
+            "Матеріали теми відкриваються після проходження вступного тесту.",
+          ),
+          S_(
+            "Лекції",
+            I_(
+              "file",
+              "Лекція 1. Всмоктування та розподіл",
+              "PDF · 1,2 МБ",
+              0,
+              { dn: 1 },
+            ),
+            I_(
+              "page",
+              "Конспект: біотрансформація та виведення",
+              "Сторінка · 12 хв",
+              0,
+              { dn: 1 },
+            ),
+            I_("file", "Лекція 2. Механізми дії", "PDF · 980 КБ"),
+          ),
+          S_(
+            "Практичні заняття",
+            I_(
+              "assign",
+              "Практична 1. Класифікація лікарських засобів",
+              "Термін: 12 жовт., 23:59",
+              "#assignment",
+            ),
+            I_(
+              "assign",
+              "Практична 1.2 (чернетка)",
+              "Термін не встановлено",
+              "#assignment",
+              { hid: 1 },
+            ),
+            I_("folder", "Збірка задач", "Папка · 4 файли"),
+          ),
+          I_("url", "Довідник лікарських засобів", "Зовнішнє посилання"),
+          I_("quiz", "Тест до теми 1", "10 питань · 20 хв", "#quiz", {
+            lock: 1,
+          }),
+        ),
+        S_(
+          "Тема 2. Протизапальні засоби",
+          S_(
+            "Лекції",
+            I_("file", "Лекція 3. НПЗЗ", "PDF · 980 КБ"),
+            I_("page", "Конспект: глюкокортикоїди", "Сторінка · 9 хв"),
+          ),
+          I_(
+            "assign",
+            "Лабораторна 1. Рецептура",
+            "Термін: 26 жовт., 23:59",
+            "#assignment",
+          ),
+          I_("quiz", "Контрольний тест", "15 питань · 30 хв", "#quiz"),
+        ),
+        S_(
+          "Підсумковий контроль",
+          I_("forum", "Консультація перед екзаменом", "Форум"),
+          I_("quiz", "Екзаменаційний тест", "30 питань · 60 хв", "#quiz", {
+            lock: 1,
+          }),
+        ),
+      ];
+      let _u = 0;
+      const uid = () => "n" + ++_u,
+        asg = (n) => {
+          n.id = uid();
+          (n.ch || []).forEach(asg);
+          return n;
+        };
+      CT2.forEach(asg);
+      const done = new Set(),
+        cc = new Set();
+      let ccol = 0;
+      const eachN = (a, f) =>
+        a.forEach((n) => {
+          f(n);
+          n.ch && eachN(n.ch, f);
+        });
+      eachN(CT2, (n) => {
+        n.dn && done.add(n.id);
+      });
+      /* find -> {n, arr, i, par}; par = батьківський вузол (null для теми верхнього рівня) */
+      const find = (id, a = CT2, par = null) => {
+        for (let i = 0; i < a.length; i++) {
+          const n = a[i];
+          if (n.id == id) return { n, arr: a, i, par };
+          if (n.ch) {
+            const r = find(id, n.ch, n);
+            if (r) return r;
+          }
+        }
+        return null;
+      };
+      const secs = (a = CT2) =>
+          a.flatMap((n) => (n.t == "sec" ? [n.id, ...secs(n.ch)] : [])),
+        lv = (n) =>
+          n.t == "sec" ? n.ch.flatMap(lv) : n.t == "label" ? [] : [n.id];
+      /* Перенесення вузла. Правила: тема — лише на верхній рівень; підкатегорія — лише в тему; матеріал — в тему або підкатегорію. Вкладеність максимум дворівнева. */
+      const mv = (id, par, idx) => {
+        const a = find(id);
+        if (!a) return false;
+        const sec = a.n.t == "sec";
+        if (par == "root") {
+          if (!sec || a.par) return false;
+        } else {
+          const P = find(par);
+          if (!P || P.n.t != "sec" || a.n.id == par) return false;
+          if (sec && (!a.par || P.par)) return false;
+        }
+        const dest = par == "root" ? CT2 : find(par).n.ch;
+        a.arr.splice(a.i, 1);
+        if (dest === a.arr && a.i < idx) idx--;
+        dest.splice(idx, 0, a.n);
+        return true;
+      };
+      const DN = {
+        file: ["Нова лекція", "Файл"],
+        page: ["Нова сторінка", "Сторінка"],
+        assign: ["Нове завдання", "Термін не встановлено", "#assignment"],
+        quiz: ["Новий тест", "Питань: 0", "#quiz"],
+        url: ["Нове посилання", "Зовнішнє посилання"],
+        forum: ["Новий форум", "Форум"],
+        folder: ["Нова папка", "Папка · 0 файлів"],
+        label: ["Новий напис", ""],
+      };
+      const MAT = [
+        ["file", "Лекція / файл"],
+        ["page", "Сторінка"],
+        ["assign", "Завдання"],
+        ["quiz", "Тест"],
+        ["url", "Посилання"],
+        ["forum", "Форум"],
+        ["folder", "Папка"],
+        ["label", "Напис"],
+      ];
+      /* картка курсу + вкладки: показуються на всіх сторінках курсу, тому картка не зникає при перемиканні */
+      const CHERO = () =>
+        `<div class="hero card">${cv(ccol, "pill", "hv")}<div class="tx"><h1>Фармакологія</h1><div class="row" style="margin-top:6px"><i class="ini">ЗТ</i>Зубрицька Т.Р., Приступко О.М. · 42 студенти</div></div></div>`;
+      const CTB = (a, m = 0) =>
+        `${CHERO()}<div class="tabs" style="margin-top:${m}px">${[
+          ["course", "Курс"],
+          ["participants", "Учасники"],
+          ["gb", "Журнал"],
+          ["tasks", "Завдання"],
+          ["settings", "Налаштування"],
+          ["import", "Імпорт"],
+        ]
+          .map(
+            (t) =>
+              `<a class="${a == t[0] ? "on" : ""}" href="#${R[t[0]] ? t[0] : "course"}">${t[1]}</a>`,
+          )
+          .join("")}</div>`;
+      /* «+» між елементами: par — id контейнера (root | id теми | id підкатегорії), i — позиція вставки, ctx: t = теми, s = всередині теми, m = всередині підкатегорії */
+      const slot = (par, i, ctx, end, empty) =>
+        `<div class="ins${ctx == "t" ? " t" : ""}${ctx == "t" && !i ? " f" : ""}${end ? " end" : ""}${empty ? " empty" : ""}" data-par="${par}" data-idx="${i}" data-ctx="${ctx}">${empty ? `<button class="ae" data-add>${I("plus")}${ctx == "t" ? "Додати тему" : "Додати елемент"}</button>` : `<div class="iz"><button class="ib2" data-add title="Додати">${I("plus")}</button></div>`}</div>`;
+      const lst = (a, par, ctx, d) =>
+        a
+          .map((c, i) => (ctx == "t" || i ? slot(par, i, ctx) : "") + cx(c, d))
+          .join("") + slot(par, a.length, ctx, 1, !a.length);
+      const dh = `<span class="dh" title="Перетягнути">${I("grip")}</span>`,
+        ed = `<span class="ed" data-ren title="Перейменувати">${I("edit")}</span>`;
+      function cx(n, d) {
+        if (n.t == "label")
+          return `<div class="lb" data-nid="${n.id}">${dh}<span class="nm sp">${n.n}</span>${ed}</div>`;
+        if (n.t == "sec") {
+          const L = lv(n),
+            dn = L.filter((k) => done.has(k)).length,
+            ctx = d ? "m" : "s";
+          return `<div class="cs d${d}${cc.has(n.id) ? " cl" : ""}" data-sp="${n.id}" data-nid="${n.id}"><div class="csh">${dh}<button class="ar" data-c="${n.id}">${I("cv", "i cv2")}</button><span class="sp nm">${n.n}</span><span class="tag ${L.length && dn == L.length ? "ok" : ""}">${dn}/${L.length}</span>${ed}</div>${n.ch.length ? slot(n.id, 0, ctx) : ""}<div class="cb2"><div>${lst(n.ch, n.id, ctx, d + 1)}</div></div></div>`;
+        }
+        const t = TYC[n.t];
+        return `<div class="it${n.hid ? " hid" : ""}" data-nid="${n.id}">${dh}<span class="t" style="--c:${t[0]}">${I(t[1])}</span><a class="m" href="${n.h || "#course"}"><b class="nm">${n.n}</b><span class="mu sm">${n.m || ""}</span></a>${n.hid ? '<span class="tag">Приховано</span>' : ""}${n.lock ? '<span class="tag w">' + I("eyeoff") + "Сховано від студентів</span>" : ""}${ed}<button class="ck${done.has(n.id) ? " on" : ""}" data-k="${n.id}">${I("ck")}</button></div>`;
+      }
+      const ixr = () =>
+        CT2.map(
+          (s) =>
+            `<a class="ixl" data-ix="${s.id}">${s.n}</a>` +
+            s.ch
+              .filter((c) => c.t == "sec")
+              .map(
+                (c) =>
+                  `<a class="ixl" data-ix="${c.id}" style="padding-left:22px;font-size:12.5px">${c.n}</a>`,
+              )
+              .join(""),
+        ).join("");
+      let am = null,
+        amS = null;
+      const closeAm = () => {
+        am && am.remove();
+        am = null;
+        amS && amS.classList.remove("on");
+        amS = null;
+      };
+      document.addEventListener("click", (e) => {
+        if (am && !am.contains(e.target) && !e.target.closest("[data-add]"))
+          closeAm();
+      });
+      document.addEventListener("keydown", (e) => {
+        e.key == "Escape" && closeAm();
+      });
+      addEventListener("hashchange", closeAm);
+      document.addEventListener(
+        "scroll",
+        (e) => {
+          am && !am.contains(e.target) && closeAm();
+        },
+        true,
+      );
+      R.course = {
+        cr: ["Курси", "Фармація", "Фармакологія"],
+        h: () => `${CTB("course")}
+<div class="g two"><div><div class="row wr" style="margin-bottom:12px"><button class="btn s" id="ca">Згорнути все</button><span class="sp"></span><span class="mu sm">Режим редагування</span><button class="sw on" id="em"></button></div><div id="cs" class="edit">${lst(CT2, "root", "t", 0)}</div></div>
+<aside class="g" style="position:sticky;top:12px;align-self:start"><div class="card cb" style="text-align:center"><h3 style="margin-bottom:12px">Ваш прогрес</h3><div class="ring" id="rg"><b id="rp"></b></div><div class="mu sm" id="rc" style="margin-top:10px"></div></div>
+<div class="card"><div class="ch"><h2>Зміст курсу</h2></div><div id="ixb" style="padding:8px;max-height:340px;overflow:auto">${ixr()}</div></div></aside></div>`,
+        i() {
+          const cs = $("#cs");
+          const up = () => {
+            const A = CT2.flatMap(lv),
+              k = A.filter((x) => done.has(x)).length,
+              pc = A.length ? Math.round((k / A.length) * 100) : 0;
+            rg.style.setProperty("--p", pc);
+            rp.textContent = pc + "%";
+            rc.textContent = `Виконано ${k} з ${A.length} елементів`;
+          };
+          const rd = () => {
+            cs.innerHTML = lst(CT2, "root", "t", 0);
+            ixb.innerHTML = ixr();
+            up();
+          };
+          up();
+          const tags = (el) => {
+            for (
+              let s = el.closest(".cs");
+              s;
+              s = s.parentElement.closest(".cs")
+            ) {
+              const L = lv(find(s.dataset.nid).n),
+                dn = L.filter((y) => done.has(y)).length,
+                t = s.querySelector(":scope>.csh .tag");
+              t.textContent = dn + "/" + L.length;
+              t.classList.toggle("ok", L.length > 0 && dn == L.length);
+            }
+          };
+          /* перейменування прямо в тексті */
+          const rename = (id) => {
+            const el = cs.querySelector(`[data-nid="${id}"] .nm`);
+            if (!el || el.isContentEditable) return;
+            const old = el.textContent;
+            el.contentEditable = "true";
+            el.focus();
+            const r = document.createRange();
+            r.selectNodeContents(el);
+            const sel = getSelection();
+            sel.removeAllRanges();
+            sel.addRange(r);
+            const fin = (ok) => {
+                el.removeEventListener("blur", onb);
+                el.removeAttribute("contenteditable");
+                const t = el.textContent.replace(/\s+/g, " ").trim(),
+                  nv = ok && t ? t : old;
+                el.textContent = nv;
+                find(id).n.n = nv;
+                ixb.innerHTML = ixr();
+              },
+              onb = () => fin(true);
+            el.addEventListener("blur", onb);
+            el.onkeydown = (e) => {
+              if (e.key == "Enter") {
+                e.preventDefault();
+                el.blur();
+              } else if (e.key == "Escape") {
+                e.preventDefault();
+                fin(false);
+              }
+            };
+            el.onpaste = (e) => {
+              e.preventDefault();
+              document.execCommand(
+                "insertText",
+                false,
+                e.clipboardData.getData("text/plain"),
+              );
+            };
+          };
+          /* додавання */
+          const add = (par, idx, kind) => {
+            const arr = par == "root" ? CT2 : find(par).n.ch;
+            if (kind == "sec" && par != "root" && find(par).par) return;
+            let n;
+            if (kind == "sec")
+              n = {
+                t: "sec",
+                n: par == "root" ? "Нова тема" : "Нова підкатегорія",
+                ch: [],
+              };
+            else {
+              const D = DN[kind];
+              n = { t: kind, n: D[0], m: D[1], h: D[2] };
+            }
+            asg(n);
+            arr.splice(idx, 0, n);
+            if (par != "root") cc.delete(par);
+            rd();
+            const el = cs.querySelector(`[data-nid="${n.id}"]`);
+            el && el.scrollIntoView({ block: "nearest", behavior: "smooth" });
+            rename(n.id);
+          };
+          const mbt = (k, ic, c, t) =>
+            `<button data-a="${k}"><i style="--c:${c}">${I(ic)}</i>${t}</button>`;
+          const openAm = (btn, s) => {
+            closeAm();
+            const ctx = s.dataset.ctx,
+              par = s.dataset.par,
+              idx = +s.dataset.idx;
+            am = document.createElement("div");
+            am.className = "am";
+            am.innerHTML =
+              (ctx == "t"
+                ? `<div class="ah">Структура</div>${mbt("sec", "list", "#f59e0b", "Тема (акордіон)")}`
+                : ctx == "s"
+                  ? `<div class="ah">Структура</div>${mbt("sec", "list", "#f59e0b", "Підкатегорія (акордіон)")}<hr><div class="ah">Матеріал</div>`
+                  : `<div class="ah">Матеріал</div>`) +
+              (ctx == "t"
+                ? ""
+                : MAT.map((m) =>
+                    mbt(
+                      m[0],
+                      TYC[m[0]] ? TYC[m[0]][1] : "file",
+                      TYC[m[0]] ? TYC[m[0]][0] : "#64748b",
+                      m[1],
+                    ),
+                  ).join(""));
+            document.body.appendChild(am);
+            const r = btn.getBoundingClientRect();
+            am.style.left =
+              Math.min(
+                Math.max(8, r.left + r.width / 2 - 122),
+                innerWidth - 252,
+              ) + "px";
+            let top = r.bottom + 6;
+            if (top + am.offsetHeight > innerHeight - 8)
+              top = Math.max(8, r.top - am.offsetHeight - 6);
+            am.style.top = top + "px";
+            amS = s;
+            s.classList.add("on");
+            am.onclick = (e) => {
+              const b = e.target.closest("[data-a]");
+              if (!b) return;
+              closeAm();
+              add(par, idx, b.dataset.a);
+            };
+          };
+          cs.onclick = (e) => {
+            const ad = e.target.closest("[data-add]");
+            if (ad) {
+              openAm(ad, ad.closest(".ins"));
+              return;
+            }
+            const rn = e.target.closest("[data-ren]");
+            if (rn) {
+              rename(rn.closest("[data-nid]").dataset.nid);
+              return;
+            }
+            if (e.target.closest('[contenteditable="true"]')) {
+              e.preventDefault();
+              return;
+            }
+            const k = e.target.closest(".ck"),
+              a = e.target.closest(".ar");
+            if (k) {
+              const x = k.dataset.k;
+              done.has(x) ? done.delete(x) : done.add(x);
+              k.classList.toggle("on");
+              up();
+              tags(k);
+            } else if (a) {
+              const m = a.closest(".cs");
+              m.classList.toggle("cl");
+              m.classList.contains("cl")
+                ? cc.add(a.dataset.c)
+                : cc.delete(a.dataset.c);
+            }
+          };
+          /* drag & drop: тягнемо за «ручку», кидаємо на лінію вставки */
+          let dnd = null,
+            armed = null,
+            over = null,
+            dw = {};
+          const okFor = (s, k) =>
+            k == "topic"
+              ? s.dataset.ctx == "t"
+              : k == "sub"
+                ? s.dataset.ctx == "s"
+                : s.dataset.ctx != "t";
+          const markOk = () =>
+            $$("#cs .ins").forEach((s) =>
+              s.classList.toggle("ok", !!dnd && okFor(s, dnd.kind)),
+            );
+          const dwc = () => {
+            clearTimeout(dw.t);
+            dw = {};
+          };
+          const endDrag = () => {
+            dwc();
+            cs.classList.remove("dg", "dg-topic", "dg-sub", "dg-mat");
+            $$("#cs .ok,#cs .over,#cs .dragging").forEach((x) =>
+              x.classList.remove("ok", "over", "dragging"),
+            );
+            if (armed) {
+              armed.draggable = false;
+              armed = null;
+            }
+            dnd = null;
+            over = null;
+          };
+          cs.addEventListener("mousedown", (e) => {
+            const h = e.target.closest(".dh");
+            if (!h) return;
+            armed = h.closest("[data-nid]");
+            armed.draggable = true;
+            document.addEventListener(
+              "mouseup",
+              () => {
+                if (!dnd && armed) {
+                  armed.draggable = false;
+                  armed = null;
+                }
+              },
+              { once: true },
+            );
+          });
+          cs.addEventListener("dragstart", (e) => {
+            if (!armed || e.target !== armed) return;
+            closeAm();
+            const f = find(armed.dataset.nid),
+              n = f.n;
+            dnd = {
+              id: n.id,
+              kind: n.t == "sec" ? (f.par ? "sub" : "topic") : "mat",
+            };
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", n.n);
+            e.dataTransfer.setDragImage(
+              armed.matches(".cs") ? armed.querySelector(":scope>.csh") : armed,
+              16,
+              16,
+            );
+            const el = armed;
+            setTimeout(() => {
+              if (!dnd) return;
+              cs.classList.add("dg", "dg-" + dnd.kind);
+              el.classList.add("dragging");
+              markOk();
+            }, 0);
+          });
+          cs.addEventListener("dragover", (e) => {
+            if (!dnd) return;
+            const s = e.target.closest(".ins.ok");
+            if (s) {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = "move";
+              if (over !== s) {
+                over && over.classList.remove("over");
+                over = s;
+                s.classList.add("over");
+              }
+              dwc();
+              return;
+            }
+            if (over) {
+              over.classList.remove("over");
+              over = null;
+            }
+            const h = e.target.closest(".csh"),
+              sc =
+                h &&
+                h.parentElement; /* затримка над згорнутою секцією — розгортаємо */
+            if (
+              sc &&
+              sc.classList.contains("cl") &&
+              dnd.kind != "topic" &&
+              (dnd.kind == "mat" || sc.classList.contains("d0"))
+            ) {
+              if (dw.id != sc.dataset.nid) {
+                clearTimeout(dw.t);
+                dw = {
+                  id: sc.dataset.nid,
+                  t: setTimeout(() => {
+                    sc.classList.remove("cl");
+                    cc.delete(sc.dataset.nid);
+                    dw = {};
+                    setTimeout(markOk, 0);
+                  }, 500),
+                };
+              }
+            } else dwc();
+          });
+          cs.addEventListener("dragleave", (e) => {
+            if (!cs.contains(e.relatedTarget) && over) {
+              over.classList.remove("over");
+              over = null;
+            }
+          });
+          cs.addEventListener("drop", (e) => {
+            if (!dnd) return;
+            const s = e.target.closest(".ins.ok");
+            if (!s) return;
+            e.preventDefault();
+            const id = dnd.id,
+              ok = mv(id, s.dataset.par, +s.dataset.idx);
+            endDrag();
+            ok && rd();
+          });
+          cs.addEventListener("dragend", endDrag);
+          $(".two aside").onclick = (e) => {
+            const l = e.target.closest("[data-ix]");
+            if (!l) return;
+            const el = $(`[data-sp="${l.dataset.ix}"]`);
+            for (let s = el; s; s = s.parentElement.closest(".cs")) {
+              if (s.classList.contains("cl")) {
+                s.classList.remove("cl");
+                cc.delete(s.dataset.sp);
+              }
+            }
+            el.scrollIntoView &&
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+          };
+          em.onclick = () => {
+            em.classList.toggle("on");
+            cs.classList.toggle("edit", em.classList.contains("on"));
+            closeAm();
+          };
+          ca.onclick = () => {
+            const open = secs().some((x) => !cc.has(x));
+            open ? secs().forEach((x) => cc.add(x)) : cc.clear();
+            ca.textContent = open ? "Розгорнути все" : "Згорнути все";
+            rd();
+          };
+        },
+      };
+
+      let imS = "f";
+      /* =====================================================================
+         Вкладка «Завдання»: лише діяльності, які оцінює викладач (тип «завдання»).
+         Тести оцінюються автоматично, лекції/методичні матеріали не оцінюються — їх тут немає.
+         Дерево береться з CT2, тож нові завдання з режиму редагування з'являються самі.
+         ===================================================================== */
+      const TSK_TOTAL = 42; /* студентів на курсі */
+      const TSK_DEMO = { "Лабораторна 1. Рецептура": [9, 0] }; /* демо: [здали, оцінено] */
+      const tskStat = (n) => {
+        let sub = 0,
+          gr = 0;
+        if (/^Практична 1\./.test(n.n)) {
+          /* пов'язано з екраном «Роботи студентів»: його вибірка (GS) + решта потоку (демо), числа оновлюються після оцінювання */
+          const t = GS.filter((x) => x.s == "t").length,
+            g = GS.filter((x) => x.s == "g").length;
+          sub = t + g + 30;
+          gr = g + 21;
+        } else if (TSK_DEMO[n.n]) [sub, gr] = TSK_DEMO[n.n];
+        return { total: TSK_TOTAL, sub, gr, todo: sub - gr };
+      };
+      const tskGroups = () => {
+        const out = [],
+          walk = (nodes, path) => {
+            const own = nodes.filter((n) => n.t == "assign");
+            if (own.length) out.push({ path, items: own });
+            nodes.filter((n) => n.t == "sec").forEach((x) => walk(x.ch || [], [...path, x.n]));
+          };
+        walk(CT2, []);
+        return out;
+      };
+      R.tasks = {
+        cr: ["Курси", "Фармація", "Фармакологія", "Завдання"],
+        h: () => `${CTB("tasks")}<div class="row wr" style="margin-bottom:14px"><div><h1>Завдання</h1><div class="mu">Діяльності, які оцінює викладач · тести оцінюються автоматично</div></div><div class="sp"></div><div class="seg" id="tkf"><button class="on" data-f="all">Усі</button><button data-f="todo">Потрібно оцінити</button></div></div><div id="tkl"></div>`,
+        i() {
+          let f = "all";
+          const row = (n) => {
+            const st = tskStat(n),
+              hid = !!n.hid,
+              pc = (v) => (st.total ? (v / st.total) * 100 : 0);
+            const tags = (hid ? '<span class="tag">Приховано</span>' : "") + (n.lock ? '<span class="tag w">' + I("eyeoff") + "Сховано від студентів</span>" : "");
+            const stats = hid
+              ? '<span class="mu sm tsk-na">Недоступне студентам — здач ще немає</span>'
+              : `<div class="tsk-c"><div class="tsk-s"><div><b>${st.total}</b><span>мають здати</span></div><div><b>${st.sub}</b><span>здали</span></div><div class="todo"><b>${st.todo}</b><span>потрібно оцінити</span></div></div><div class="tsk-bar" title="Оцінено: ${st.gr} · Очікують оцінки: ${st.todo} · Не здали: ${st.total - st.sub}"><i class="g" style="width:${pc(st.gr)}%"></i><i class="w" style="width:${pc(st.todo)}%"></i></div></div>`;
+            const btn = hid || !st.sub ? `<button class="btn s" disabled>Немає робіт</button>` : st.todo ? `<a class="btn p s" href="#grading">${I("ck")}Оцінювати · ${st.todo}</a>` : `<a class="btn s" href="#grading">Відкрити роботи</a>`;
+            return `<div class="it tsk-r${hid ? " hid" : ""}" data-nid="${n.id}"><span class="t" style="--c:${TYC.assign[0]}">${I("assign")}</span><a class="m" href="${n.h || "#assignment"}"><b class="nm">${n.n}</b><span class="mu sm">${n.m || ""}</span></a>${tags}${stats}${btn}</div>`;
+          };
+          const draw = () => {
+            const gs = tskGroups()
+              .map((g) => ({ ...g, items: f == "todo" ? g.items.filter((n) => !n.hid && tskStat(n).todo > 0) : g.items }))
+              .filter((g) => g.items.length);
+            const all = tskGroups().flatMap((g) => g.items),
+              todo = all.filter((n) => !n.hid).reduce((a, n) => a + tskStat(n).todo, 0);
+            $("#tkl").innerHTML =
+              (all.length ? `<div class="mu sm tsk-sum">Завдань: <b>${all.length}</b> · Потрібно оцінити робіт: <b>${todo}</b></div>` : "") +
+              (gs.length
+                ? gs.map((g) => `<div class="card tsk-g"><div class="ch"><h2>${g.path.length ? g.path[g.path.length - 1] : "Курс"}</h2>${g.path.length > 1 ? `<span class="mu sm">${g.path.slice(0, -1).join(" › ")}</span>` : ""}</div>${g.items.map(row).join("")}</div>`).join("")
+                : `<div class="card"><div class="cb mu" style="text-align:center;padding:36px">${all.length ? "Усі здані роботи оцінено" : "У курсі ще немає завдань, які оцінює викладач"}</div></div>`);
+          };
+          $("#tkf").onclick = (e) => {
+            const b = e.target.closest("[data-f]");
+            if (!b) return;
+            f = b.dataset.f;
+            $$("#tkf button").forEach((x) => x.classList.toggle("on", x == b));
+            draw();
+          };
+          draw();
+        },
+      };
+      R.import = {
+        cr: ["Курси", "Фармація", "Фармакологія", "Імпорт"],
+        h: () => `${CTB("import")}<div class="row wr" style="margin-bottom:14px"><div><h1>Імпорт</h1><div class="mu">Фармакологія · перенесення структури курсу та матеріалів</div></div></div>
+<div class="g two"><div class="g"><div class="card"><div class="ch"><h2>1. Джерело</h2></div><div class="cb g"><div class="seg" id="ims" style="width:max-content"><button class="on" data-s="f">Файл резервної копії (.mbz)</button><button data-s="u">Напряму з Moodle</button></div>
+<div class="dz" id="imf">${I("up", 'i" style="width:26px;height:26px')}<div><b>Перетягніть файл .mbz</b> або натисніть, щоб вибрати</div><div class="sm">До 500 МБ</div></div>
+<div class="fg" id="imu" style="display:none"><label class="fl w"><span>Адреса курсу в Moodle</span><input class="inp" placeholder="https://moodle.example.edu/course/view.php?id=123"></label><label class="fl w"><span>Токен доступу (веб-сервіс Moodle)</span><input class="inp" type="password" placeholder="••••••••••••"></label></div></div></div>
+<div class="card"><div class="ch"><h2>2. Що імпортувати</h2></div><div class="cb">${["Структура курсу (теми та їхні елементи)", "Матеріали та файли", "Тести та банк питань", "Завдання", "Форуми", "Налаштування курсу"].map((t) => `<label class="fr"><span>${t}</span><input type="checkbox" checked style="accent-color:var(--ac);width:16px;height:16px"></label>`).join("")}
+<div class="fl" style="margin-top:14px"><span>Вкладені розділи (підтеми) з Moodle</span><label class="row" style="margin:6px 0"><input type="radio" name="sub" checked style="accent-color:var(--ac)">Перенести елементи в тему, назву підтеми зберегти як текстовий напис</label><label class="row"><input type="radio" name="sub" style="accent-color:var(--ac)">Створити з кожної підтеми окрему тему</label></div></div></div>
+<div class="card"><div class="ch"><h2>3. Попередній перегляд</h2><span class="tag a">6 тем · 42 елементи · 87 файлів</span></div><div>${[
+          ["Вступ", 3],
+          ["Тема 1. Загальна фармакологія", 14, "є підтеми: 2"],
+          ["Тема 2. Протизапальні засоби", 11],
+          ["Тема 3. Антибактеріальні засоби", 9, "є підтеми: 1"],
+          ["Тема 4. Серцево-судинні засоби", 3],
+          ["Підсумковий контроль", 2],
+        ]
+          .map(
+            (r) =>
+              `<div class="it"><span class="m"><b>${r[0]}</b></span>${r[2] ? `<span class="tag w">${r[2]}</span>` : ""}<span class="tag">${r[1]} елем.</span></div>`,
+          )
+          .join("")}</div></div>
+<div id="imp" class="card cb" style="display:none"></div><div class="row" style="justify-content:flex-end"><a class="btn" href="#course">Скасувати</a><button class="btn p" id="imb">Імпортувати</button></div></div>
+<aside class="g"><div class="card"><div class="ch"><h2>Як це працює</h2></div><div class="cb mu sm" style="display:grid;gap:10px"><div>Структура курсу в системі має <b>два рівні</b>: теми (акордіони) та їхні елементи. Підтеми з Moodle переносяться згідно з обраним правилом.</div><div>Папки Moodle імпортуються як окремі елементи «Папка».</div><div>Наявний вміст курсу не видаляється: імпортовані теми додаються в кінець.</div></div></div></aside></div>`,
+        i() {
+          $$("#ims button").forEach(
+            (b) =>
+              (b.onclick = () => {
+                $$("#ims button").forEach((x) =>
+                  x.classList.toggle("on", x == b),
+                );
+                const f = b.dataset.s == "f";
+                $("#imf").style.display = f ? "" : "none";
+                $("#imu").style.display = f ? "none" : "";
+              }),
+          );
+          $("#imf").onclick = () => toast("Вибір файлу — лише UI");
+          $("#imb").onclick = () => {
+            const bx = $("#imp"),
+              st = [
+                "Читання архіву",
+                "Створення тем",
+                "Імпорт елементів",
+                "Перенесення файлів",
+              ];
+            let v = 0;
+            bx.style.display = "";
+            $("#imb").disabled = true;
+            tm = setInterval(() => {
+              v += 4;
+              const k = Math.min(3, Math.floor(v / 26));
+              bx.innerHTML =
+                v >= 100
+                  ? `<div class="row"><span class="t" style="color:var(--ok)">${I("ck")}</span><div><b>Імпорт завершено</b><div class="mu sm">Додано 6 тем, 42 елементи, 87 файлів</div></div><span class="sp"></span><a class="btn p s" href="#course">До курсу</a></div>`
+                  : `<div class="row"><b class="sp">${st[k]}…</b><span class="mu sm">${v}%</span></div><div class="bar" style="margin-top:10px"><i style="width:${v}%"></i></div>`;
+              if (v >= 100) {
+                clearInterval(tm);
+                toast("Імпорт — лише UI-макет");
+              }
+            }, 90);
+          };
+        },
+      };
+      const MY = ALL.filter((c, i) => i % 4 == 0).map((c, i) => {
+        const st = c[4] == "d" || i % 7 == 6 ? "d" : i % 5 == 3 ? "f" : "p";
+        return {
+          c,
+          st,
+          pr: st == "d" ? 100 : st == "f" ? 0 : Math.min(c[2], 95),
+          last: [
+            "Сьогодні",
+            "Вчора",
+            "3 дні тому",
+            "Тиждень тому",
+            "2 тижні тому",
+            "Місяць тому",
+          ][i % 6],
+          ri: i % 6,
+          dl:
+            st == "p"
+              ? [
+                  "Практична 1 · 12 жовт.",
+                  "Тест до теми 1 · 15 жовт.",
+                  "Практична 2 · 26 жовт.",
+                  "Лабораторна 1 · 19 жовт.",
+                ][i % 4]
+              : "—",
+          fav: i % 3 == 0,
+        };
+      });
+      let mf = "all",
+        mq = "",
+        ms = "last";
+      const star = (x) =>
+        `<button class="fv${x.fav ? " on" : ""}" data-fv="${x.c[0]}" title="В обране">★</button>`;
+      const mcard = (x) => {
+        const c = x.c;
+        return `<a class="cc card" href="#course"><div class="cvw">${cv(c[6], c[5])}${star(x)}${x.st != "p" ? `<span class="st ${x.st == "d" ? "dn" : ""}">${x.st == "d" ? "Завершено" : "Майбутній"}</span>` : ""}</div><div class="cb"><div class="mu sm">${c.cat}</div><h3>${c[0]}</h3><div class="tc" title="${c[1]}">${c[1]}</div><div class="pr"><div class="bar ${x.pr == 100 ? "ok" : ""}"><i style="width:${x.pr}%"></i></div><b>${x.pr}%</b></div><div class="mu sm row">${I("clock", 'i" style="width:14px;height:14px')}${x.dl}</div></div></a>`;
+      };
+      const mrow = (x) => {
+        const c = x.c;
+        return `<a class="lr c" href="#course">${cv(c[6], c[5])}<div class="m"><b>${c[0]}</b><span class="mu sm">${c.cat}</span></div><span class="tc" title="${c[1]}">${c[1]}</span><span class="mu sm" style="width:170px">${x.dl}</span><div class="pr"><div class="bar ${x.pr == 100 ? "ok" : ""}"><i style="width:${x.pr}%"></i></div><b>${x.pr}%</b></div><span class="mu sm" style="width:100px">${x.last}</span><span style="position:relative;width:28px;height:28px">${star(x).replace("position:absolute", "")}</span></a>`;
+      };
+      R.mycourses = {
+        cr: ["Мої курси"],
+        h: () => `<div class="row wr"><div><h1>Мої курси</h1><div class="mu" id="msub"></div></div><div class="sp"></div><div class="inp row" style="width:260px"><span class="mu">${I("search")}</span><input id="mq" placeholder="Пошук серед моїх курсів…" style="border:0;outline:0;background:none;flex:1;min-width:0"></div>${VM}</div>
+<div class="row wr" style="margin-top:12px">${[
+          ["all", "Усі"],
+          ["p", "В процесі"],
+          ["f", "Майбутні"],
+          ["d", "Завершені"],
+          ["fav", "★ Обрані"],
+        ]
+          .map(
+            (a) =>
+              `<button class="chip${mf == a[0] ? " on" : ""}" data-f="${a[0]}">${a[1]}</button>`,
+          )
+          .join(
+            "",
+          )}<span class="sp"></span><select class="inp" id="msr" style="width:210px"><option value="last">Остання активність</option><option value="name"${ms == "name" ? " selected" : ""}>За назвою</option></select></div><div id="mcn"></div>`,
+        i() {
+          const d = () => {
+            const L = MY.filter(
+                (x) =>
+                  (mf == "all" || (mf == "fav" ? x.fav : x.st == mf)) &&
+                  (x.c[0] + " " + x.c[1])
+                    .toLowerCase()
+                    .includes(mq.toLowerCase()),
+              ).sort((a, b) =>
+                ms == "name" ? a.c[0].localeCompare(b.c[0], "uk") : a.ri - b.ri,
+              ),
+              ct =
+                !mq && mf == "all"
+                  ? L.filter((x) => x.st == "p").slice(0, 3)
+                  : [];
+            $("#msub").textContent =
+              `Курсів: ${MY.length} · в процесі: ${MY.filter((x) => x.st == "p").length}`;
+            $("#mcn").innerHTML =
+              (ct.length
+                ? `<div class="sec"><h2>Продовжити навчання</h2></div><div class="cards">${ct.map(mcard).join("")}</div><div class="sec"><h2>Усі мої курси</h2><span class="tag">${L.length}</span></div>`
+                : '<div style="height:16px"></div>') +
+              (L.length
+                ? vm == "cards"
+                  ? `<div class="cards">${L.map(mcard).join("")}</div>`
+                  : `<div class="card">${L.map(mrow).join("")}</div>`
+                : emp.replace("Курсів не знайдено", "Нічого не знайдено"));
+          };
+          vmi(d);
+          $("#mq").value = mq;
+          $("#mq").oninput = (e) => {
+            mq = e.target.value;
+            d();
+          };
+          $("#msr").onchange = (e) => {
+            ms = e.target.value;
+            d();
+          };
+          $$("[data-f]").forEach(
+            (b) =>
+              (b.onclick = () => {
+                mf = b.dataset.f;
+                $$("[data-f]").forEach((x) => x.classList.toggle("on", x == b));
+                d();
+              }),
+          );
+          $("#mcn").onclick = (e) => {
+            const f = e.target.closest("[data-fv]");
+            if (!f) return;
+            e.preventDefault();
+            const x = MY.find((y) => y.c[0] == f.dataset.fv);
+            x.fav = !x.fav;
+            d();
+          };
+          d();
+        },
+      };
+      const tg = (l, on) =>
+        `<div class="fr"><span>${l}</span><button class="sw${on ? " on" : ""}"></button></div>`;
+      R.settings = {
+        cr: ["Курси", "Фармація", "Фармакологія", "Налаштування"],
+        h: () => `${CTB("settings")}<div class="row wr" style="margin-bottom:14px"><div><h1>Налаштування курсу</h1><div class="mu">Фармакологія · зміни застосовуються після збереження</div></div></div>
+<div class="g" style="grid-template-columns:200px 1fr;align-items:start"><div class="card" style="position:sticky;top:12px;padding:8px">${["Загальні", "Опис і зображення", "Формат курсу", "Вигляд", "Завершення", "Групи"].map((t, i) => `<a class="it" style="border:0;border-radius:10px;${i ? "" : "background:var(--acs);color:var(--ac);font-weight:600"}">${t}</a>`).join("")}</div>
+<form class="g" id="sf" onsubmit="return false">
+<div class="card"><div class="ch"><h2>Загальні</h2></div><div class="cb fg"><label class="fl w"><span>Повна назва курсу</span><input class="inp" value="Фармакологія"></label><label class="fl"><span>Коротка назва</span><input class="inp" value="PHARM-2026"></label><label class="fl"><span>Категорія</span><select class="inp">${Object.values(
+          CN,
+        )
+          .map((n, i) => `<option${i ? "" : " selected"}>${n}</option>`)
+          .join(
+            "",
+          )}</select></label><label class="fl"><span>Дата початку</span><input class="inp" type="date" value="2026-09-01"></label><label class="fl"><span>Дата завершення</span><input class="inp" type="date" value="2027-01-31"></label>
+<div class="w">${tg("Показувати курс у каталозі", 1)}</div></div></div>
+<div class="card"><div class="ch"><h2>Опис і зображення</h2></div><div class="cb g"><div><div class="fl"><span>Опис курсу</span></div><div class="tb"><button>B</button><button><i>I</i></button><button>•</button><button>${I("link", 'i" style="width:15px')}</button></div><textarea class="inp" rows="4">Курс охоплює загальну та спеціальну фармакологію: фармакокінетику, фармакодинаміку, класифікацію та застосування основних груп лікарських засобів.</textarea></div>
+<div><div class="fl"><span>Обкладинка курсу</span></div><div class="row" style="align-items:flex-start;gap:20px;flex-wrap:wrap"><div id="cpv" style="width:230px;border-radius:14px;overflow:hidden;flex:none">${cv(ccol, "pill")}</div><div class="sp" style="min-width:260px"><div class="seg" id="cmode" style="width:max-content;margin-bottom:12px"><button type="button" class="on" data-m="c">Кольоровий шаблон</button><button type="button" data-m="i">Власне зображення</button></div>
+<div id="cpal" class="swg">${GR.map((g, i) => `<button type="button" class="swc${i == ccol ? " on" : ""}" data-c="${i}" title="Шаблон ${i + 1}" style="background:linear-gradient(135deg,${g[0]},${g[1]})">${I("ck")}</button>`).join("")}</div>
+<div class="dz" id="cimg" style="display:none">${I("img")}<div><b>Перетягніть зображення або натисніть</b></div><div class="sm">PNG, JPG · рекомендовано 1200×600</div></div><small style="display:block;color:var(--mu);font-size:11.5px;margin-top:8px">Колір використовується, коли власне зображення не завантажено</small></div></div></div></div></div></div>
+<div class="card"><div class="ch"><h2>Формат і вигляд</h2></div><div class="cb"><div class="fg"><label class="fl"><span>Формат курсу</span><select class="inp"><option>Теми</option><option>Тижні</option></select></label><label class="fl"><span>Кількість тем</span><input class="inp" type="number" value="10" min="1"></label></div>${tg("Показувати оцінки студентам", 1)}${tg("Показувати приховані теми як згорнуті", 0)}</div></div>
+<div class="card"><div class="ch"><h2>Завершення та групи</h2></div><div class="cb">${tg("Відстеження виконання елементів", 1)}<div class="fg" style="margin-top:6px"><label class="fl"><span>Режим груп</span><select class="inp"><option>Без груп</option><option>Окремі групи</option><option>Видимі групи</option></select></label><label class="fl"><span>Теги</span><input class="inp" value="фармація, 2 курс"></label></div></div></div>
+<div class="save" id="sv"><span>Є незбережені зміни</span><span class="row"><button class="btn s" id="sc">Скасувати</button><button class="btn p s" id="ss">Зберегти зміни</button></span></div></form></div>`,
+        i() {
+          const m = () => $("#sv").classList.add("on");
+          let pend = ccol;
+          $$("#sf input,#sf select,#sf textarea").forEach(
+            (e) => (e.oninput = m),
+          );
+          $$("#sf .sw").forEach(
+            (b) =>
+              (b.onclick = () => {
+                b.classList.toggle("on");
+                m();
+              }),
+          );
+          $$(".swc").forEach(
+            (b) =>
+              (b.onclick = () => {
+                pend = +b.dataset.c;
+                $$(".swc").forEach((x) => x.classList.toggle("on", x == b));
+                $("#cpv").innerHTML = cv(pend, "pill");
+                m();
+              }),
+          );
+          $$("#cmode button").forEach(
+            (b) =>
+              (b.onclick = () => {
+                $$("#cmode button").forEach((x) =>
+                  x.classList.toggle("on", x == b),
+                );
+                const c = b.dataset.m == "c";
+                $("#cpal").style.display = c ? "" : "none";
+                $("#cimg").style.display = c ? "none" : "";
+              }),
+          );
+          $("#cimg").onclick = () => {
+            toast("Завантаження зображення — лише UI");
+            m();
+          };
+          $("#sc").onclick = () => go();
+          $("#ss").onclick = () => {
+            ccol = pend;
+            $("#sv").classList.remove("on");
+            toast("Налаштування збережено");
+          };
+        },
+      };
+      function toast(t) {
+        const e = document.createElement("div");
+        e.className = "md";
+        e.style.cssText =
+          "position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:auto;padding:12px 20px;z-index:50";
+        e.textContent = t;
+        document.body.append(e);
+        setTimeout(() => e.remove(), 2000);
+      }
+      const AH = (on, x = "") =>
+        `<div class="row wr"><a class="ib" href="#course" title="До курсу">${I("ch", 'i" style="transform:rotate(180deg)')}</a><div><h1 style="font-size:20px">Практична 1. Класифікація лікарських засобів</h1><div class="mu sm">Фармакологія · Термін здачі: 12 жовт., 23:59</div></div>${x}</div><div class="tabs" style="margin:12px 0 14px"><a class="${on ? "" : "on"}" href="#assignment">Умова завдання</a><a class="${on ? "on" : ""}" href="#grading">Роботи студентів</a></div>`;
+      const as = { f: [], t: "", s: 0 };
+      R.assignment = {
+        cr: ["Курси", "Фармація", "Фармакологія", "Практична 1"],
+        h: () => `${AH(0, '<span class="sp"></span><span class="tag w" id="as1"></span>')}<div class="g two"><div class="g">
+<div class="card"><div class="ch"><h2>Завдання</h2></div><div class="cb"><p style="margin-top:0">Складіть порівняльну таблицю основних груп лікарських засобів за фармакологічною класифікацією. Для кожної групи вкажіть механізм дії, показання, основні побічні ефекти та 2–3 приклади препаратів.</p><ul class="mu"><li>Обсяг — від 2 до 4 сторінок</li><li>Формат — DOCX або PDF</li><li>Обов'язково додайте перелік використаних джерел</li></ul><div class="fc">${I("file")}<div class="m"><b>Методичні вказівки.pdf</b><div class="mu sm">380 КБ</div></div><button class="btn s">${I("dl")}Завантажити</button></div></div></div>
+<div class="card"><div class="ch"><h2>Ваше подання</h2><span class="tag" id="as2"></span></div><div class="cb" id="ab"></div></div>
+<div class="card"><div class="ch"><h2>Відгук викладача</h2></div><div class="cb mu" style="text-align:center;padding:26px">Роботу ще не оцінено — відгук і бал з'являться тут</div></div></div>
+<aside class="g"><div class="card"><div class="ch"><h2>Інформація</h2></div><dl class="cb kv" style="margin:0"><dt>Відкрито</dt><dd>5 жовтня, 09:00</dd><dt>Термін здачі</dt><dd>12 жовтня, 23:59</dd><dt>Залишилось</dt><dd><span class="tag w">${I("clock", 'i" style="width:13px')}2 дні 4 год</span></dd><dt>Макс. бал</dt><dd>100</dd><dt>Спроб</dt><dd>1</dd></dl></div>
+<div class="card"><div class="ch"><h2>Критерії оцінювання</h2></div><div class="cb" style="padding:6px 18px">${[
+          ["Повнота охоплення груп", 40],
+          ["Правильність класифікації", 40],
+          ["Оформлення і джерела", 20],
+        ]
+          .map(
+            (r) => `<div class="rb"><span>${r[0]}</span><b>${r[1]}</b></div>`,
+          )
+          .join("")}</div></div></aside></div>`,
+        i() {
+          const d = () => {
+            const lock = as.s;
+            $("#as1").className = "tag " + (lock ? "ok" : "w");
+            $("#as1").textContent = lock ? "Подано для оцінювання" : "Не здано";
+            $("#as2").className = "tag " + (lock ? "ok" : "");
+            $("#as2").textContent = lock ? "Подано" : "Чернетка";
+            $("#ab").innerHTML =
+              `<div class="dz" id="dz" style="${lock ? "display:none" : ""}">${I("up", 'i" style="width:26px;height:26px')}<div><b>Перетягніть файли сюди</b> або натисніть, щоб вибрати</div><div class="sm">Макс. 3 файли · до 20 МБ</div></div>${as.f.map((f, i) => `<div class="fc">${I("file")}<div class="m"><b>${f}</b><div class="mu sm">${lock ? "Подано" : "Завантажено"}</div></div>${lock ? "" : `<button class="btn s" data-r="${i}">${I("trash")}</button>`}</div>`).join("")}
+<label class="fl" style="margin-top:14px"><span>Коментар до подання</span><textarea class="inp" rows="3" id="atx" ${lock ? "disabled" : ""}>${as.t}</textarea></label><div class="row" style="margin-top:14px;justify-content:flex-end">${lock ? '<button class="btn" id="ae">Редагувати подання</button>' : '<button class="btn p" id="asub">Здати роботу</button>'}</div>`;
+            const z = $("#dz");
+            if (z)
+              z.onclick = () => {
+                if (as.f.length < 3) {
+                  as.f.push(
+                    [
+                      "Практична_1_Мартін.docx",
+                      "Таблиця_груп_ЛЗ.pdf",
+                      "Джерела.docx",
+                    ][as.f.length],
+                  );
+                  d();
+                }
+              };
+            $$("[data-r]").forEach(
+              (b) =>
+                (b.onclick = () => {
+                  as.f.splice(+b.dataset.r, 1);
+                  d();
+                }),
+            );
+            const t = $("#atx");
+            t.oninput = () => (as.t = t.value);
+            const s = $("#asub");
+            if (s)
+              s.onclick = () => {
+                if (!as.f.length && !as.t.trim())
+                  return toast("Додайте файл або коментар");
+                as.s = 1;
+                d();
+                toast("Роботу здано");
+              };
+            const e = $("#ae");
+            if (e)
+              e.onclick = () => {
+                as.s = 0;
+                d();
+              };
+          };
+          d();
+        },
+      };
+      const QZ = [
+        {
+          t: "s",
+          p: 2,
+          q: "Який із наведених препаратів належить до нестероїдних протизапальних засобів?",
+          o: ["Ібупрофен", "Амоксицилін", "Омепразол", "Лоратадин"],
+          a: [0],
+        },
+        {
+          t: "m",
+          p: 2,
+          q: "Оберіть усі антибіотики групи пеніцилінів:",
+          o: ["Ампіцилін", "Амоксицилін", "Азитроміцин", "Цефтріаксон"],
+          a: [0, 1],
+        },
+        {
+          t: "s",
+          p: 1,
+          q: "Парафармацевтика — це лише лікарські засоби за рецептом.",
+          o: ["Правда", "Хибно"],
+          a: [1],
+        },
+        {
+          t: "s",
+          p: 2,
+          q: "Механізм дії ацетилсаліцилової кислоти — необоротне інгібування:",
+          o: [
+            "Циклооксигенази",
+            "Фосфодіестерази",
+            "Н⁺/К⁺-АТФази",
+            "Ацетилхолінестерази",
+          ],
+          a: [0],
+        },
+        {
+          t: "i",
+          p: 2,
+          q: "Яка максимальна добова доза парацетамолу для дорослого (у грамах)?",
+          a: "4",
+        },
+      ];
+      let qs;
+      const fm = (s) =>
+        String(Math.floor(s / 60)).padStart(2, "0") +
+        ":" +
+        String(s % 60).padStart(2, "0");
+      R.quiz = {
+        cr: ["Курси", "Фармація", "Фармакологія", "Тест до теми 1"],
+        h: () =>
+          `<div class="row wr"><div><h1>Тест до теми 1</h1><div class="mu">Фармакологія · спроба 1 з 2</div></div><div class="sp"></div><span class="tm" id="tm">${I("clock")}<span id="tv"></span></span></div><div class="g two" style="margin-top:16px"><div id="qb"></div><aside class="card cb" id="qa"></aside></div>`,
+        i() {
+          qs = {
+            i: 0,
+            a: QZ.map(() => []),
+            x: QZ.map(() => ""),
+            f: QZ.map(() => 0),
+            e: 0,
+            t: 1182,
+          };
+          const ans = (i) => qs.a[i].length || qs.x[i].trim();
+          const r = () => {
+            const q = QZ[qs.i],
+              i = qs.i;
+            $("#qb").innerHTML =
+              `<div class="card cb"><div class="row"><span class="tag a">Питання ${i + 1} з ${QZ.length}</span><span class="mu sm">${q.p} бали</span><span class="sp"></span><button class="btn s" id="qf">${I("flag")}${qs.f[i] ? "Зняти позначку" : "Позначити"}</button></div><h2 style="margin:16px 0 4px;font-size:19px;line-height:1.4">${q.q}</h2>${q.t == "m" ? '<div class="mu sm">Оберіть усі правильні відповіді</div>' : ""}${q.t == "i" ? `<input class="inp" id="qi" style="margin-top:14px;max-width:240px" placeholder="Ваша відповідь" value="${qs.x[i]}">` : q.o.map((o, k) => `<div class="qo ${q.t}${qs.a[i].includes(k) ? " on" : ""}" data-k="${k}"><i>${qs.a[i].includes(k) ? I("ck") : ""}</i>${o}</div>`).join("")}
+ <div class="row" style="margin-top:22px"><button class="btn" id="qp" ${i ? "" : "disabled"}>← Назад</button><span class="sp"></span>${i < QZ.length - 1 ? '<button class="btn p" id="qx">Далі →</button>' : '<button class="btn p" id="qe">Завершити спробу</button>'}</div></div>`;
+            $("#qa").innerHTML =
+              `<h3 style="margin-bottom:12px">Навігація</h3><div class="qn">${QZ.map((_, k) => `<button data-n="${k}" class="${ans(k) ? "an " : ""}${k == i ? "cu " : ""}${qs.f[k] ? "fg2" : ""}">${k + 1}</button>`).join("")}</div><div class="mu sm" style="margin-top:14px;display:grid;gap:4px"><span>● Відповідь надано · <b>${QZ.filter((_, k) => ans(k)).length}</b> з ${QZ.length}</span><span style="color:var(--warn)">● Позначено · ${qs.f.filter(Boolean).length}</span></div><button class="btn p" style="width:100%;margin-top:14px" id="qe2">Завершити спробу</button>`;
+            $("#qf").onclick = () => {
+              qs.f[i] ^= 1;
+              r();
+            };
+            $$(".qo").forEach(
+              (o) =>
+                (o.onclick = () => {
+                  const k = +o.dataset.k;
+                  if (q.t == "m") {
+                    const a = qs.a[i];
+                    a.includes(k) ? a.splice(a.indexOf(k), 1) : a.push(k);
+                  } else qs.a[i] = [k];
+                  r();
+                }),
+            );
+            const qi = $("#qi");
+            if (qi)
+              qi.oninput = () => {
+                qs.x[i] = qi.value;
+                $$(".qn button")[i].classList.toggle("an", !!qi.value.trim());
+              };
+            $$(".qn button").forEach(
+              (b) =>
+                (b.onclick = () => {
+                  qs.i = +b.dataset.n;
+                  r();
+                }),
+            );
+            const n = $("#qx"),
+              p = $("#qp");
+            if (n)
+              n.onclick = () => {
+                qs.i++;
+                r();
+              };
+            p.onclick = () => {
+              qs.i--;
+              r();
+            };
+            $$("#qe,#qe2").forEach((b) => b && (b.onclick = fin));
+          };
+          const fin = () => {
+            const u = QZ.filter((_, k) => !ans(k)).length,
+              o = document.createElement("div");
+            o.className = "ov";
+            o.innerHTML = `<div class="md"><h2>Завершити спробу?</h2><p class="mu">Відповідей надано: <b>${QZ.length - u}</b> з ${QZ.length}.${u ? ` <span style="color:var(--warn)">Без відповіді: ${u}.</span>` : ""} Після завершення змінити відповіді не можна.</p><div class="row" style="justify-content:flex-end"><button class="btn" id="mc">Повернутись</button><button class="btn p" id="mo">Завершити</button></div></div>`;
+            document.body.append(o);
+            $("#mc").onclick = () => o.remove();
+            $("#mo").onclick = () => {
+              o.remove();
+              res();
+            };
+          };
+          const res = () => {
+            qs.e = 1;
+            let sc = 0,
+              mx = 0;
+            const L = QZ.map((q, k) => {
+              mx += q.p;
+              const ok =
+                q.t == "i"
+                  ? qs.x[k].trim() == q.a
+                  : JSON.stringify([...qs.a[k]].sort()) == JSON.stringify(q.a);
+              if (ok) sc += q.p;
+              return [q.q, ok];
+            });
+            const pc = Math.round((sc / mx) * 100);
+            $("#tm").remove();
+            $(".two").innerHTML =
+              `<div class="card cb" style="grid-column:1/-1"><div class="row wr" style="gap:24px"><div class="ring" style="--p:${pc};margin:0"><b>${pc}%</b></div><div><h2 style="font-size:22px">Спробу завершено</h2><div class="mu">Результат: <b>${sc}</b> з ${mx} балів</div></div><span class="sp"></span><a class="btn" href="#course">До курсу</a></div><div style="margin-top:16px">${L.map((l, k) => `<div class="it"><span class="t" style="--c:${l[1] ? "#16a34a" : "#dc2626"}">${I(l[1] ? "ck" : "x")}</span><span class="m"><b>${k + 1}. ${l[0]}</b></span><span class="tag ${l[1] ? "ok" : "b"}">${l[1] ? "Правильно" : "Неправильно"}</span></div>`).join("")}</div></div>`;
+          };
+          $("#tv").textContent = fm(qs.t);
+          tm = setInterval(() => {
+            if (qs.e) return;
+            qs.t--;
+            const e = $("#tv");
+            if (!e) return;
+            e.textContent = fm(qs.t);
+            $("#tm").classList.toggle("lo", qs.t < 300);
+            if (qs.t <= 0) res();
+          }, 1000);
+          r();
+        },
+      };
+      const PT = [
+        [
+          "Мартін Анастасія Миколаївна",
+          "PH9-24-1",
+          "s",
+          "g",
+          "01.09.2026",
+          "Сьогодні",
+          "a",
+        ],
+        [
+          "Мельник Ірина Сергіївна",
+          "PH9-24-1",
+          "s",
+          "g",
+          "01.09.2026",
+          "Вчора",
+          "a",
+        ],
+        [
+          "Мельничук Валерія Олександрівна",
+          "PH9-24-1",
+          "s",
+          "g",
+          "01.09.2026",
+          "2 дні тому",
+          "a",
+        ],
+        [
+          "Нагорська Катерина Юріївна",
+          "PH9-24-1",
+          "s",
+          "g",
+          "01.09.2026",
+          "Сьогодні",
+          "a",
+        ],
+        [
+          "Нечипорук Софія Романівна",
+          "PH9-24-2",
+          "s",
+          "g",
+          "01.09.2026",
+          "3 дні тому",
+          "a",
+        ],
+        [
+          "П'янков Тимофій Федорович",
+          "PH9-24-2",
+          "s",
+          "m",
+          "14.09.2026",
+          "12 днів тому",
+          "p",
+        ],
+        [
+          "Пузій Вероніка Андріївна",
+          "PH9-24-2",
+          "s",
+          "g",
+          "01.09.2026",
+          "Вчора",
+          "a",
+        ],
+        [
+          "Руденький Єлисей Андрійович",
+          "PH9-24-2",
+          "s",
+          "z",
+          "03.09.2026",
+          "Сьогодні",
+          "a",
+        ],
+        [
+          "Свитка Тетяна Андріївна",
+          "PH9-24-3",
+          "s",
+          "g",
+          "01.09.2026",
+          "4 дні тому",
+          "a",
+        ],
+        [
+          "Сидорчук Анна Миколаївна",
+          "PH9-24-3",
+          "s",
+          "g",
+          "01.09.2026",
+          "Сьогодні",
+          "a",
+        ],
+        [
+          "Ущапівська Анастасія Олександрівна",
+          "PH9-24-3",
+          "s",
+          "g",
+          "01.09.2026",
+          "Вчора",
+          "a",
+        ],
+        [
+          "Філіпюк Поліна Вадимівна",
+          "PH9-24-3",
+          "s",
+          "m",
+          "10.09.2026",
+          "5 днів тому",
+          "a",
+        ],
+        ["Зубрицька Т.Р.", "—", "t", "m", "25.08.2026", "Сьогодні", "a"],
+        ["Приступко О.М.", "—", "x", "m", "25.08.2026", "Вчора", "a"],
+      ];
+      const CD = [
+        ["Лук'янчук Олена Петрівна", "PH9-24-2"],
+        ["Гончар Максим Сергійович", "PH9-24-2"],
+        ["Іванчук Дарина Олегівна", "PH9-24-3"],
+        ["Коваль Назар Іванович", "PH9-25-1"],
+        ["Кравець Софія Дмитрівна", "PH9-25-1"],
+        ["Мазур Андрій Вікторович", "PH9-25-2"],
+        ["Олійник Юлія Романівна", "LD7-23-1"],
+        ["Ткачук Богдан Петрович", "LD7-23-1"],
+      ];
+      const RL = {
+          s: ["Студент", ""],
+          t: ["Викладач", "a"],
+          x: ["Асистент", "w"],
+        },
+        MT = { g: "За групою", m: "Вручну", z: "Самозапис" };
+      let pf = { q: "", r: "all", g: "all", s: "all" };
+      const psel = new Set();
+      R.participants = {
+        cr: ["Курси", "Фармація", "Фармакологія", "Учасники"],
+        h: () => `${CTB("participants")}<div class="row wr" style="margin-bottom:14px"><div><h1>Учасники</h1><div class="mu">Фармакологія · 2026/2027</div></div><div class="sp"></div><button class="btn" id="mt1">Способи зарахування</button><button class="btn p" id="en">${I("plus")}Зарахувати користувачів</button></div>
+<div class="stt" id="ps"></div><div class="card"><div class="cb row wr" style="padding:12px 14px"><div class="inp row" style="width:260px"><span class="mu">${I("search")}</span><input id="pq" placeholder="Пошук учасника…" style="border:0;outline:0;background:none;flex:1;min-width:0"></div>
+<select class="inp" id="pr" style="width:150px"><option value="all">Усі ролі</option><option value="s">Студенти</option><option value="t">Викладачі</option><option value="x">Асистенти</option></select><select class="inp" id="pg" style="width:150px"><option value="all">Усі групи</option>${["PH9-24-1", "PH9-24-2", "PH9-24-3"].map((g) => `<option>${g}</option>`).join("")}</select><select class="inp" id="pst" style="width:160px"><option value="all">Усі статуси</option><option value="a">Активні</option><option value="p">Призупинені</option></select></div><div id="pb2"></div><div style="overflow:auto"><table class="pt" id="ptb"></table></div></div>`,
+        i() {
+          const d = () => {
+            const L = PT.filter(
+                (r) =>
+                  r[0].toLowerCase().includes(pf.q.toLowerCase()) &&
+                  (pf.r == "all" || r[2] == pf.r) &&
+                  (pf.g == "all" || r[1] == pf.g) &&
+                  (pf.s == "all" || r[6] == pf.s),
+              ),
+              c = (k) => PT.filter((r) => r[2] == k).length;
+            $("#ps").innerHTML = [
+              ["Усього учасників", PT.length],
+              ["Студентів", c("s")],
+              ["Викладачів та асистентів", c("t") + c("x")],
+              [
+                "Активні за 7 днів",
+                PT.filter((r) => !/днів/.test(r[5]) || parseInt(r[5]) < 8)
+                  .length,
+              ],
+            ]
+              .map(
+                (a) =>
+                  `<div class="card"><b>${a[1]}</b><span class="mu sm">${a[0]}</span></div>`,
+              )
+              .join("");
+            $("#pb2").innerHTML = psel.size
+              ? `<div class="bk">Вибрано: ${psel.size}<span class="sp"></span><button class="btn s" data-b="1">Змінити роль</button><button class="btn s" data-b="2">Призупинити</button><button class="btn s" data-b="3" style="color:var(--bad)">Відрахувати</button></div>`
+              : "";
+            $("#ptb").innerHTML =
+              `<thead><tr><th style="width:36px"><input type="checkbox" id="pa" ${L.length && L.every((r) => psel.has(r[0])) ? "checked" : ""}></th><th>Учасник</th><th>Група</th><th>Роль</th><th>Спосіб зарахування</th><th>Зараховано</th><th>Остання активність</th><th>Статус</th><th></th></tr></thead><tbody>${L.map((r) => `<tr><td><input type="checkbox" class="pk" data-n="${r[0]}" ${psel.has(r[0]) ? "checked" : ""}></td><td><span class="row"><i class="ini">${ini(r[0])}</i><b style="font-weight:600">${r[0]}</b></span></td><td>${r[1]}</td><td><span class="tag ${RL[r[2]][1]}">${RL[r[2]][0]}</span></td><td class="mu">${MT[r[3]]}</td><td class="mu">${r[4]}</td><td class="mu">${r[5]}</td><td><span class="tag ${r[6] == "a" ? "ok" : "w"}">${r[6] == "a" ? "Активний" : "Призупинений"}</span></td><td><a class="btn s" href="${CHAT_URL}#user=${encodeURIComponent(r[0])}" title="Написати в чаті" style="display:inline-flex;align-items:center;margin-right:4px">${I("msg")}</a><button class="btn s" data-m="1">···</button></td></tr>`).join("") || '<tr><td colspan="9" class="mu" style="text-align:center;padding:40px">Нікого не знайдено</td></tr>'}</tbody>`;
+            const pa = $("#pa");
+            pa.onchange = () => {
+              L.forEach((r) =>
+                pa.checked ? psel.add(r[0]) : psel.delete(r[0]),
+              );
+              d();
+            };
+            $$(".pk").forEach(
+              (k) =>
+                (k.onchange = () => {
+                  k.checked ? psel.add(k.dataset.n) : psel.delete(k.dataset.n);
+                  d();
+                }),
+            );
+            $$("[data-b],[data-m]").forEach(
+              (b) =>
+                (b.onclick = () =>
+                  toast("Дію буде підключено пізніше (лише UI)")),
+            );
+          };
+          $("#pq").oninput = (e) => {
+            pf.q = e.target.value;
+            d();
+          };
+          [
+            ["pr", "r"],
+            ["pg", "g"],
+            ["pst", "s"],
+          ].forEach(
+            (a) =>
+              ($("#" + a[0]).onchange = (e) => {
+                pf[a[1]] = e.target.value;
+                d();
+              }),
+          );
+          $("#mt1").onclick = () => enroll(2);
+          $("#en").onclick = () => enroll(0);
+          d();
+        },
+      };
+      function enroll(tab) {
+        let sel = new Set(),
+          gsel2 = "",
+          cq = "";
+        const o = document.createElement("div");
+        o.className = "ov r";
+        document.body.append(o);
+        const dts = `<div class="fg" style="margin-top:16px"><label class="fl"><span>Роль</span><select class="inp"><option>Студент</option><option>Асистент</option><option>Викладач</option></select></label><label class="fl"><span>Дата початку</span><input class="inp" type="date" value="2026-10-15"></label><label class="fl w"><span>Дата завершення <small style="display:inline">(необов'язково)</small></span><input class="inp" type="date"></label></div>`;
+        const lst = () =>
+          CD.filter((c) => c[0].toLowerCase().includes(cq.toLowerCase()))
+            .map(
+              (c) =>
+                `<label class="cd${sel.has(c[0]) ? " on" : ""}"><input type="checkbox" data-c="${c[0]}" ${sel.has(c[0]) ? "checked" : ""}><i class="ini">${ini(c[0])}</i><span class="m"><b>${c[0]}</b><span class="mu sm">${c[1]}</span></span></label>`,
+            )
+            .join("") ||
+          '<div class="mu" style="text-align:center;padding:24px">Нікого не знайдено</div>';
+        const r = () => {
+          const n = tab == 0 ? sel.size : tab == 1 ? (gsel2 ? 1 : 0) : 0;
+          o.innerHTML = `<div class="dw"><div class="dh"><h2 style="flex:1">Зарахувати користувачів</h2><button class="ib" id="x">${I("x")}</button></div><div class="db"><div class="seg" style="margin-bottom:16px">${["Користувачі", "Група цілком", "Самозапис"].map((t, i) => `<button data-t="${i}" class="${tab == i ? "on" : ""}" style="flex:1">${t}</button>`).join("")}</div>
+ ${
+   tab == 0
+     ? `<div class="inp row"><span class="mu">${I("search")}</span><input id="cq" value="${cq}" placeholder="Ім'я або група…" style="border:0;outline:0;background:none;flex:1;min-width:0"></div><div id="cl2" style="margin-top:10px;max-height:300px;overflow:auto">${lst()}</div>${dts}`
+     : tab == 1
+       ? `<div class="mu sm" style="margin-bottom:8px">Усі студенти групи будуть зараховані на курс</div>${[
+           ["PH9-24-1", "Фармація · 2 курс", 14],
+           ["PH9-24-2", "Фармація · 2 курс", 13],
+           ["PH9-25-1", "Фармація · 1 курс", 24],
+           ["LD7-23-1", "Лабораторна діагностика · 3 курс", 20],
+         ]
+           .map(
+             (g) =>
+               `<label class="cd${gsel2 == g[0] ? " on" : ""}"><input type="radio" name="g" data-g="${g[0]}" ${gsel2 == g[0] ? "checked" : ""}><span class="m"><b>${g[0]}</b><span class="mu sm">${g[1]}</span></span><span class="tag">${g[2]} студ.</span></label>`,
+           )
+           .join(
+             "",
+           )}<div class="fr" style="margin-top:8px"><span>Автоматично зараховувати нових студентів групи</span><button class="sw on"></button></div>${dts}`
+       : `<div class="fr"><span><b>Дозволити самозапис</b><div class="mu sm">Студенти зможуть зараховуватись самостійно</div></span><button class="sw on"></button></div><label class="fl" style="margin-top:12px"><span>Ключ зарахування</span><input class="inp" value="PHARM-2026"></label><label class="fl" style="margin-top:12px"><span>Посилання для запрошення</span><div class="row"><input class="inp" readonly value="lms.pharm.zt.ua/join/ph-2026"><button class="btn" id="cp">Копіювати</button></div></label><div class="fr"><span>Лише для студентів груп PH9-24-*</span><button class="sw"></button></div>`
+ }</div>
+ <div class="df">${tab < 2 ? `<span class="mu sm sp">Вибрано: ${tab == 0 ? sel.size : gsel2 || "—"}</span>` : ""}<button class="btn" id="cn">Скасувати</button><button class="btn p" id="ok" ${tab < 2 && !n ? "disabled" : ""}>${tab < 2 ? "Зарахувати" : "Зберегти"}</button></div></div>`;
+          $("#x").onclick = $("#cn").onclick = () => o.remove();
+          o.onclick = (e) => {
+            if (e.target == o) o.remove();
+          };
+          $$(".ov [data-t]").forEach(
+            (b) =>
+              (b.onclick = () => {
+                tab = +b.dataset.t;
+                r();
+              }),
+          );
+          $$(".ov .sw").forEach(
+            (b) => (b.onclick = () => b.classList.toggle("on")),
+          );
+          $$(".ov [data-c]").forEach(
+            (k) =>
+              (k.onchange = () => {
+                k.checked ? sel.add(k.dataset.c) : sel.delete(k.dataset.c);
+                r();
+              }),
+          );
+          $$(".ov [data-g]").forEach(
+            (k) =>
+              (k.onchange = () => {
+                gsel2 = k.dataset.g;
+                r();
+              }),
+          );
+          const q = $(".ov #cq");
+          if (q) {
+            q.oninput = () => {
+              cq = q.value;
+              $("#cl2").innerHTML = lst();
+              $$(".ov [data-c]").forEach(
+                (k) =>
+                  (k.onchange = () => {
+                    k.checked ? sel.add(k.dataset.c) : sel.delete(k.dataset.c);
+                    r();
+                  }),
+              );
+            };
+          }
+          const cp = $("#cp");
+          if (cp) cp.onclick = () => toast("Посилання скопійовано");
+          $("#ok").onclick = () => {
+            o.remove();
+            toast(
+              tab < 2
+                ? "Зарахування — лише UI-макет, дані не змінено"
+                : "Налаштування самозапису збережено (макет)",
+            );
+          };
+        };
+        r();
+      }
+      /* =====================================================================
+         Міст LMS ↔ чат (chat.html). Приватні коментарі до завдань і повернені
+         оцінки йдуть у чат; відповіді студента з чату показуються тут.
+         Обмін — через localStorage: "lms.chat.outbox" (LMS → чат) та
+         "lms.chat.v1" (стан чату, лише читання).
+         ===================================================================== */
+      const LC = (() => {
+        const OUT = "lms.chat.outbox",
+          ST = "lms.chat.v1",
+          FILE = decodeURIComponent(location.pathname.split("/").pop() || "") || "index.html",
+          AS = { kind: "assignment", id: "as1", courseId: "pharm", title: "Практична 1. Класифікація лікарських засобів", href: FILE + "#review" };
+        const rd = (k, d) => {
+          try {
+            const v = JSON.parse(localStorage.getItem(k));
+            return v == null ? d : v;
+          } catch (e) {
+            return d;
+          }
+        };
+        const out = (ev) => {
+          const q = rd(OUT, []);
+          q.push({ id: "e" + Date.now() + Math.random().toString(36).slice(2, 6), ts: Date.now(), ctx: AS, ...ev });
+          try {
+            localStorage.setItem(OUT, JSON.stringify(q));
+          } catch (e) {}
+        };
+        const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+        const hm = (ts) => {
+          if (!ts) return "";
+          const d = new Date(ts),
+            p = (x) => String(x).padStart(2, "0");
+          return d.toDateString() == new Date().toDateString() ? p(d.getHours()) + ":" + p(d.getMinutes()) : p(d.getDate()) + "." + p(d.getMonth() + 1);
+        };
+        const legacy = (name) => ((typeof GS != "undefined" && GS.find((x) => x.n == name)) || {}).cm || [];
+        /* тред «студент ↔ викладач» щодо цього завдання: коментарі, відповіді на них, оцінки */
+        const thread = (name) => {
+          const st = rd(ST, null),
+            items = [],
+            seen = new Set();
+          if (st && st.dir) {
+            const uid = Object.keys(st.dir).find((id) => st.dir[id].n == name || st.dir[id].s == name),
+              ch = uid && st.chats.find((c) => c.type == "direct" && c.members.includes(uid));
+            if (ch) {
+              const inT = new Set();
+              st.msgs
+                .filter((m) => m.chatId == ch.id && !m.deleted)
+                .sort((a, b) => a.ts - b.ts)
+                .forEach((m) => {
+                  const c = m.ctx;
+                  if (c && c.id == AS.id) inT.add(m.id);
+                  else if (m.replyTo && inT.has(m.replyTo)) inT.add(m.id);
+                  else return;
+                  c && c.evt && seen.add(c.evt);
+                  items.push(
+                    c && c.kind == "grade"
+                      ? { k: "grade", text: m.text, ts: m.ts }
+                      : { k: "msg", mine: m.author == st.me, text: m.text || (m.voice ? "🎤 Голосове повідомлення" : ""), ts: m.ts },
+                  );
+                });
+            }
+          }
+          rd(OUT, [])
+            .filter((e) => e.student == name && !seen.has(e.id))
+            .forEach((e) =>
+              items.push(e.k == "grade" ? { k: "grade", text: "Роботу оцінено: " + e.score + " / " + e.max, ts: e.ts, pending: 1 } : { k: "msg", mine: true, text: e.text, ts: e.ts, pending: 1 }),
+            );
+          legacy(name).forEach((t) => items.some((i) => i.mine && i.text == t) || items.push({ k: "msg", mine: true, text: t, ts: 0 }));
+          return items.sort((a, b) => a.ts - b.ts);
+        };
+        const html = (name) => {
+          const first = name.split(" ")[1] || name,
+            items = thread(name);
+          return items.length
+            ? items
+                .map((i) => {
+                  const t = hm(i.ts) + (i.pending ? (hm(i.ts) ? " · " : "") + "ще не в чаті" : "");
+                  return i.k == "grade"
+                    ? `<div class="mu sm" style="text-align:center;margin:8px 0">🏅 ${esc(i.text)}${t ? " · " + t : ""}</div>`
+                    : `<div class="cm"${i.mine ? "" : ' style="background:var(--acs)"'}><div class="mu sm">${i.mine ? "Ви" : esc(first)}${t ? " · " + t : ""}</div>${esc(i.text)}</div>`;
+                })
+                .join("")
+            : '<div class="mu sm">Коментарів ще немає</div>';
+        };
+        const refresh = () => {
+          const el = document.getElementById("lcT");
+          if (!el) return;
+          el.innerHTML = html(el.dataset.s);
+          const box = el.closest("#cml");
+          box && (box.scrollTop = box.scrollHeight);
+        };
+        addEventListener("storage", (e) => (e.key == ST || e.key == OUT) && refresh());
+        return {
+          comment: (student, text) => out({ k: "comment", student, text }),
+          grade: (student, score) => out({ k: "grade", student, score, max: 100 }),
+          html,
+          thread,
+          refresh,
+        };
+      })();
+      const LCh = (name) => LC.html(name);
+
+      const GS = [
+        ["Мартін Анастасія", "t", 0, "12 жовт., 18:42", null, 2],
+        ["Мельник Ірина", "g", 0, "11 жовт., 21:05", 92, 1],
+        ["Мельничук Валерія", "t", 0, "12 жовт., 23:51", null, 1],
+        ["Нагорська Катерина", "t", 1, "13 жовт., 08:10", null, 1],
+        ["Нечипорук Софія", "g", 0, "10 жовт., 14:30", 85, 2],
+        ["П'янков Тимофій", "a", 0, "", null, 0],
+        ["Пузій Вероніка", "g", 0, "11 жовт., 19:22", 78, 1],
+        ["Руденький Єлисей", "t", 0, "12 жовт., 20:15", null, 1],
+        ["Свитка Тетяна", "t", 0, "12 жовт., 22:03", null, 2],
+        ["Сидорчук Анна", "a", 0, "", null, 0],
+      ].map((a) => ({
+        n: a[0],
+        s: a[1],
+        late: a[2],
+        time: a[3],
+        g: a[4],
+        d: a[4],
+        fc: a[5],
+        cm: [],
+      }));
+      const FI = {
+          docx: ["#2563eb", "DOC", "Документ Word"],
+          pdf: ["#dc2626", "PDF", "PDF-документ"],
+          xlsx: ["#16a34a", "XLS", "Таблиця Excel"],
+          pptx: ["#ea580c", "PPT", "Презентація"],
+          jpg: ["#8b5cf6", "IMG", "Зображення"],
+        },
+        fico = (t) =>
+          `<span class="fi2" style="--c:${FI[t][0]}">${FI[t][1]}</span>`;
+      const FT = [
+          ["docx", "pdf"],
+          ["docx"],
+          ["pdf"],
+          ["docx"],
+          ["docx", "xlsx"],
+          [],
+          ["pptx"],
+          ["docx"],
+          ["jpg", "pdf"],
+          [],
+        ],
+        FSZ = {
+          docx: "248 КБ",
+          pdf: "412 КБ",
+          xlsx: "86 КБ",
+          pptx: "2,4 МБ",
+          jpg: "1,1 МБ",
+        };
+      GS.forEach((s, i) => {
+        const ln = s.n.split(" ")[0];
+        s.files = FT[i].map((t) => [
+          {
+            docx: "Практична_1_",
+            pdf: "Таблиця_груп_ЛЗ_",
+            xlsx: "Розрахунки_",
+            pptx: "Презентація_",
+            jpg: "Схема_",
+          }[t] +
+            ln +
+            "." +
+            t,
+          t,
+          FSZ[t],
+        ]);
+        s.fc = s.files.length;
+      });
+      GS[0].cm = ["Добре структуровано, перевірте розділ 2."];
+      let gi = 0,
+        rf = 0,
+        zm = 100,
+        gf = "all",
+        gso = "st";
+      const gk = new Set(),
+        SN = { t: "Здано", a: "Призначено", g: "Оцінено" };
+      R.grading = {
+        cr: [
+          "Курси",
+          "Фармація",
+          "Фармакологія",
+          "Практична 1",
+          "Роботи студентів",
+        ],
+        h: () =>
+          `${AH(1)}<div class="gst" id="gst"></div><div class="gl3"><div class="card" id="gl"></div><div id="gw"></div><div class="g" id="gp"></div></div>`,
+        i() {
+          const sn = (s) =>
+            s.fl == "e"
+              ? "Звільнено"
+              : s.fl == "m"
+                ? "Відсутнє"
+                : s.s == "g"
+                  ? "Оцінено · повернено"
+                  : s.s == "a"
+                    ? "Призначено"
+                    : s.late
+                      ? "Здано із запізненням"
+                      : "Здано";
+          const lst = () => {
+            const idx = GS.map((_, i) => i).filter(
+              (i) => gf == "all" || GS[i].s == gf,
+            );
+            let h = "";
+            const it = (i) => {
+              const s = GS[i];
+              return `<div class="sb${i == gi ? " on" : ""}" data-i="${i}"><input type="checkbox" class="gk" data-i="${i}" ${gk.has(i) ? "checked" : ""}><i class="ini">${ini(s.n)}</i><div class="m"><b>${s.n}</b><span class="sm ${s.late && s.s == "t" ? "rd" : "mu"}">${sn(s)}</span></div>${s.s == "g" ? `<b class="gr">${s.g}/100</b>` : s.fc ? `<span class="mu sm row" style="gap:3px">${I("file", 'i" style="width:14px;height:14px')}${s.fc}</span>` : ""}</div>`;
+            };
+            if (gso == "st")
+              ["t", "a", "g"].forEach((k) => {
+                const l = idx.filter((i) => GS[i].s == k);
+                if (l.length)
+                  h +=
+                    `<div class="gh2">${SN[k]} · ${l.length}</div>` +
+                    l.map(it).join("");
+              });
+            else
+              h = [...idx]
+                .sort((a, b) => GS[a].n.localeCompare(GS[b].n, "uk"))
+                .map(it)
+                .join("");
+            return `<div class="row" style="padding:10px 14px;border-bottom:1px solid var(--bd)"><input type="checkbox" id="gall" style="accent-color:var(--ac);width:16px;height:16px" ${idx.length && idx.every((i) => gk.has(i)) ? "checked" : ""}><b class="sp">Усі студенти</b><select class="inp" id="gso" style="width:128px;height:32px"><option value="st">За статусом</option><option value="n"${gso == "n" ? " selected" : ""}>За ім'ям</option></select></div>${gk.size ? `<div class="bk"><span class="sp">Вибрано: ${gk.size}</span><button class="btn s" id="gbr">Повернути</button></div>` : ""}${h}`;
+          };
+          const wk = () => {
+            const s = GS[gi];
+            $("#gw").innerHTML =
+              `<div class="card"><div class="ch"><i class="ini">${ini(s.n)}</i><h2>${s.n}</h2><span class="tag ${s.s == "g" ? "ok" : s.late ? "b" : s.s == "a" ? "" : "a"}">${sn(s)}</span></div>${s.s == "a" ? `<div class="cb mu" style="text-align:center;padding:60px 20px"><h3>Роботу ще не здано</h3><p>Студент не завантажив жодного файлу.</p><button class="btn" id="gn">Надіслати нагадування</button></div>` : `<div class="cb"><div class="mu sm">Здано: ${s.time}${s.late ? ' · <span class="rd">пізніше терміну</span>' : ""}</div>${s.files.map((f, k) => `<div class="at" data-fi="${k}"><div class="th">${fico(f[1])}</div><div class="m"><b>${f[0]}</b><span class="mu sm">${FI[f[1]][2]} · ${f[2]}</span></div></div>`).join("")}<div class="doc" data-fi="0" style="margin-top:14px;cursor:pointer" title="Відкрити на весь екран"><b>Таблиця груп лікарських засобів</b><i style="width:92%"></i><i style="width:84%"></i><i style="width:96%"></i><i style="width:58%"></i><i style="width:88%"></i><i style="width:72%"></i></div><div class="cm"><b>Коментар студента:</b> Додала джерела окремим файлом.</div></div>`}</div>`;
+            $("#gp").innerHTML =
+              `<div class="card"><div class="ch"><h2>Оцінка</h2>${s.s == "g" ? '<span class="tag ok">Повернено</span>' : ""}</div><div class="cb"><div class="row"><input class="inp" id="gv" type="number" min="0" max="100" value="${s.d ?? ""}" placeholder="—" style="width:90px;font-size:18px;font-weight:700;text-align:center" ${s.s == "a" ? "disabled" : ""}><span class="mu">/ 100</span><span class="sp"></span></div><button class="btn p" id="gr" style="width:100%;margin-top:12px" ${s.s == "a" ? "disabled" : ""}>${s.s == "g" ? "Скасувати повернення" : "Повернути"}</button></div></div>
+ <div class="card"><div class="ch"><h2>Приватні коментарі</h2><a class="btn s" href="${CHAT_URL}#user=${encodeURIComponent(s.n)}" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px">${I("msg")}Відкрити в чаті</a></div><div class="cb"><div id="lcT" data-s="${s.n}">${LCh(s.n)}</div><div class="row" style="margin-top:12px"><input class="inp" id="gc" placeholder="Коментар для ${s.n.split(" ")[1] || s.n}…"><button class="btn p" id="gs2" title="Надіслати">${I("ch")}</button></div></div></div>`;
+            const g = $("#gv");
+            g.oninput = () => (s.d = g.value === "" ? null : +g.value);
+            const sc = () => {
+              const v = $("#gc").value.trim();
+              if (v) {
+                LC.comment(s.n, v);
+                wk();
+              }
+            };
+            $("#gs2").onclick = sc;
+            $("#gc").onkeydown = (e) => {
+              if (e.key == "Enter") sc();
+            };
+            const back = () => {
+              gk.delete(gi);
+            };
+            $("#gr").onclick = () => {
+              if (s.s == "g") {
+                s.s = "t";
+                s.g = null;
+              } else {
+                if (s.d == null || s.d < 0 || s.d > 100)
+                  return toast("Вкажіть оцінку від 0 до 100");
+                s.g = s.d;
+                s.s = "g";
+                LC.grade(s.n, s.g);
+                toast("Оцінку повернуто студенту");
+                const n = GS.findIndex((x, i) => i > gi && x.s == "t");
+                if (n >= 0) gi = n;
+              }
+              all();
+            };
+            const gn = $("#gn");
+            if (gn) gn.onclick = () => toast("Нагадування надіслано");
+            $$("#gw [data-fi]").forEach(
+              (e) =>
+                (e.onclick = () => {
+                  rf = +e.dataset.fi || 0;
+                  location.hash = "review";
+                }),
+            );
+          };
+          const st = () => {
+            $("#gst").innerHTML = [
+              ["all", "Усі", GS.length],
+              ["t", "Здано", GS.filter((s) => s.s == "t").length],
+              ["a", "Призначено", GS.filter((s) => s.s == "a").length],
+              ["g", "Оцінено", GS.filter((s) => s.s == "g").length],
+            ]
+              .map(
+                (a) =>
+                  `<button class="gc${gf == a[0] ? " on" : ""}" data-f="${a[0]}"><b>${a[2]}</b><span>${a[1]}</span></button>`,
+              )
+              .join("");
+            $$("[data-f]").forEach(
+              (b) =>
+                (b.onclick = () => {
+                  gf = b.dataset.f;
+                  all();
+                }),
+            );
+          };
+          const ls = () => {
+            $("#gl").innerHTML = lst();
+            $$(".sb").forEach(
+              (e) =>
+                (e.onclick = (ev) => {
+                  if (ev.target.classList.contains("gk")) return;
+                  gi = +e.dataset.i;
+                  ls();
+                  wk();
+                }),
+            );
+            $$(".gk").forEach(
+              (k) =>
+                (k.onchange = () => {
+                  k.checked ? gk.add(+k.dataset.i) : gk.delete(+k.dataset.i);
+                  ls();
+                }),
+            );
+            $("#gso").onchange = (e) => {
+              gso = e.target.value;
+              ls();
+            };
+            $("#gall").onchange = (e) => {
+              GS.forEach((s, i) => {
+                if (gf == "all" || s.s == gf)
+                  e.target.checked ? gk.add(i) : gk.delete(i);
+              });
+              ls();
+            };
+            const b = $("#gbr");
+            if (b)
+              b.onclick = () => {
+                let n = 0;
+                gk.forEach((i) => {
+                  const s = GS[i];
+                  if (s.s == "t" && s.d != null) {
+                    s.g = s.d;
+                    s.s = "g";
+                    LC.grade(s.n, s.g);
+                    n++;
+                  }
+                });
+                gk.clear();
+                toast(
+                  n
+                    ? `Повернено робіт: ${n}`
+                    : "У вибраних немає виставлених оцінок",
+                );
+                all();
+              };
+          };
+          const all = () => {
+            st();
+            ls();
+            wk();
+          };
+          all();
+        },
+      };
+      const PV = (f, s) => {
+        if (!f)
+          return `<div class="mu" style="text-align:center;padding:120px 20px"><h3>${s.n} ще не здав(ла) роботу</h3><p>Файлів для перегляду немає</p></div>`;
+        const t = f[1];
+        if (t == "docx" || t == "pdf")
+          return `<div class="pg"><h4>Практична робота № 1</h4><p class="c">Тема: Класифікація лікарських засобів · ${s.n}</p><table class="dt"><tr><th>Група</th><th>Механізм дії</th><th>Показання</th><th>Приклади</th></tr><tr><td>НПЗЗ</td><td>Інгібування циклооксигенази</td><td>Біль, запалення, гарячка</td><td>Ібупрофен, диклофенак</td></tr><tr><td>Пеніциліни</td><td>Пригнічення синтезу клітинної стінки</td><td>Бактеріальні інфекції</td><td>Амоксицилін, ампіцилін</td></tr><tr><td>Антигістамінні</td><td>Блокада H1-рецепторів</td><td>Алергічні реакції</td><td>Лоратадин, цетиризин</td></tr></table><i class="ln" style="width:96%"></i><i class="ln" style="width:90%"></i><i class="ln" style="width:94%"></i><i class="ln" style="width:62%"></i><h5>1. Фармакологічна класифікація</h5><i class="ln" style="width:92%"></i><i class="ln" style="width:97%"></i><i class="ln" style="width:70%"></i></div><div class="pg"><h5>2. Висновки</h5><i class="ln" style="width:95%"></i><i class="ln" style="width:88%"></i><i class="ln" style="width:93%"></i><i class="ln" style="width:55%"></i><h5>Перелік джерел</h5><p>1. Машковський М. Д. Лекарственные средства. — М.: Новая волна, 2019.<br>2. Державний реєстр лікарських засобів України.</p></div>`;
+        if (t == "xlsx")
+          return `<div class="pg" style="padding:24px;min-height:0"><table class="dt">${"<tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th></tr>"}${[
+            ["Препарат", "Доза, мг", "Разів на добу", "Добова, мг"],
+            ["Ібупрофен", 400, 3, 1200],
+            ["Парацетамол", 500, 4, 2000],
+            ["Амоксицилін", 500, 3, 1500],
+            ["Лоратадин", 10, 1, 10],
+            ["Омепразол", 20, 1, 20],
+          ]
+            .map(
+              (r, i) =>
+                `<tr><th>${i + 1}</th>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`,
+            )
+            .join("")}</table></div>`;
+        if (t == "pptx")
+          return [
+            [
+              "Класифікація лікарських засобів",
+              "НПЗЗ · Пеніциліни · Антигістамінні",
+            ],
+            [
+              "Механізми дії",
+              "Інгібування ЦОГ · Блокада H1-рецепторів · Синтез клітинної стінки",
+            ],
+            ["Висновки", "Раціональний вибір препарату залежить від показань"],
+          ]
+            .map(
+              (x) =>
+                `<div class="sl"><h4>${x[0]}</h4><ul>${x[1]
+                  .split(" · ")
+                  .map((b) => `<li>${b}</li>`)
+                  .join("")}</ul></div>`,
+            )
+            .join("");
+        return `<div class="pg" style="padding:24px;min-height:0;text-align:center"><svg viewBox="0 0 400 220" style="width:100%"><rect width="400" height="220" fill="#eef2ff"/><circle cx="200" cy="110" r="46" fill="#6366f1"/>${[
+          [70, 50],
+          [330, 50],
+          [70, 170],
+          [330, 170],
+        ]
+          .map(
+            (c) =>
+              `<circle cx="${c[0]}" cy="${c[1]}" r="26" fill="#a5b4fc"/><path d="M200 110L${c[0]} ${c[1]}" stroke="#818cf8" stroke-width="3"/>`,
+          )
+          .join(
+            "",
+          )}</svg><p class="c">Схема взаємодії груп препаратів</p></div>`;
+      };
+      R.review = {
+        full: 1,
+        cr: ["Перегляд роботи"],
+        h: () => '<div id="rvw" style="display:contents"></div>',
+        i() {
+          const chip = (s) =>
+            s.s == "g" && s.g != null
+              ? `<span class="tag ok" style="font-size:13px;padding:4px 12px">Оцінка: ${s.g}/100</span>`
+              : s.d != null
+                ? `<span class="tag" style="font-size:13px;padding:4px 12px">Чернетка: ${s.d}/100</span>`
+                : "";
+          const rr = () => {
+            const s = GS[gi],
+              f = s.files[rf] || null;
+            $("#rvw").innerHTML =
+              `<div class="rh"><button class="ib" id="rp" title="Попередній студент" ${gi ? "" : "disabled"}>${I("ch", 'i" style="transform:rotate(180deg)')}</button><select class="inp" id="rsel" style="width:240px;height:38px">${GS.map((x, i) => `<option value="${i}"${i == gi ? " selected" : ""}>${x.n}</option>`).join("")}</select><button class="ib" id="rn" title="Наступний студент" ${gi < GS.length - 1 ? "" : "disabled"}>${I("ch")}</button>${f ? `<span class="rfn">${fico(f[1])}<b title="${f[0]}">${f[0]}</b></span>` : ""}<span class="sp"></span><span id="rch">${chip(s)}</span><button class="btn p" id="rret" ${s.s == "a" ? "disabled" : ""}>Повернути</button><div class="mw2"><button class="ib" id="rdots" title="Інші дії">···</button><div class="menu" id="rmenu" hidden><button data-a="all">Повернути всі</button><button data-a="e">Звільнити</button><button data-a="m">Позначити як відсутнє</button></div></div><button class="ib" id="rx" title="Закрити (Esc)">${I("x")}</button></div>
+ <div class="rb2"><div class="pvw"><div id="pvc" style="zoom:${zm / 100}">${PV(f, s)}</div><div class="zm"><button id="zo">−</button><span class="sm" id="zv" style="min-width:42px;text-align:center">${zm}%</span><button id="zi">+</button></div></div>
+ <aside class="rs"><div class="rsh"><h2 style="font-size:18px">Оцінка й відгук</h2><div class="mu" style="margin:6px 0 14px">${s.s == "a" ? "Не здано" : `Здано ${s.time}`}${s.late ? ' · <span class="rd">пізніше терміну</span>' : ""} ${s.fl ? `<span class="tag w">${s.fl == "e" ? "Звільнено" : "Відсутнє"}</span>` : ""}</div></div>
+ ${s.files.length ? `<div class="rfl"><div class="lbl2">Завантажені файли (${s.files.length})</div><div class="fls">${s.files.map((x, k) => `<div class="fl2${k == rf ? " on" : ""}" data-k="${k}">${fico(x[1])}<div class="m"><b>${x[0]}</b><span class="mu sm">${FI[x[1]][2]} · ${x[2]}</span></div></div>`).join("")}</div></div>` : ""}
+ <div class="gr2"><label class="fl"><span>Оцінка</span><div class="row"><input class="inp" id="rg" type="number" min="0" max="100" value="${s.d ?? ""}" placeholder="—" ${s.s == "a" ? "disabled" : ""} style="width:100px;font-size:17px;font-weight:700;text-align:center"><span class="mu">/ 100</span></div></label></div>
+ <div class="cmw"><div class="row" style="margin:0 0 8px"><h3 style="margin:0">Приватні коментарі</h3><a class="btn s" href="${CHAT_URL}#user=${encodeURIComponent(s.n)}" style="margin-left:auto;display:inline-flex;align-items:center;gap:6px">${I("msg")}Відкрити в чаті</a></div><div class="cml" id="cml"><div id="lcT" data-s="${s.n}">${LCh(s.n)}</div></div><div class="cmf"><textarea class="inp" id="rc2" rows="3" placeholder="Коментар для ${s.n.split(" ")[1] || s.n}…"></textarea><div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn p s" id="rsd">Надіслати</button></div></div></div></aside></div>`;
+            {
+              const c = $("#cml");
+              c.scrollTop = c.scrollHeight;
+            }
+            $("#rp").onclick = () => {
+              gi--;
+              rf = 0;
+              rr();
+            };
+            $("#rn").onclick = () => {
+              gi++;
+              rf = 0;
+              rr();
+            };
+            $("#rsel").onchange = (e) => {
+              gi = +e.target.value;
+              rf = 0;
+              rr();
+            };
+            $("#rx").onclick = () => (location.hash = "grading");
+            $$(".fl2").forEach(
+              (e) =>
+                (e.onclick = () => {
+                  rf = +e.dataset.k;
+                  rr();
+                }),
+            );
+            $("#rg").oninput = (e) => {
+              s.d = e.target.value === "" ? null : +e.target.value;
+              $("#rch").innerHTML = chip(s);
+            };
+            $("#rret").onclick = () => {
+              if (s.d == null || s.d < 0 || s.d > 100)
+                return toast("Вкажіть оцінку від 0 до 100");
+              s.g = s.d;
+              s.s = "g";
+              LC.grade(s.n, s.g);
+              delete s.fl;
+              toast("Оцінку повернуто студенту");
+              rr();
+            };
+            const sd = () => {
+              const v = $("#rc2").value.trim();
+              if (v) {
+                LC.comment(s.n, v);
+                rr();
+              }
+            };
+            $("#rsd").onclick = sd;
+            $("#rc2").onkeydown = (e) => {
+              if (e.key == "Enter" && (e.ctrlKey || e.metaKey)) sd();
+            };
+            const mn = $("#rmenu");
+            $("#rdots").onclick = (e) => {
+              e.stopPropagation();
+              mn.hidden = !mn.hidden;
+            };
+            mn.onclick = (e) => {
+              const a = e.target.dataset.a;
+              if (!a) return;
+              if (a == "all") {
+                let n = 0;
+                GS.forEach((x) => {
+                  if (x.s == "t" && x.d != null) {
+                    x.g = x.d;
+                    x.s = "g";
+                    LC.grade(x.n, x.g);
+                    n++;
+                  }
+                });
+                toast(
+                  n
+                    ? `Повернено робіт: ${n}`
+                    : "Немає робіт з виставленою оцінкою",
+                );
+              } else {
+                s.fl = a;
+                toast(
+                  a == "e"
+                    ? "Студента звільнено від завдання"
+                    : "Позначено як відсутнє",
+                );
+              }
+              rr();
+            };
+            const z = (v) => {
+              zm = Math.max(50, Math.min(200, zm + v));
+              $("#pvc").style.zoom = zm / 100;
+              $("#zv").textContent = zm + "%";
+            };
+            $("#zo").onclick = () => z(-10);
+            $("#zi").onclick = () => z(10);
+          };
+          rr();
+        },
+      };
+      /* ===== зв'язок з чатом =====
+         Чат живе в окремому файлі (CHAT_URL). Лічильник непрочитаних приходить
+         через localStorage ("lms.chat.unread"), який оновлює chat.html. */
+      lcHdrBtn.innerHTML = I("msg") + '<em class="lc-cbd" id="lcHdrBadge" hidden></em>';
+      const lcSync = () => {
+        let n = 5;
+        try {
+          const v = localStorage.getItem("lms.chat.unread");
+          if (v !== null) n = +v || 0;
+        } catch (e) {}
+        const t = n > 99 ? "99+" : n;
+        [lcNavBadge, lcHdrBadge].forEach((e) => {
+          e.hidden = !n;
+          e.textContent = t;
+        });
+      };
+      addEventListener("storage", (e) => e.key == "lms.chat.unread" && lcSync());
+      addEventListener("pageshow", lcSync);
+      lcSync();
+      function go() {
+        if (location.hash == "#chat") return location.replace(CHAT_URL);
+        clearInterval(tm);
+        const k = R[location.hash.slice(1)]
+            ? location.hash.slice(1)
+            : "courses",
+          r = R[k];
+        v.innerHTML = r.h();
+        r.i && r.i();
+        $$("#nav a").forEach((a) => a.classList.toggle("on", a.dataset.r == k));
+        document.body.classList.toggle("rv", !!r.full);
+        $(".app").classList.remove("open");
+        const c = typeof r.cr == "function" ? r.cr() : r.cr;
+        cr.innerHTML = c
+          .map((t, i) => {
+            const a = Array.isArray(t);
+            return i == c.length - 1
+              ? `<b>${a ? t[0] : t}</b>`
+              : `<a href="#${i ? "category" : "courses"}"${a ? ` data-p="${t[1]}"` : ""}>${a ? t[0] : t}</a><span>/</span>`;
+          })
+          .join("");
+        scrollTo(0, 0);
+      }
+      document.addEventListener("click", () => {
+        const m = document.getElementById("rmenu");
+        if (m) m.hidden = true;
+      });
+      addEventListener("keydown", (e) => {
+        if (e.key == "Escape" && location.hash == "#review")
+          location.hash = "grading";
+      });
+      addEventListener("hashchange", go);
+      go();
+      th.onclick = () => {
+        const r = document.documentElement,
+          d = r.dataset.theme
+            ? r.dataset.theme == "dark"
+            : matchMedia("(prefers-color-scheme:dark)").matches;
+        r.dataset.theme = d ? "light" : "dark";
+        try {
+          localStorage.setItem("lms.theme", r.dataset.theme);
+        } catch (e) {}
+      };
+    </script>
+  </body>
+</html>

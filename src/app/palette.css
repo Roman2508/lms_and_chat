@@ -1,0 +1,121 @@
+/*
+ * Палітра референсу (`LMS.html` / `chat.html`) — перенесена 1:1.
+ *
+ * Референс визначає кольори через власні змінні; тут вони мапляться
+ * на семантичні токени EMS, щоб усі компоненти (які вже використовують
+ * токени) отримали кольори референсу без зміни їхнього коду.
+ *
+ * Світла тема — `--bg: #f6f7fb`, `--sf: #fff`, `--sf2: #f1f3f9`,
+ * `--bd: #e5e8f0`, `--tx: #151a2d`, `--mu: #6b7490`, `--ac: #0046e0`,
+ * `--acs: #ecf4ff`, `--ok: #16a34a`, `--bad: #dc2626`, `--warn: #d97706`.
+ *
+ * Темна тема — `--bg: #0d1020`, `--sf: #161a2e`, `--sf2: #1d2238`,
+ * `--bd: #2a3050`, `--tx: #e8ebf8`, `--mu: #8e97b8`, `--ac: #818cf8`,
+ * `--acs: #23284a`. Референс не перевизначає `--ok/--bad/--warn` у темній
+ * темі, тому вони лишаються такими ж, як у світлій.
+ */
+
+:root {
+  /* Світла тема референсу */
+  --background: 246, 247, 251; /* --bg  #f6f7fb */
+  --surface-subtle: 241, 243, 249; /* --sf2 #f1f3f9 */
+  --card: 255, 255, 255; /* --sf  #fff */
+  --card-foreground: 21, 26, 45; /* --tx  #151a2d */
+  --popover: 255, 255, 255;
+  --popover-foreground: 21, 26, 45;
+  --foreground: 21, 26, 45; /* --tx  #151a2d */
+  --muted: 241, 243, 249; /* --sf2 #f1f3f9 */
+  --muted-foreground: 107, 116, 144; /* --mu  #6b7490 */
+  --accent: 241, 243, 249;
+  --accent-foreground: 21, 26, 45;
+  --secondary: 241, 243, 249;
+  --secondary-foreground: 21, 26, 45;
+  --border: 229, 232, 240; /* --bd  #e5e8f0 */
+  --input: 229, 232, 240;
+  --ring: 107, 116, 144;
+  --primary: 0, 70, 224; /* EMS primary #0046e0 */
+  --primary-foreground: 255, 255, 255;
+  --primary-light: 236, 244, 255;
+  --primary-soft: 219, 232, 255;
+  --primary-background: 244, 240, 255;
+  --primary-border: 191, 209, 247;
+  --success: 22, 163, 74; /* --ok  #16a34a */
+  --success-background: 220, 252, 231;
+  --success-border: 187, 247, 208;
+  --warning: 217, 119, 6; /* --warn #d97706 */
+  --warning-background: 255, 247, 237;
+  --warning-border: 253, 230, 138;
+  --destructive: 220, 38, 38; /* --bad #dc2626 */
+  --destructive-foreground: 255, 255, 255;
+  --error: 220, 38, 38;
+  --error-background: 252, 233, 234;
+  --error-border: 254, 205, 211;
+  --sidebar: 255, 255, 255;
+  --sidebar-foreground: 21, 26, 45;
+  --sidebar-accent: 238, 240, 255;
+  --sidebar-accent-foreground: 21, 26, 45;
+  --sidebar-border: 229, 232, 240;
+  --sidebar-ring: 107, 116, 144;
+  --neutral-light: 241, 243, 249;
+  --neutral-soft: 241, 243, 249;
+  --neutral: 229, 232, 240;
+  --neutral-strong: 107, 116, 144;
+  --badge-subtle-background: 241, 243, 249;
+  --muted-soft: 107, 116, 144;
+  --veil: 0, 0, 0;
+
+  /* Тінь картки референсу (`.card { box-shadow: var(--sh) }`) */
+  --shadow-card: 0 1px 2px rgb(20 25 50 / 5%), 0 4px 14px rgb(20 25 50 / 5%);
+}
+
+.dark {
+  /* Темна тема референсу */
+  --background: 13, 16, 32; /* --bg  #0d1020 */
+  --surface-subtle: 29, 34, 56; /* --sf2 #1d2238 */
+  --card: 22, 26, 46; /* --sf  #161a2e */
+  --card-foreground: 232, 235, 248; /* --tx #e8ebf8 */
+  --popover: 22, 26, 46;
+  --popover-foreground: 232, 235, 248;
+  --foreground: 232, 235, 248; /* --tx #e8ebf8 */
+  --muted: 29, 34, 56; /* --sf2 #1d2238 */
+  --muted-foreground: 142, 151, 184; /* --mu #8e97b8 */
+  --accent: 29, 34, 56;
+  --accent-foreground: 232, 235, 248;
+  --secondary: 29, 34, 56;
+  --secondary-foreground: 232, 235, 248;
+  --border: 42, 48, 80; /* --bd  #2a3050 */
+  --input: 42, 48, 80;
+  --ring: 142, 151, 184;
+  --primary: 129, 140, 248; /* --ac  #818cf8 */
+  --primary-foreground: 255, 255, 255;
+  --primary-light: 35, 40, 74; /* --acs #23284a */
+  --primary-soft: 35, 40, 74;
+  --primary-background: 35, 40, 74;
+  --primary-border: 99, 102, 241;
+  --success: 22, 163, 74;
+  --success-background: 20, 83, 45;
+  --success-border: 34, 197, 94;
+  --warning: 217, 119, 6;
+  --warning-background: 120, 53, 15;
+  --warning-border: 217, 119, 6;
+  --destructive: 220, 38, 38;
+  --destructive-foreground: 255, 255, 255;
+  --error: 248, 113, 113;
+  --error-background: 127, 29, 29;
+  --error-border: 220, 38, 38;
+  --sidebar: 22, 26, 46;
+  --sidebar-foreground: 232, 235, 248;
+  --sidebar-accent: 35, 40, 74;
+  --sidebar-accent-foreground: 232, 235, 248;
+  --sidebar-border: 42, 48, 80;
+  --sidebar-ring: 142, 151, 184;
+  --neutral-light: 29, 34, 56;
+  --neutral-soft: 29, 34, 56;
+  --neutral: 42, 48, 80;
+  --neutral-strong: 142, 151, 184;
+  --badge-subtle-background: 29, 34, 56;
+  --muted-soft: 142, 151, 184;
+  --veil: 0, 0, 0;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 40%);
+}

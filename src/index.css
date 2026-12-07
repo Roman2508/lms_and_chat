@@ -1,0 +1,727 @@
+@import "tw-animate-css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html,
+body {
+  @apply bg-background;
+  font-family: "Inter", "Arial", ui-sans-serif, system-ui, sans-serif;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+[data-sonner-toast] {
+  border-radius: 0 !important;
+}
+
+@layer utilities {
+  .chat-message-pattern {
+    background-color: rgba(var(--muted), 0.28);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23566f8f' stroke-opacity='.13' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 13h22a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5H21l-5 4v-4H8a5 5 0 0 1-5-5v-7a5 5 0 0 1 5-5Z'/%3E%3Cpath d='M65 8h13a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-5l-3 3v-3h-5a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z'/%3E%3Ccircle cx='53' cy='42' r='6'/%3E%3Cpath d='M51 42h4M53 40v4M16 62l2 4 4 1-3 3 .5 4-3.5-2-3.5 2 .5-4-3-3 4-1Z'/%3E%3Cpath d='M69 47c-3 2-4 5-2 8l3 4c2 3 5 3 7 0l4-5c2-3 1-6-2-8'/%3E%3Cpath d='M88 70v9M83.5 74.5h9M43 83c2-3 5-3 7 0M42 88c2 2 5 2 7 0'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 100px 100px;
+  }
+
+  .dark .chat-message-pattern {
+    background-color: rgba(var(--muted), 0.2);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23b8c9e6' stroke-opacity='.08' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 13h22a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5H21l-5 4v-4H8a5 5 0 0 1-5-5v-7a5 5 0 0 1 5-5Z'/%3E%3Cpath d='M65 8h13a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-5l-3 3v-3h-5a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z'/%3E%3Ccircle cx='53' cy='42' r='6'/%3E%3Cpath d='M51 42h4M53 40v4M16 62l2 4 4 1-3 3 .5 4-3.5-2-3.5 2 .5-4-3-3 4-1Z'/%3E%3Cpath d='M69 47c-3 2-4 5-2 8l3 4c2 3 5 3 7 0l4-5c2-3 1-6-2-8'/%3E%3Cpath d='M88 70v9M83.5 74.5h9M43 83c2-3 5-3 7 0M42 88c2 2 5 2 7 0'/%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .bg-surface-subtle {
+    background-color: rgb(var(--surface-subtle));
+  }
+
+  .interactive-surface-highlight {
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .interactive-surface-highlight:hover {
+    transform: translateY(-1px);
+    box-shadow:
+      inset 0 0 0 999px rgba(255, 255, 255, 0.2),
+      0 2px 4px rgba(15, 23, 42, 0.12);
+  }
+
+  .interactive-surface-highlight:active {
+    transform: translateY(0);
+    box-shadow: inset 0 0 0 999px rgba(255, 255, 255, 0.2);
+  }
+}
+
+@keyframes sheet-overlay-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-overlay-exit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-bottom-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sheet-bottom-exit {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 1rem, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-overlay-motion[data-state="open"] {
+    animation: sheet-overlay-enter 180ms ease-out;
+  }
+
+  .sheet-overlay-motion[data-state="closed"] {
+    animation: sheet-overlay-exit 150ms ease-in;
+  }
+
+  .sheet-bottom-motion[data-state="open"] {
+    animation: sheet-bottom-enter 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+  }
+
+  .sheet-bottom-motion[data-state="closed"] {
+    animation: sheet-bottom-exit 180ms ease-in;
+    will-change: transform, opacity;
+  }
+}
+
+:root {
+  --header-height: 65px;
+  --mobile-bottom-nav-height: calc(env(safe-area-inset-bottom) + 4.4rem);
+  /* --radius: 0; */
+  --radius: 0.625rem;
+
+  /* RGB channels are the source of truth for Tailwind 3.4 opacity utilities. */
+  --background: 255, 255, 255;
+  --surface-subtle: 241, 243, 249;
+  --table-row-background: 255, 255, 255;
+  --table-row-alternate-background: 244, 246, 250;
+  --table-header-background: 228, 234, 246;
+  --table-summary-background: 238, 242, 251;
+  --table-row-highlight-background: 223, 231, 246;
+  --table-cell-highlight-background: 203, 218, 240;
+  --table-border: 203, 213, 225;
+  --table-control-hover-background: 184, 204, 236;
+  --table-control-background: 255, 255, 255;
+  --table-control-border: 213, 217, 224;
+  --table-control-foreground: 107, 114, 128;
+  --table-absence: 217, 45, 75;
+  --table-absence-background: 253, 232, 236;
+  --table-absence-foreground: 255, 255, 255;
+  --foreground: 15, 23, 42;
+  --card: 255, 255, 255;
+  --card-foreground: 15, 23, 42;
+  --popover: 255, 255, 255;
+  --popover-foreground: 15, 23, 42;
+
+  --primary: 0, 70, 224;
+  --primary-light: 236, 244, 255;
+  --primary-soft: 219, 232, 255;
+  --primary-background: 244, 240, 255;
+  --primary-border: 191, 209, 247;
+  --badge-subtle-background: 236, 238, 239;
+
+  --auth-hero-overlay: 47, 93, 168;
+  /* --neutral-light: 247, 250, 254; */
+
+  --neutral-light: 248, 250, 252;
+  --neutral-soft: 241, 245, 249;
+  --neutral: 226, 232, 240;
+  --neutral-strong: 71, 85, 105;
+  /* --neutral-light: 248, 251, 255;
+  --neutral-soft: 240, 246, 253;
+  --neutral: 215, 229, 247;
+  --neutral-strong: 49, 85, 127; */
+
+  --muted-soft: 156, 163, 175;
+  --veil: 0, 0, 0;
+
+  --success: 0, 109, 76;
+  --success-background: 223, 254, 237;
+  --success-border: 167, 243, 208;
+
+  --warning: 180, 83, 9;
+  --warning-background: 255, 251, 235;
+  --warning-border: 253, 230, 138;
+  --warning-soft: 255, 247, 214;
+  --warning-light: 255, 252, 242;
+  --warning-soft-hover: 255, 243, 199;
+
+  --info: 3, 105, 161;
+  --info-background: 240, 249, 255;
+  --info-border: 186, 230, 253;
+
+  --accent-yellow: 161, 98, 7;
+  --accent-yellow-border: 254, 240, 138;
+  --accent-yellow-background: 254, 252, 232;
+  /* --accent-yellow-background: 255 247 227;
+  --accent-yellow: 183 116 0;
+  --accent-yellow-border: 245 158 11; */
+
+  --accent-sky: 3, 105, 161;
+  --accent-sky-border: 186, 230, 253;
+  --accent-sky-background: 240, 249, 255;
+
+  --accent-emerald: 4, 120, 87;
+  --accent-emerald-border: 167, 243, 208;
+  --accent-emerald-background: 236, 253, 245;
+
+  --accent-violet: 109, 40, 217;
+  --accent-violet-border: 221, 214, 254;
+  --accent-violet-background: 245, 243, 255;
+
+  --accent-indigo: 67, 56, 202;
+  --accent-indigo-border: 199, 210, 254;
+  --accent-indigo-background: 238, 242, 255;
+
+  --accent-blue: 37, 99, 235;
+  --accent-blue-border: 219, 234, 254;
+  --accent-blue-background: 239, 246, 255;
+
+  --accent-orange: 234, 88, 12;
+  --accent-orange-border: 254, 215, 170;
+  --accent-orange-background: 255, 247, 237;
+
+  --accent-green: 22, 163, 74;
+  --accent-green-border: 187, 247, 208;
+  --accent-green-background: 240, 253, 244;
+
+  --accent-amber: 217, 119, 6;
+  --accent-amber-border: 252, 211, 77;
+  --accent-amber-background: 255, 251, 235;
+
+  --accent-red: 136, 19, 55;
+  --accent-red-border: 253, 164, 175;
+  --accent-red-background: 255, 232, 232;
+
+  --accent-cyan: 22, 78, 99;
+  --accent-cyan-border: 165, 243, 252;
+  --accent-cyan-background: 236, 254, 255;
+
+  --accent-fuchsia: 112, 26, 117;
+  --accent-fuchsia-border: 240, 171, 252;
+  --accent-fuchsia-background: 250, 229, 255;
+
+  --activity-lecture-background: 254, 242, 223;
+  --activity-lecture-text: 153, 104, 23;
+  --activity-lecture-border: 205, 170, 112;
+  --activity-practical-background: 230, 239, 254;
+  --activity-practical-text: 41, 87, 164;
+  --activity-practical-border: 59, 130, 246;
+  --activity-laboratory-background: 226, 247, 234;
+  --activity-laboratory-text: 26, 127, 73;
+  --activity-laboratory-border: 34, 197, 94;
+  --activity-seminar-background: 240, 233, 254;
+  --activity-seminar-text: 89, 64, 164;
+  --activity-seminar-border: 139, 92, 246;
+  --activity-study-background: 223, 246, 249;
+  --activity-study-text: 10, 118, 144;
+  --activity-study-border: 6, 182, 212;
+  --activity-exam-background: 253, 231, 231;
+  --activity-exam-text: 149, 50, 58;
+  --activity-exam-border: 239, 68, 68;
+  --activity-consultation-background: 253, 231, 242;
+  --activity-consultation-text: 148, 52, 109;
+  --activity-consultation-border: 236, 72, 153;
+  --activity-credit-background: 254, 237, 225;
+  --activity-credit-text: 155, 78, 30;
+  --activity-credit-border: 249, 115, 22;
+  --activity-practice-base-background: 229, 247, 244;
+  --activity-practice-base-text: 15, 118, 110;
+  --activity-practice-base-border: 20, 184, 166;
+
+  --error: 175, 29, 39;
+  --error-background: 252, 233, 234;
+  --error-border: 254, 205, 211;
+
+  --primary-foreground: 255, 255, 255;
+  --destructive: 220, 38, 38;
+  --destructive-foreground: 255, 255, 255;
+  --secondary: 248, 250, 252;
+  --secondary-foreground: 30, 41, 59;
+  --muted: 248, 250, 252;
+  --muted-foreground: 100, 116, 139;
+  --accent: 248, 250, 252;
+  --accent-foreground: 30, 41, 59;
+  --border: 226, 232, 240;
+  --input: 226, 232, 240;
+  --ring: 148, 163, 184;
+
+  --sidebar: 255, 255, 255;
+  --sidebar-foreground: 15, 23, 42;
+  --sidebar-accent: 241, 245, 249;
+  --sidebar-accent-foreground: 30, 41, 59;
+  --sidebar-border: 226, 232, 240;
+  --sidebar-ring: 148, 163, 184;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --header-height: 3.2rem;
+  }
+}
+
+.dark {
+  --background: 15, 23, 42;
+  --surface-subtle: 30, 41, 59;
+  --table-row-background: 22, 25, 32;
+  --table-row-alternate-background: 27, 31, 40;
+  --table-header-background: 33, 40, 54;
+  --table-summary-background: 24, 32, 54;
+  --table-row-highlight-background: 26, 35, 56;
+  --table-cell-highlight-background: 34, 47, 80;
+  --table-border: 71, 85, 105;
+  --table-control-hover-background: 68, 86, 117;
+  --table-control-background: 22, 25, 32;
+  --table-control-border: 52, 59, 73;
+  --table-control-foreground: 139, 147, 163;
+  --table-absence: 255, 107, 135;
+  --table-absence-background: 52, 24, 32;
+  --table-absence-foreground: 255, 255, 255;
+  --foreground: 248, 250, 252;
+  --card: 30, 41, 59;
+  --card-foreground: 248, 250, 252;
+  --popover: 30, 41, 59;
+  --popover-foreground: 248, 250, 252;
+  --primary: 255, 255, 255;
+  --primary-light: 30, 41, 59;
+  --primary-soft: 51, 65, 85;
+  --primary-background: 30, 41, 59;
+  --primary-border: 191, 209, 247;
+  --badge-subtle-background: 48, 58, 74;
+  --neutral-light: 30, 41, 59;
+  --neutral-soft: 51, 65, 85;
+  --neutral: 71, 85, 105;
+  --neutral-strong: 203, 213, 225;
+  --muted-soft: 148, 163, 184;
+  --veil: 0, 0, 0;
+  --success: 74, 222, 128;
+  --success-background: 20, 83, 45;
+  --success-border: 34, 197, 94;
+  --warning: 252, 211, 77;
+  --warning-background: 120, 53, 15;
+  --warning-border: 217, 119, 6;
+  --warning-soft: 92, 44, 10;
+  --warning-soft-hover: 104, 49, 13;
+  --warning-light: 255, 252, 242;
+  --info: 125, 211, 252;
+  --info-background: 12, 74, 110;
+  --info-border: 2, 132, 199;
+  --accent-yellow: 252, 211, 77;
+  --accent-yellow-border: 217, 119, 6;
+  --accent-yellow-background: 120, 53, 15;
+  --accent-sky: 125, 211, 252;
+  --accent-sky-border: 2, 132, 199;
+  --accent-sky-background: 12, 74, 110;
+  --accent-emerald: 74, 222, 128;
+  --accent-emerald-border: 34, 197, 94;
+  --accent-emerald-background: 20, 83, 45;
+  --accent-violet: 196, 181, 253;
+  --accent-violet-border: 139, 92, 246;
+  --accent-violet-background: 76, 29, 149;
+  --accent-indigo: 165, 180, 252;
+  --accent-indigo-border: 99, 102, 241;
+  --accent-indigo-background: 49, 46, 129;
+  --accent-blue: 147, 197, 253;
+  --accent-blue-border: 59, 130, 246;
+  --accent-blue-background: 30, 58, 138;
+  --accent-orange: 253, 186, 116;
+  --accent-orange-border: 234, 88, 12;
+  --accent-orange-background: 124, 45, 18;
+  --accent-green: 134, 239, 172;
+  --accent-green-border: 34, 197, 94;
+  --accent-green-background: 20, 83, 45;
+  --accent-amber: 252, 211, 77;
+  --accent-amber-border: 217, 119, 6;
+  --accent-amber-background: 120, 53, 15;
+  --accent-red: 253, 164, 175;
+  --accent-red-border: 225, 29, 72;
+  --accent-red-background: 136, 19, 55;
+  --accent-cyan: 103, 232, 249;
+  --accent-cyan-border: 6, 182, 212;
+  --accent-cyan-background: 22, 78, 99;
+  --accent-fuchsia: 244, 114, 182;
+  --accent-fuchsia-border: 217, 70, 239;
+  --accent-fuchsia-background: 112, 26, 117;
+  --activity-lecture-background: 58, 56, 53;
+  --activity-lecture-text: 246, 195, 107;
+  --activity-lecture-border: 245, 158, 11;
+  --activity-practical-background: 34, 53, 83;
+  --activity-practical-text: 135, 178, 248;
+  --activity-practical-border: 59, 130, 246;
+  --activity-laboratory-background: 31, 61, 64;
+  --activity-laboratory-text: 120, 218, 157;
+  --activity-laboratory-border: 34, 197, 94;
+  --activity-seminar-background: 44, 48, 83;
+  --activity-seminar-text: 183, 155, 248;
+  --activity-seminar-border: 139, 92, 246;
+  --activity-study-background: 27, 59, 79;
+  --activity-study-text: 103, 209, 228;
+  --activity-study-border: 6, 182, 212;
+  --activity-exam-background: 57, 45, 60;
+  --activity-exam-text: 243, 141, 142;
+  --activity-exam-border: 239, 68, 68;
+  --activity-consultation-background: 57, 45, 71;
+  --activity-consultation-text: 241, 143, 193;
+  --activity-consultation-border: 236, 72, 153;
+  --activity-credit-background: 58, 51, 54;
+  --activity-credit-text: 249, 169, 114;
+  --activity-credit-border: 249, 115, 22;
+  --activity-practice-base-background: 25, 63, 60;
+  --activity-practice-base-text: 94, 234, 212;
+  --activity-practice-base-border: 20, 184, 166;
+  --error: 248, 113, 113;
+  --error-background: 127, 29, 29;
+  --error-border: 220, 38, 38;
+  --primary-foreground: 15, 23, 42;
+  --destructive: 248, 113, 113;
+  --destructive-foreground: 15, 23, 42;
+  --secondary: 30, 41, 59;
+  --secondary-foreground: 248, 250, 252;
+  --muted: 30, 41, 59;
+  --muted-foreground: 148, 163, 184;
+  --accent: 30, 41, 59;
+  --accent-foreground: 248, 250, 252;
+  --border: 71, 85, 105;
+  --input: 71, 85, 105;
+  --ring: 148, 163, 184;
+  --sidebar: 30, 41, 59;
+  --sidebar-foreground: 248, 250, 252;
+  --sidebar-accent: 51, 65, 85;
+  --sidebar-accent-foreground: 248, 250, 252;
+  --sidebar-border: 71, 85, 105;
+  --sidebar-ring: 148, 163, 184;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  td,
+  th {
+    /* @apply border p-1; */
+  }
+
+  th {
+    @apply !text-center;
+  }
+
+  option:checked {
+    background-color: rgb(var(--primary-light));
+    color: rgb(var(--primary));
+  }
+
+  #nprogress .bar {
+    @apply !bg-primary !h-1 shadow-[rgb(var(--primary))];
+  }
+}
+
+@layer utilities {
+  .auth-hero-overlay {
+    background-color: rgba(var(--auth-hero-overlay), 0.45);
+  }
+
+  .auth-hero-text-shadow {
+    text-shadow: 0 1px 2px rgba(var(--veil), 0.35);
+  }
+
+  .home-card-shadow {
+    box-shadow: 0 20px 40px -30px rgba(var(--foreground), 0.38);
+  }
+
+  .home-card-shadow-strong {
+    box-shadow: 0 24px 50px -40px rgba(var(--foreground), 0.38);
+  }
+
+  .home-nav-image-fade {
+    background-image: linear-gradient(to left, transparent, rgba(var(--background), 0.8), rgb(var(--background)));
+  }
+
+  .elective-session-hero {
+    background-image: linear-gradient(135deg, rgba(var(--neutral-light), 0.98), rgba(var(--neutral-soft), 0.92));
+    box-shadow: 0 24px 80px -40px rgba(var(--foreground), 0.45);
+  }
+
+  .elective-session-card-shadow {
+    box-shadow: 0 20px 56px -44px rgba(var(--foreground), 0.35);
+  }
+
+  .elective-session-header {
+    background-image: linear-gradient(180deg, rgba(var(--neutral-light), 0.92), rgba(var(--background), 0.9));
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: rgb(var(--neutral-light));
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgb(var(--muted-foreground));
+    border: 2px solid rgb(var(--background));
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--muted-foreground));
+  }
+}
+
+/* timetable slots */
+.lesson-1 {
+  padding: 2px 4px;
+  position: relative;
+  height: 100%;
+  line-height: 1.2;
+}
+
+.lesson-2 {
+  overflow: hidden;
+  position: relative;
+  font-size: 12px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.lesson-3,
+.lesson-4 {
+  overflow: hidden;
+  position: relative;
+  font-size: 10px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.lesson-2 + div,
+.lesson-3 + div,
+.lesson-4 + div {
+  border-top: 1px solid rgb(var(--neutral));
+}
+
+.lesson-2 {
+  /* height: 48px; */
+  height: 50%;
+}
+.lesson-3 {
+  /* height: 28.6px; */
+  height: 33.33%;
+}
+.lesson-4 {
+  /* height: 21.5px; */
+  height: 25%;
+}
+
+.lesson-1.selected::after,
+.lesson-2.selected::after,
+.lesson-3.selected::after,
+.lesson-4.selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  border: 1px solid rgb(var(--foreground));
+  border-radius: inherit;
+  pointer-events: none;
+}
+/* // timetable slots */
+
+/* grade book */
+.grade-book-table {
+  --border: var(--table-border);
+}
+
+.grade-book-absence-control {
+  background-color: rgb(var(--table-control-background));
+  border-color: rgb(var(--table-control-border));
+  color: rgb(var(--table-control-foreground));
+}
+
+.grade-book-absence-control:hover,
+.grade-book-absence-control:active {
+  background-color: rgb(var(--table-absence-background));
+  border-color: rgb(var(--table-absence));
+  color: rgb(var(--table-absence));
+}
+
+.grade-book-absence-control[aria-pressed="true"] {
+  background-color: rgb(var(--table-absence));
+  border-color: rgb(var(--table-absence));
+  color: rgb(var(--table-absence-foreground));
+}
+
+.grade-book-row:hover td,
+.grade-book-row:hover th,
+.grade-book-row:hover td.sticky,
+td[data-col-highlighted]:not(:hover),
+th[data-col-highlighted]:not(:hover) {
+  background-color: rgb(var(--table-row-highlight-background)) !important;
+}
+
+.grade-book-scroll::-webkit-scrollbar {
+  height: 12px;
+  width: 12px;
+}
+/* // grade book */
+
+/* confirm/alert modal animation */
+.animate__zoomIn,
+.animate__fadeIn,
+.animate__zoomOut,
+.animate__fadeOut {
+  --animate-duration: 0.2s !important;
+}
+.animate__zoomIn {
+  animation-name: zoomIn95 !important;
+}
+.animate__zoomOut {
+  animation-name: zoomOut95 !important;
+}
+
+@keyframes zoomIn95 {
+  from {
+    transform: scale3d(0.95, 0.95, 1);
+  }
+  to {
+    transform: scale3d(1, 1, 1);
+  }
+}
+@keyframes zoomOut95 {
+  from {
+    transform: scale3d(1, 1, 1);
+  }
+  to {
+    transform: scale3d(0.95, 0.95, 1);
+  }
+}
+/* // confirm/alert modal animation */
+
+.schedule-day-transition {
+  will-change: transform, opacity;
+}
+
+.schedule-day-transition-next {
+  animation: schedule-day-enter-from-right 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.schedule-day-transition-previous {
+  animation: schedule-day-enter-from-left 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes schedule-day-enter-from-right {
+  from {
+    opacity: 0;
+    transform: translate3d(3rem, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes schedule-day-enter-from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-3rem, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule-day-transition-next,
+  .schedule-day-transition-previous {
+    animation: none;
+  }
+}
+
+.rich-text-editor .ProseMirror,
+.rich-text-content .ProseMirror {
+  min-height: 100%;
+  outline: none;
+  white-space: pre-wrap;
+}
+
+.rich-text-editor .ProseMirror ul,
+.rich-text-content .ProseMirror ul {
+  list-style: disc;
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+
+.rich-text-editor .ProseMirror ol,
+.rich-text-content .ProseMirror ol {
+  list-style: decimal;
+  margin: 0.75rem 0;
+  padding-left: 1.5rem;
+}
+
+.rich-text-editor .ProseMirror li,
+.rich-text-content .ProseMirror li {
+  display: list-item;
+  margin: 0.25rem 0;
+}
+
+.rich-text-editor .ProseMirror p,
+.rich-text-content .ProseMirror p {
+  margin: 0.5rem 0;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .assessment-task-tabs,
+  .course-tabs {
+    -webkit-overflow-scrolling: touch;
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .assessment-task-tabs::-webkit-scrollbar,
+  .course-tabs::-webkit-scrollbar {
+    display: none;
+  }
+}
