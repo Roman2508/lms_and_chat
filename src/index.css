@@ -714,14 +714,16 @@ th[data-col-highlighted]:not(:hover) {
 
 @media (max-width: 767px), (pointer: coarse) {
   .assessment-task-tabs,
-  .course-tabs {
+  .course-tabs,
+  .assignment-tabs {
     -webkit-overflow-scrolling: touch;
     -ms-overflow-style: none;
     scrollbar-width: none;
   }
 
   .assessment-task-tabs::-webkit-scrollbar,
-  .course-tabs::-webkit-scrollbar {
+  .course-tabs::-webkit-scrollbar,
+  .assignment-tabs::-webkit-scrollbar {
     display: none;
   }
 }

@@ -289,28 +289,37 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-start gap-3">
-        <Button asChild variant="ghost" size="icon" aria-label="До курсу">
-          <Link to="/lms/courses/1">
-            <ChevronLeft aria-hidden="true" />
-          </Link>
-        </Button>
-        <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight">
-            {assignment.data.title}
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Фармакологія · Термін здачі:{" "}
-            {customDayjs(assignment.data.dueAt).format("D MMMM, HH:mm")}
-          </p>
+      <header className="flex flex-wrap items-start gap-2">
+        <div className="flex items-start md:gap-2 flex-col md:flex-row">
+          <Button asChild variant="ghost" size="icon" aria-label="До курсу" className="w-auto">
+            <Link to="/lms/courses/1">
+              <ChevronLeft aria-hidden="true" />
+              <span className="inline md:hidden">До курсу</span>
+            </Link>
+          </Button>
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold tracking-tight">
+              {assignment.data.title}
+            </h1>
+            <div className="flex min-w-0 items-center justify-start gap-2 md:block">
+              <p className="text-muted-foreground min-w-0 text-sm">
+                Фармакологія · Термін здачі:{" "}
+                {customDayjs(assignment.data.dueAt).format("D MMMM, HH:mm")}
+              </p>
+              <Badge variant="warning" className="shrink-0 md:hidden">
+                <Clock aria-hidden="true" />
+                {selected ? STATUS_LABEL[selected.status] : "Очікує робіт"}
+              </Badge>
+            </div>
+          </div>
         </div>
-        <Badge variant="warning" className="ms-auto">
+        <Badge variant="warning" className="ms-auto hidden md:flex">
           <Clock aria-hidden="true" />
           {selected ? STATUS_LABEL[selected.status] : "Очікує робіт"}
         </Badge>
       </header>
 
-      <div className="border-border flex h-10 gap-1 overflow-x-auto overflow-y-hidden border-b">
+      <div className="assignment-tabs touch-pan-x overscroll-x-contain border-border flex h-10 gap-1 overflow-x-auto overflow-y-hidden border-b">
         {(
           [
             ["condition", "Умова завдання"],
@@ -344,7 +353,7 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
         <AssignmentOverview assignment={assignment.data} />
       ) : (
         <div className="space-y-4">
-          <div className="grid gap-2 sm:grid-cols-4">
+          <div className="grid gap-2 xs:grid-cols-2 md:grid-cols-4">
             {(
               [
                 ["all", "Усі", stats.total],
@@ -391,7 +400,7 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
             ))}
           </div>
 
-          <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,_1fr)_320px]">
+          <div className="grid gap-4 md:grid-cols-[300px_minmax(0,_1fr)] md:items-start">
             <div className="bg-card overflow-hidden rounded-2xl border shadow-sm">
               <div className="border-border flex items-center gap-2 border-b px-3 py-2.5">
                 <Checkbox
@@ -438,7 +447,7 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
                 </Select>
               </div>
 
-              <div className="max-h-[520px] overflow-y-auto">
+              <div className="max-h-[360px] md:max-h-[520px] overflow-y-auto">
                 {visible.length === 0 ? (
                   <p className="text-muted-foreground p-6 text-center text-sm">
                     Робіт немає
@@ -594,102 +603,8 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
                 )}
               </div>
             </div>
-            <div className="space-y-4">
-              <div className="bg-card overflow-hidden rounded-2xl border shadow-sm">
-                <div className="border-border flex flex-wrap items-center gap-2 border-b px-4 py-3">
-                  <span className="bg-primary-light text-primary grid size-8 place-items-center rounded-full text-[11px] font-bold">
-                    {selected ? initialsOf(selected.student.name) : "—"}
-                  </span>
-                  <h2 className="text-[15px] font-semibold">
-                    {selected?.student.name ?? "Роботу не вибрано"}
-                  </h2>
-                  {selected ? (
-                    <Badge
-                      variant={
-                        selected.status === "graded"
-                          ? "success"
-                          : selected.status === "submitted"
-                            ? "warning"
-                            : "secondary"
-                      }
-                      className="ms-auto"
-                    >
-                      {STATUS_LABEL[selected.status]}
-                    </Badge>
-                  ) : null}
-                </div>
-
-                <div className="p-4">
-                  {!selected ? (
-                    <p className="text-muted-foreground py-10 text-center text-sm">
-                      Оберіть роботу студента у списку ліворуч.
-                    </p>
-                  ) : selected.files.length === 0 ? (
-                    <div className="text-muted-foreground py-12 text-center">
-                      <h3 className="text-foreground text-base font-semibold">
-                        {selected.student.name} ще не здав(ла) роботу
-                      </h3>
-                      <p className="text-sm">Файлів для перегляду немає</p>
-                    </div>
-                  ) : (
-                    <div className="space-y-3">
-                      <p className="text-muted-foreground text-sm">
-                        Здано:{" "}
-                        {selected.submittedAt
-                          ? customDayjs(selected.submittedAt).format(
-                              "D MMMM, HH:mm",
-                            )
-                          : "—"}
-                        {selected.late ? " · пізніше терміну" : ""}
-                      </p>
-
-                      {selected.files.map((file) => {
-                        const typeLabel = fileTypeLabel(file.name);
-                        return (
-                          <Link
-                            key={file.id}
-                            to={`/lms/courses/1/assignments/${numericId}/review?${new URLSearchParams(
-                              {
-                                studentId: String(selected.id),
-                                fileId: String(file.id),
-                                status: statusFilter,
-                                group: groupFilter,
-                                sort: sortMode,
-                              },
-                            ).toString()}`}
-                            className="border-border hover:border-primary flex cursor-pointer items-center gap-3 overflow-hidden rounded-xl border transition-colors"
-                          >
-                            <span
-                              className={cn(
-                                "grid w-[92px] place-items-center self-stretch py-5 text-xs font-bold",
-                                fileTypeClass(typeLabel),
-                              )}
-                            >
-                              {typeLabel}
-                            </span>
-                            <span className="min-w-0 flex-1 px-3.5 py-2.5">
-                              <b className="block truncate">{file.name}</b>
-                              <span className="text-muted-foreground block text-xs">
-                                {file.sizeLabel}
-                              </span>
-                            </span>
-                          </Link>
-                        );
-                      })}
-
-                      {selected.comment ? (
-                        <div className="bg-muted rounded-xl p-3 text-sm">
-                          <b>Коментар студента:</b> {selected.comment}
-                        </div>
-                      ) : null}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            <aside className="space-y-4">
-              <div className="bg-card overflow-hidden rounded-2xl border shadow-sm">
+            <div className="grid gap-4 3xl:grid-cols-[minmax(0,1fr)_320px] 3xl:grid-rows-[auto_auto]">
+              <div className="bg-card overflow-hidden rounded-2xl border shadow-sm 3xl:col-start-2 3xl:row-start-1">
                 <div className="border-border flex items-center gap-2 border-b px-4 py-3">
                   <h2 className="text-[15px] font-semibold">Оцінка</h2>
                   {selected?.status === "graded" ||
@@ -702,35 +617,36 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
                 <div className="p-4">
                   {canGrade ? (
                     <form className="space-y-3" onSubmit={onSubmit} noValidate>
-                      <div className="flex items-center gap-2">
-                        <Input
-                          id="score"
-                          type="number"
-                          min={0}
-                          max={100}
-                          aria-label="Оцінка"
-                          aria-invalid={Boolean(form.formState.errors.score)}
-                          className="w-24 text-center text-lg font-bold"
-                          {...form.register("score", { valueAsNumber: true })}
-                        />
-                        <span className="text-muted-foreground">/ 100</span>
+                      <div className="flex items-center justify-between gap-3 3xl:block 3xl:space-y-3">
+                        <div className="flex items-center gap-2">
+                          <Input
+                            id="score"
+                            type="number"
+                            min={0}
+                            max={100}
+                            aria-label="Оцінка"
+                            aria-invalid={Boolean(form.formState.errors.score)}
+                            className="w-24 text-center text-lg font-bold"
+                            {...form.register("score", { valueAsNumber: true })}
+                          />
+                          <span className="text-muted-foreground">/ 100</span>
+                        </div>
+                        <Button
+                          type="submit"
+                          variant="primary"
+                          className="!bg-primary !text-primary-foreground hover:!bg-primary-hover active:!bg-primary-hover w-auto shrink-0 3xl:w-full"
+                          disabled={form.formState.isSubmitting}
+                        >
+                          {form.formState.isSubmitting
+                            ? "Збереження…"
+                            : "Повернути"}
+                        </Button>
                       </div>
                       {form.formState.errors.score ? (
                         <p className="text-destructive text-xs">
                           {form.formState.errors.score.message}
                         </p>
                       ) : null}
-
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        className="!bg-primary !text-primary-foreground hover:!bg-primary-hover active:!bg-primary-hover w-full"
-                        disabled={form.formState.isSubmitting}
-                      >
-                        {form.formState.isSubmitting
-                          ? "Збереження…"
-                          : "Повернути"}
-                      </Button>
                     </form>
                   ) : (
                     <p className="text-muted-foreground text-sm">
@@ -741,109 +657,209 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
                 </div>
               </div>
 
-              <div className="bg-card overflow-hidden rounded-2xl border shadow-sm">
-                <div className="border-border flex items-center gap-2 border-b px-4 py-3">
-                  <h2 className="text-[15px] font-semibold">
-                    Приватні коментарі
-                  </h2>
-                  {runtime.openChat ? (
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          className="ms-auto size-8"
-                          aria-label="Відкрити в чаті"
-                          onClick={() =>
-                            runtime.openChat?.({ userId: selected?.student.id })
-                          }
-                        >
-                          <MessageSquare aria-hidden="true" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>Відкрити в чаті</TooltipContent>
-                    </Tooltip>
-                  ) : null}
+              <div className="space-y-4 3xl:col-start-1 3xl:row-span-2 3xl:row-start-1">
+                <div className="bg-card overflow-hidden rounded-2xl border shadow-sm">
+                  <div className="border-border flex flex-wrap items-center gap-2 border-b px-4 py-3">
+                    <span className="bg-primary-light text-primary grid size-8 place-items-center rounded-full text-[11px] font-bold">
+                      {selected ? initialsOf(selected.student.name) : "—"}
+                    </span>
+                    <h2 className="text-[15px] font-semibold">
+                      {selected?.student.name ?? "Роботу не вибрано"}
+                    </h2>
+                    {selected ? (
+                      <Badge
+                        variant={
+                          selected.status === "graded"
+                            ? "success"
+                            : selected.status === "submitted"
+                              ? "warning"
+                              : "secondary"
+                        }
+                        className="ms-auto"
+                      >
+                        {STATUS_LABEL[selected.status]}
+                      </Badge>
+                    ) : null}
+                  </div>
+
+                  <div className="p-4">
+                    {!selected ? (
+                      <p className="text-muted-foreground py-10 text-center text-sm">
+                        Оберіть роботу студента у списку ліворуч.
+                      </p>
+                    ) : selected.files.length === 0 ? (
+                      <div className="text-muted-foreground py-12 text-center">
+                        <h3 className="text-foreground text-base font-semibold">
+                          {selected.student.name} ще не здав(ла) роботу
+                        </h3>
+                        <p className="text-sm">Файлів для перегляду немає</p>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <p className="text-muted-foreground text-sm">
+                          Здано:{" "}
+                          {selected.submittedAt
+                            ? customDayjs(selected.submittedAt).format(
+                                "D MMMM, HH:mm",
+                              )
+                            : "—"}
+                          {selected.late ? " · пізніше терміну" : ""}
+                        </p>
+
+                        {selected.files.map((file) => {
+                          const typeLabel = fileTypeLabel(file.name);
+                          return (
+                            <Link
+                              key={file.id}
+                              to={`/lms/courses/1/assignments/${numericId}/review?${new URLSearchParams(
+                                {
+                                  studentId: String(selected.id),
+                                  fileId: String(file.id),
+                                  status: statusFilter,
+                                  group: groupFilter,
+                                  sort: sortMode,
+                                },
+                              ).toString()}`}
+                              className="border-border hover:border-primary flex cursor-pointer items-center 4xl:gap-3 overflow-hidden rounded-xl border transition-colors"
+                            >
+                              <span
+                                className={cn(
+                                  "grid w-[60px] 4xl:w-[92px] place-items-center self-stretch py-5 text-xs font-bold",
+                                  fileTypeClass(typeLabel),
+                                )}
+                              >
+                                {typeLabel}
+                              </span>
+                              <span className="min-w-0 flex-1 px-2 3xl:px-3.5 py-2 3xl:py-2.5">
+                                <b className="block truncate text-sm 3xl:text-base">
+                                  {file.name}
+                                </b>
+                                <span className="text-muted-foreground block text-xs">
+                                  {file.sizeLabel}
+                                </span>
+                              </span>
+                            </Link>
+                          );
+                        })}
+
+                        {selected.comment ? (
+                          <div className="bg-muted rounded-xl p-3 text-sm">
+                            <b>Коментар студента:</b> {selected.comment}
+                          </div>
+                        ) : null}
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div className="space-y-2 pl-4">
-                  <div className="max-h-64 space-y-2 pt-2 pr-4 overflow-y-auto">
-                    {[
-                      ...privateComments,
-                      ...(selected?.feedback
-                        ? [
+              </div>
+
+              <div className="space-y-4 3xl:col-start-2 3xl:row-start-2">
+                <div className="bg-card overflow-hidden rounded-2xl border shadow-sm">
+                  <div className="border-border flex items-center gap-2 border-b px-4 py-3">
+                    <h2 className="text-[15px] font-semibold">
+                      Приватні коментарі
+                    </h2>
+                    {runtime.openChat ? (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="icon"
+                            className="ms-auto size-8"
+                            aria-label="Відкрити в чаті"
+                            onClick={() =>
+                              runtime.openChat?.({
+                                userId: selected?.student.id,
+                              })
+                            }
+                          >
+                            <MessageSquare aria-hidden="true" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent>Відкрити в чаті</TooltipContent>
+                      </Tooltip>
+                    ) : null}
+                  </div>
+                  <div className="space-y-2 pl-4">
+                    <div className="max-h-64 space-y-2 pt-2 pr-4 overflow-y-auto">
+                      {[
+                        ...privateComments,
+                        ...(selected?.feedback
+                          ? [
+                              {
+                                author: "teacher" as const,
+                                text: selected.feedback,
+                                time: "щойно",
+                              },
+                            ]
+                          : []),
+                      ].map((comment, index) => (
+                        <div
+                          key={`${comment.time}-${index}`}
+                          className={cn(
+                            "rounded-xl p-3 text-sm",
+                            comment.author === "teacher"
+                              ? "bg-primary-light text-primary"
+                              : "bg-muted text-foreground",
+                          )}
+                        >
+                          <div className="text-xs font-bold">
+                            {comment.author === "teacher"
+                              ? "Ви"
+                              : studentShortName(
+                                  selected?.student.name ?? "",
+                                )}{" "}
+                            · {comment.time}
+                          </div>
+                          {comment.text}
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-2 pr-4 pb-4">
+                      <Input
+                        value={privateComment}
+                        onChange={(event) =>
+                          setPrivateComment(event.target.value)
+                        }
+                        placeholder={
+                          selected ? `Ваш коментар…` : "Оберіть студента…"
+                        }
+                        aria-label="Приватний коментар"
+                        disabled={!selected}
+                      />
+                      <Button
+                        type="button"
+                        variant="primary"
+                        className="!bg-primary !text-primary-foreground hover:!bg-primary-hover active:!bg-primary-hover"
+                        size="icon"
+                        aria-label="Надіслати коментар"
+                        disabled={!selected || !privateComment.trim()}
+                        onClick={() => {
+                          setPrivateComments((comments) => [
+                            ...comments,
                             {
-                              author: "teacher" as const,
-                              text: selected.feedback,
+                              author: "teacher",
+                              text: privateComment.trim(),
                               time: "щойно",
                             },
-                          ]
-                        : []),
-                    ].map((comment, index) => (
-                      <div
-                        key={`${comment.time}-${index}`}
-                        className={cn(
-                          "rounded-xl p-3 text-sm",
-                          comment.author === "teacher"
-                            ? "bg-primary-light text-primary"
-                            : "bg-muted text-foreground",
-                        )}
+                          ]);
+                          setPrivateComment("");
+                        }}
                       >
-                        <div className="text-xs font-bold">
-                          {comment.author === "teacher"
-                            ? "Ви"
-                            : studentShortName(
-                                selected?.student.name ?? "",
-                              )}{" "}
-                          · {comment.time}
-                        </div>
-                        {comment.text}
-                      </div>
-                    ))}
-                  </div>
+                        <Send aria-hidden="true" />
+                      </Button>
+                    </div>
 
-                  <div className="flex items-center gap-2 pt-2 pr-4 pb-4">
-                    <Input
-                      value={privateComment}
-                      onChange={(event) =>
-                        setPrivateComment(event.target.value)
-                      }
-                      placeholder={
-                        selected ? `Ваш коментар…` : "Оберіть студента…"
-                      }
-                      aria-label="Приватний коментар"
-                      disabled={!selected}
-                    />
-                    <Button
-                      type="button"
-                      variant="primary"
-                      className="!bg-primary !text-primary-foreground hover:!bg-primary-hover active:!bg-primary-hover"
-                      size="icon"
-                      aria-label="Надіслати коментар"
-                      disabled={!selected || !privateComment.trim()}
-                      onClick={() => {
-                        setPrivateComments((comments) => [
-                          ...comments,
-                          {
-                            author: "teacher",
-                            text: privateComment.trim(),
-                            time: "щойно",
-                          },
-                        ]);
-                        setPrivateComment("");
-                      }}
-                    >
-                      <Send aria-hidden="true" />
-                    </Button>
-                  </div>
-
-                  {/* <div className="text-muted-foreground flex items-center gap-1.5 pt-1 text-xs">
+                    {/* <div className="text-muted-foreground flex items-center gap-1.5 pt-1 text-xs">
                 <Check className="size-3.5" aria-hidden="true" />
                 Коментарі видно лише викладачу та студенту
               </div> */}
+                  </div>
                 </div>
               </div>
-            </aside>
+            </div>
           </div>
         </div>
       )}
@@ -875,7 +891,7 @@ function AssignmentOverview({ assignment }: { assignment: Assignment }) {
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_310px]">
+    <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_270px] 2xl:grid-cols-[minmax(0,1fr)_310px]">
       <div className="space-y-4">
         <div className="bg-card overflow-hidden rounded-2xl border shadow-sm">
           <div className="border-border border-b px-4 py-3">
@@ -883,7 +899,7 @@ function AssignmentOverview({ assignment }: { assignment: Assignment }) {
           </div>
           <div className="space-y-3 p-4">
             <p className="text-sm">{assignment.description}</p>
-            <div className="bg-muted flex items-center gap-3 rounded-[10px] border p-3">
+            <div className="bg-muted flex flex-wrap items-center gap-3 rounded-[10px] border p-3">
               <FileText
                 className="text-muted-foreground size-5"
                 aria-hidden="true"
@@ -896,7 +912,7 @@ function AssignmentOverview({ assignment }: { assignment: Assignment }) {
               </span>
               <Button type="button" variant="outline" size="sm">
                 <Download aria-hidden="true" />
-                Завантажити
+                <span className="hidden md:inline">Завантажити</span>
               </Button>
             </div>
           </div>
