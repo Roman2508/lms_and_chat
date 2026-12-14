@@ -1096,7 +1096,8 @@ function AddButton({
         key={entry.kind}
         className={cn(
           "flex w-full items-center gap-1.5 rounded-lg text-sm font-medium",
-          mobile && "min-h-12 rounded-none border-b border-border px-1 last:border-b-0",
+          mobile &&
+            "min-h-12 rounded-none border-b border-border px-1 text-base last:border-b-0",
         )}
       >
         <button
@@ -1173,14 +1174,14 @@ function AddButton({
             <SheetBody className="max-h-[65dvh] overflow-y-auto p-2">
               {sectionEntries.length > 0 ? (
                 <>
-                  <p className="text-muted-foreground px-3 py-2 text-[11px] font-semibold tracking-wide uppercase">Структура</p>
+                  <p className="text-muted-foreground px-3 py-2 text-xs font-semibold tracking-wide uppercase">Структура</p>
                   {sectionEntries.map(renderEntry)}
                 </>
               ) : null}
               {parentDepth >= 0 ? (
                 <>
                   {sectionEntries.length > 0 ? <div className="bg-border my-1 h-px" /> : null}
-                  <p className="text-muted-foreground px-3 py-2 text-[11px] font-semibold tracking-wide uppercase">Матеріал</p>
+                  <p className="text-muted-foreground px-3 py-2 text-xs font-semibold tracking-wide uppercase">Матеріал</p>
                   {MATERIAL_KINDS.map(renderEntry)}
                 </>
               ) : null}

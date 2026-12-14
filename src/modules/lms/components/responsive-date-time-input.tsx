@@ -9,6 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/common/popover"
+import { cn } from "@/lib/utils"
 
 type DateInputMode = "date" | "datetime-local"
 
@@ -70,6 +71,8 @@ export function ResponsiveDateTimeInput({
   "aria-invalid": ariaInvalid,
   className,
 }: ResponsiveDateTimeInputProps) {
+  const isAndroid =
+    typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent)
   const [useNativePicker, setUseNativePicker] = React.useState(false)
   const [popoverOpen, setPopoverOpen] = React.useState(false)
   const selectedDate = parseLocalValue(value)
@@ -112,7 +115,11 @@ export function ResponsiveDateTimeInput({
         required={required}
         aria-label={ariaLabel}
         aria-invalid={ariaInvalid}
-        className={`box-border w-full min-w-0 max-w-full px-0 ${className ?? ""}`}
+        className={cn(
+          "box-border w-full min-w-0 max-w-full px-0",
+          isAndroid && "android-native-date-time-input",
+          className,
+        )}
       />
     )
   }

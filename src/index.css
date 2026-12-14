@@ -803,3 +803,32 @@ th[data-col-highlighted]:not(:hover) {
     inset -1px 0 0 rgb(var(--border)),
     4px 0 6px -5px rgba(0, 0, 0, 0.18);
 }
+
+.android-native-date-time-input {
+  position: relative;
+  padding-left: 0.75rem !important;
+  padding-right: 2.5rem !important;
+  text-align: left;
+}
+
+.android-native-date-time-input::-webkit-date-and-time-value {
+  min-width: 0;
+  margin: 0;
+  text-align: left;
+}
+
+.android-native-date-time-input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  right: 0.75rem;
+  margin: 0;
+}
+
+.sheet-bottom-min-size {
+  min-height: 42.5vh;
+  min-height: 42.5dvh;
+}
+
+[data-slot="drawer-content"][data-vaul-drawer-direction="bottom"] {
+  min-height: 40vh;
+  min-height: 40dvh;
+}

@@ -59,7 +59,7 @@ function SheetContent({
           side === "top" &&
             "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
           side === "bottom" &&
-            "sheet-bottom-motion inset-x-0 bottom-0 h-auto max-h-[85vh] max-h-[85dvh] overflow-hidden border-t",
+            "sheet-bottom-motion sheet-bottom-min-size inset-x-0 bottom-0 h-auto max-h-[85vh] max-h-[85dvh] overflow-hidden border-t",
           className,
         )}
         {...props}
