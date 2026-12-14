@@ -325,7 +325,7 @@ export function ChatPage({ runtime }: { runtime: ChatModuleRuntime }) {
   };
 
   return (
-    <div className="border-border bg-card -mx-4 -my-5 grid h-[calc(100dvh-65px)] min-h-0 grid-cols-1 overflow-hidden border-y md:-mx-6 md:-my-6 md:grid-cols-[340px_minmax(0,_1fr)]">
+    <div className="border-border bg-card -mx-2 -my-5 grid h-[calc(100dvh-65px)] min-h-0 grid-cols-1 overflow-hidden border-y 2xs:-mx-4 md:-mx-6 md:-my-6 md:grid-cols-[340px_minmax(0,_1fr)]">
       <aside
         className={cn(
           "border-border flex min-h-0 flex-col border-b md:border-r md:border-b-0 px-4 md:px-0",

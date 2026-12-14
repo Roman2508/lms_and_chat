@@ -34,10 +34,22 @@ export function ChatComposer({
   const [emojisOpen, setEmojisOpen] = React.useState(false)
   const [recording, setRecording] = React.useState(false)
   const [recordingSeconds, setRecordingSeconds] = React.useState(0)
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null)
   const recorderRef = React.useRef<MediaRecorder | null>(null)
   const streamRef = React.useRef<MediaStream | null>(null)
   const chunksRef = React.useRef<Blob[]>([])
   const startedAtRef = React.useRef(0)
+
+  React.useLayoutEffect(() => {
+    const textarea = textareaRef.current
+    if (!textarea) return
+
+    textarea.style.height = "auto"
+    const contentHeight = textarea.scrollHeight
+    const maxHeight = 260
+    textarea.style.height = `${Math.min(contentHeight, maxHeight)}px`
+    textarea.style.overflowY = contentHeight > maxHeight ? "auto" : "hidden"
+  }, [recording, text])
 
   React.useEffect(() => {
     if (!recording) {
@@ -167,22 +179,23 @@ export function ChatComposer({
             </div>
           ) : (
             <Textarea
-            id="chat-draft"
-            value={text}
-            rows={1}
-            disabled={disabled}
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault()
-                submit()
-              }
-            }}
-            placeholder="Напишіть повідомлення…"
-            aria-label="Текст повідомлення"
-            className={cn(
-              "max-h-[140px] min-h-10 flex-1 resize-none rounded-[20px] border-0 bg-muted px-4 py-2.5 focus-visible:ring-0",
-            )}
+              id="chat-draft"
+              ref={textareaRef}
+              value={text}
+              rows={1}
+              disabled={disabled}
+              onChange={(event) => setText(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && !event.shiftKey) {
+                  event.preventDefault()
+                  submit()
+                }
+              }}
+              placeholder="Напишіть повідомлення…"
+              aria-label="Текст повідомлення"
+              className={cn(
+                "max-h-[260px] min-h-10 flex-1 resize-none overflow-y-hidden rounded-[20px] border-0 bg-muted px-4 py-2.5 transition-[height] duration-100 ease-out focus-visible:ring-0",
+              )}
             />
           )}
 

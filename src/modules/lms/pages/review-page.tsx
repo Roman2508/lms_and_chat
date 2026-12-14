@@ -15,7 +15,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/common/
 import { cn } from "@/lib/utils"
 import { useAsyncData } from "@/shared/use-async-data"
 
-import type { SubmissionStatus } from "../model/types"
+import type { Submission, SubmissionStatus } from "../model/types"
 import { LMS_RESOURCES } from "../model/permissions"
 
 function fileTypeLabel(name: string) {
@@ -74,6 +74,7 @@ export function ReviewPage({ runtime }: { runtime: LmsModuleRuntime }) {
   const [zoom, setZoom] = React.useState(100)
   const [studentPickerOpen, setStudentPickerOpen] = React.useState(false)
   const [scoreDraft, setScoreDraft] = React.useState<number | null | undefined>(undefined)
+  const [mobilePanelOpen, setMobilePanelOpen] = React.useState(false)
 
   React.useEffect(() => {
     if (Number.isFinite(requestedStudentId) && requestedStudentId > 0) setSelectedId(requestedStudentId)
@@ -159,10 +160,24 @@ export function ReviewPage({ runtime }: { runtime: LmsModuleRuntime }) {
 
   const isReturned = selected.status === "graded" || selected.status === "returned"
   const currentScore = scoreDraft !== undefined ? scoreDraft : selected.score
+  const selectFile = (fileId: number) => {
+    setSelectedFileId(fileId)
+    const nextParams = new URLSearchParams(searchParams)
+    nextParams.set("studentId", String(selected.id))
+    nextParams.set("fileId", String(fileId))
+    setSearchParams(nextParams, { replace: true })
+  }
 
   return (
-    <div className="bg-muted/40 -mx-4 -my-5 flex h-[calc(100dvh-65px)] max-h-[calc(100dvh-65px)] flex-col overflow-hidden md:-mx-6 md:-my-6">
-      <header className="bg-card border-border flex min-h-14 flex-wrap items-center gap-2 border-b px-3 py-2 md:px-4">
+    <div
+      className={cn(
+        "bg-muted/40 -mx-2 -my-5 flex min-h-[calc(100dvh-65px)] flex-col 2xs:-mx-4 md:-mx-6 md:-my-6 md:h-[calc(100dvh-65px)] md:max-h-[calc(100dvh-65px)] md:overflow-hidden",
+        mobilePanelOpen
+          ? "h-auto overflow-visible"
+          : "h-[calc(100dvh-65px)] max-h-[calc(100dvh-65px)] overflow-hidden",
+      )}
+    >
+      <header className="bg-card border-border flex min-h-14 flex-nowrap items-center gap-2 border-b px-3 py-2 md:px-4">
         <Button type="button" variant="outline" size="icon" aria-label="Попередній студент" disabled={index === 0} onClick={() => moveStudent(-1)}>
           <ChevronLeft aria-hidden="true" />
         </Button>
@@ -232,7 +247,7 @@ export function ReviewPage({ runtime }: { runtime: LmsModuleRuntime }) {
         <Button type="button" variant="outline" size="icon" aria-label="Наступний студент" disabled={index === items.length - 1} onClick={() => moveStudent(1)}>
           <ChevronRight aria-hidden="true" />
         </Button>
-        <span className="text-muted-foreground hidden text-xs sm:inline">{index + 1} / {items.length}</span>
+        <span className="text-muted-foreground hidden text-nowrap text-xs sm:inline">{index + 1} / {items.length}</span>
         {file ? (
           <span className="ml-3 hidden min-w-0 max-w-[34vw] items-center gap-2 md:flex">
             <span className={cn("grid size-[34px] shrink-0 place-items-center rounded-lg text-[10px] font-extrabold", fileTypeClass(fileTypeLabel(file.name)))}>
@@ -272,10 +287,20 @@ export function ReviewPage({ runtime }: { runtime: LmsModuleRuntime }) {
         </Button>
       </header>
 
-      <div className="grid min-h-0 flex-1 overflow-hidden lg:grid-cols-[minmax(0,1fr)_360px]">
-        <main className="bg-muted/60 min-h-0 overflow-hidden">
-          <div className="h-full overflow-y-auto overscroll-contain p-4 md:p-6">
-          <div className="mx-auto mb-20 flex min-h-full max-w-5xl items-start justify-center">
+      <div
+        className={cn(
+          "flex min-h-0 flex-1 flex-col md:grid md:flex-1 md:grid-cols-[minmax(0,1fr)_300px] md:overflow-hidden 2xl:grid-cols-[minmax(0,1fr)_360px]",
+          mobilePanelOpen ? "justify-between overflow-visible" : "overflow-hidden",
+        )}
+      >
+        <main
+          className={cn(
+            "bg-muted/60 flex min-h-0 flex-1 flex-col overflow-hidden md:block md:min-h-0 md:max-h-none md:overflow-hidden",
+            mobilePanelOpen && "h-[44dvh] max-h-[44dvh] flex-none md:h-auto md:flex-1",
+          )}
+        >
+          <div className="min-h-0 flex-1 overflow-y-auto p-2 md:h-full md:overscroll-contain md:p-6">
+          <div className="mx-auto mb-4 flex w-full items-start justify-center md:mb-20 md:min-h-full md:max-w-5xl">
             <div className="bg-card flex min-h-[620px] w-full max-w-3xl flex-col gap-4 rounded-xl border p-6 shadow-sm md:p-10" style={{ zoom: `${zoom}%` }}>
               <div className="flex items-center gap-3 border-b pb-4">
                 <span className={cn("grid size-12 shrink-0 place-items-center rounded-lg text-xs font-bold", fileTypeClass(file ? fileTypeLabel(file.name) : "FILE"))}>
@@ -304,107 +329,168 @@ export function ReviewPage({ runtime }: { runtime: LmsModuleRuntime }) {
           </div>
         </main>
 
-        <aside className="bg-card border-border min-h-0 overflow-y-auto overscroll-contain border-l">
-          <div className="border-border border-b px-5 py-2">
-            <h2 className="text-lg font-bold">Оцінка й відгук</h2>
-            <p className="text-muted-foreground text-xs">
-              {selected.status === "not_submitted" ? "Не здано" : `Здано${selected.late ? " · пізніше терміну" : ""}`}
-            </p>
+        <div className="bg-card border-border mx-2 mb-2 overflow-hidden rounded-xl border shadow-sm md:hidden">
+          <button
+            type="button"
+            aria-expanded={mobilePanelOpen}
+            aria-controls="mobile-review-panel"
+            className="flex w-full shrink-0 cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left"
+            onClick={() => setMobilePanelOpen((open) => !open)}
+          >
+            <span className="min-w-0">
+              <span className="block font-semibold">Оцінка й відгук</span>
+              <span className="text-muted-foreground block text-xs">
+                {selected.status === "not_submitted" ? "Не здано" : `Здано${selected.late ? " · пізніше терміну" : ""}`}
+              </span>
+            </span>
+            <ChevronDown
+              className={cn(
+                "text-muted-foreground size-4 shrink-0 transition-transform",
+                mobilePanelOpen && "rotate-180",
+              )}
+              aria-hidden="true"
+            />
+          </button>
+          <div
+            id="mobile-review-panel"
+            hidden={!mobilePanelOpen}
+            className="border-border border-t"
+          >
+            <ReviewSidebarContent
+              selected={selected}
+              file={file}
+              currentScore={currentScore}
+              scoreInputId="review-score-mobile"
+              onSelectFile={selectFile}
+              onScoreChange={(value) => setScoreDraft(value)}
+            />
           </div>
-          {selected.files.length ? (
-            <div className="border-border border-b px-5 py-4">
-              <p className="text-muted-foreground mb-2 text-xs font-semibold">Завантажені файли ({selected.files.length})</p>
-              <div>
-                {selected.files.map((item) => {
-                  const typeLabel = fileTypeLabel(item.name)
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className={cn(
-                        "border-border hover:border-primary hover:bg-muted mb-2 flex w-full cursor-pointer items-center gap-2 rounded-[10px] border p-2.5 text-left transition-colors",
-                        item.id === file?.id && "border-primary bg-primary-light text-primary",
-                      )}
-                      onClick={() => {
-                        setSelectedFileId(item.id)
-                        const nextParams = new URLSearchParams(searchParams)
-                        nextParams.set("studentId", String(selected.id))
-                        nextParams.set("fileId", String(item.id))
-                        setSearchParams(nextParams, { replace: true })
-                      }}
-                    >
-                      <span className={cn("grid size-8 shrink-0 place-items-center rounded-md text-[10px] font-bold", fileTypeClass(typeLabel))}>{typeLabel}</span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13px] font-semibold">{item.name}</span>
-                        <span className="text-muted-foreground block text-xs">
-                          {fileTypeDescription(typeLabel)} · {item.sizeLabel}
-                        </span>
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-            </div>
-          ) : null}
-          <div className="border-border border-b px-5 py-4">
-            <label className="text-muted-foreground mb-2 block text-xs font-semibold" htmlFor="review-score">Оцінка</label>
-            <div className="flex items-center gap-2">
-              <Input
-                id="review-score"
-                type="number"
-                min={0}
-                max={100}
-                value={currentScore ?? ""}
-                onChange={(event) => setScoreDraft(event.target.value === "" ? null : Number(event.target.value))}
-                placeholder="—"
-                className="w-24 text-center text-lg font-bold"
-                disabled={selected.status === "not_submitted"}
-              />
-              <span className="text-muted-foreground text-sm">/ 100</span>
-              <span className="flex-1" />
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button type="button" variant="outline" size="icon" aria-label="Інші дії з оцінкою">
-                    <MoreHorizontal aria-hidden="true" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem onSelect={() => toast.info("Зміна максимальної оцінки — лише UI")}>Змінити максимальну оцінку</DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </div>
-          </div>
-          <div className="px-5 py-4">
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h3 className="font-bold">Приватні коментарі</h3>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button type="button" variant="outline" size="icon" aria-label="Відкрити в чаті">
-                    <MessageSquare aria-hidden="true" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>Відкрити в чаті</TooltipContent>
-              </Tooltip>
-            </div>
-            <div className="space-y-2">
-              <div className="bg-muted rounded-xl p-3 text-sm">
-                <div className="text-muted-foreground mb-1 text-xs">Студент · 09:42</div>
-                Додала джерела окремим файлом.
-              </div>
-              <div className="bg-primary-light text-primary rounded-xl p-3 text-sm">
-                <div className="mb-1 text-xs">Ви · 10:05</div>
-                Дякую, перевірю роботу сьогодні.
-              </div>
-            </div>
-            <div className="mt-3 flex items-center gap-2">
-              <Input placeholder="Ваш коментар…" aria-label="Приватний коментар" />
-              <Button type="button" variant="default" size="icon" aria-label="Надіслати коментар">
-                <Send aria-hidden="true" />
-              </Button>
-            </div>
-          </div>
+        </div>
+
+        <aside className="bg-card border-border hidden min-h-0 overflow-y-auto overscroll-contain border-l md:block">
+          <ReviewSidebarContent
+            selected={selected}
+            file={file}
+            currentScore={currentScore}
+            scoreInputId="review-score-desktop"
+            onSelectFile={selectFile}
+            onScoreChange={(value) => setScoreDraft(value)}
+          />
         </aside>
       </div>
     </div>
+  )
+}
+
+function ReviewSidebarContent({
+  selected,
+  file,
+  currentScore,
+  scoreInputId,
+  onSelectFile,
+  onScoreChange,
+}: {
+  selected: Submission
+  file: Submission["files"][number] | undefined
+  currentScore: number | null | undefined
+  scoreInputId: string
+  onSelectFile: (fileId: number) => void
+  onScoreChange: (score: number | null) => void
+}) {
+  return (
+    <>
+      <div className="border-border hidden border-b px-5 py-2 md:block">
+        <h2 className="text-lg font-bold">Оцінка й відгук</h2>
+        <p className="text-muted-foreground text-xs">
+          {selected.status === "not_submitted" ? "Не здано" : `Здано${selected.late ? " · пізніше терміну" : ""}`}
+        </p>
+      </div>
+      {selected.files.length ? (
+        <div className="border-border border-b px-5 py-4">
+          <p className="text-muted-foreground mb-2 text-xs font-semibold">Завантажені файли ({selected.files.length})</p>
+          <div>
+            {selected.files.map((item) => {
+              const typeLabel = fileTypeLabel(item.name)
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={cn(
+                    "border-border hover:border-primary hover:bg-muted mb-2 flex w-full cursor-pointer items-center gap-2 rounded-[10px] border p-2.5 text-left transition-colors",
+                    item.id === file?.id && "border-primary bg-primary-light text-primary",
+                  )}
+                  onClick={() => onSelectFile(item.id)}
+                >
+                  <span className={cn("grid size-8 shrink-0 place-items-center rounded-md text-[10px] font-bold", fileTypeClass(typeLabel))}>{typeLabel}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-semibold">{item.name}</span>
+                    <span className="text-muted-foreground block text-xs">
+                      {fileTypeDescription(typeLabel)} · {item.sizeLabel}
+                    </span>
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ) : null}
+      <div className="border-border border-b px-5 py-4">
+        <label className="text-muted-foreground mb-2 block text-xs font-semibold" htmlFor={scoreInputId}>Оцінка</label>
+        <div className="flex items-center gap-2">
+          <Input
+            id={scoreInputId}
+            type="number"
+            min={0}
+            max={100}
+            value={currentScore ?? ""}
+            onChange={(event) => onScoreChange(event.target.value === "" ? null : Number(event.target.value))}
+            placeholder="—"
+            className="w-24 text-center text-lg font-bold"
+            disabled={selected.status === "not_submitted"}
+          />
+          <span className="text-muted-foreground text-sm">/ 100</span>
+          <span className="flex-1" />
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="outline" size="icon" aria-label="Інші дії з оцінкою">
+                <MoreHorizontal aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onSelect={() => toast.info("Зміна максимальної оцінки — лише UI")}>Змінити максимальну оцінку</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+      </div>
+      <div className="px-5 py-4">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h3 className="font-bold">Приватні коментарі</h3>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button type="button" variant="outline" size="icon" aria-label="Відкрити в чаті">
+                <MessageSquare aria-hidden="true" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Відкрити в чаті</TooltipContent>
+          </Tooltip>
+        </div>
+        <div className="space-y-2">
+          <div className="bg-muted rounded-xl p-3 text-sm">
+            <div className="text-muted-foreground mb-1 text-xs">Студент · 09:42</div>
+            Додала джерела окремим файлом.
+          </div>
+          <div className="bg-primary-light text-primary rounded-xl p-3 text-sm">
+            <div className="mb-1 text-xs">Ви · 10:05</div>
+            Дякую, перевірю роботу сьогодні.
+          </div>
+        </div>
+        <div className="mt-3 flex items-center gap-2">
+          <Input placeholder="Ваш коментар…" aria-label="Приватний коментар" />
+          <Button type="button" variant="default" size="icon" aria-label="Надіслати коментар">
+            <Send aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
+    </>
   )
 }

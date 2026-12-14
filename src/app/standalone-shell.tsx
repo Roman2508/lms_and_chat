@@ -239,6 +239,8 @@ function Sidebar({
  */
 export function StandaloneShell() {
   const { resolvedTheme, setTheme } = useTheme();
+  const { pathname } = useLocation();
+  const isChatPage = pathname === "/chat";
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [role, setRole] = React.useState<MockRoleKey>(runtimeStore.getRole());
 
@@ -251,7 +253,12 @@ export function StandaloneShell() {
   }, []);
 
   return (
-    <div className="bg-background flex min-h-dvh">
+    <div
+      className={cn(
+        "bg-background flex",
+        isChatPage ? "h-dvh overflow-hidden" : "min-h-dvh",
+      )}
+    >
       {menuOpen ? (
         <button
           type="button"
@@ -263,7 +270,7 @@ export function StandaloneShell() {
 
       <Sidebar collapsed={!menuOpen} onNavigate={() => setMenuOpen(false)} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="bg-card border-border sticky top-0 z-50 flex flex-wrap items-center gap-2 border-b px-3 py-2.5">
           <Button
             type="button"
@@ -323,7 +330,12 @@ export function StandaloneShell() {
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 px-2 py-5 2xs:px-4 md:px-6 md:py-6 overflow-x-hidden">
+        <main
+          className={cn(
+            "min-h-0 min-w-0 flex-1 px-2 py-5 2xs:px-4 md:px-6 md:py-6",
+            isChatPage ? "overflow-hidden" : "overflow-x-hidden",
+          )}
+        >
           <Outlet />
         </main>
       </div>

@@ -400,7 +400,7 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
             ))}
           </div>
 
-          <div className="grid gap-4 md:grid-cols-[300px_minmax(0,_1fr)] md:items-start">
+          <div className="grid gap-4 md:grid-cols-[340px_minmax(0,_1fr)] md:items-start">
             <div className="bg-card overflow-hidden rounded-2xl border shadow-sm">
               <div className="border-border flex items-center gap-2 border-b px-3 py-2.5">
                 <Checkbox
