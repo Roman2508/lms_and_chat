@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, Image as ImageIcon, UploadCloud } from "lucide-react"
 import * as React from "react"
-import { useForm, useWatch } from "react-hook-form"
+import { Controller, useForm, useWatch } from "react-hook-form"
 import { useParams } from "react-router"
 import { toast } from "sonner"
 import { z } from "zod"
@@ -27,6 +27,7 @@ import { useAsyncData } from "@/shared/use-async-data"
 import { LMS_RESOURCES } from "../model/permissions"
 import { coverGradient } from "../model/transforms"
 import { CourseCover } from "../components/course-cover"
+import { ResponsiveDateTimeInput } from "../components/responsive-date-time-input"
 
 const settingsSchema = z.object({
   title: z.string().trim().min(3, "Назва має містити щонайменше 3 символи"),
@@ -235,21 +236,37 @@ export function CourseSettingsPage({ runtime }: { runtime: LmsModuleRuntime }) {
 
                 <div className="space-y-1.5">
                   <Label htmlFor="startDate">Дата початку</Label>
-                  <Input
-                    id="startDate"
-                    type="date"
-                    aria-invalid={Boolean(form.formState.errors.startDate)}
-                    {...form.register("startDate")}
+                  <Controller
+                    control={form.control}
+                    name="startDate"
+                    render={({ field }) => (
+                      <ResponsiveDateTimeInput
+                        id="startDate"
+                        type="date"
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        aria-invalid={Boolean(form.formState.errors.startDate)}
+                      />
+                    )}
                   />
                 </div>
 
                 <div className="space-y-1.5">
                   <Label htmlFor="endDate">Дата завершення</Label>
-                  <Input
-                    id="endDate"
-                    type="date"
-                    aria-invalid={Boolean(form.formState.errors.endDate)}
-                    {...form.register("endDate")}
+                  <Controller
+                    control={form.control}
+                    name="endDate"
+                    render={({ field }) => (
+                      <ResponsiveDateTimeInput
+                        id="endDate"
+                        type="date"
+                        value={field.value}
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        aria-invalid={Boolean(form.formState.errors.endDate)}
+                      />
+                    )}
                   />
                 </div>
 

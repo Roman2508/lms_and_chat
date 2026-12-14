@@ -1,10 +1,18 @@
 import { Eye } from "lucide-react";
 import * as React from "react";
 import { useNavigate, useParams } from "react-router";
+import { toast } from "sonner";
 
 import type { LmsModuleRuntime } from "@/integration/contracts";
 
 import { Button } from "@/components/ui/common/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/common/dialog";
 import {
   EmptyState,
   ErrorState,
@@ -12,6 +20,7 @@ import {
   LoadingState,
 } from "@/components/ui/custom/state-views";
 import { cn } from "@/lib/utils";
+import { RichTextEditor } from "../components/rich-text-editor";
 import { useAsyncData } from "@/shared/use-async-data";
 
 import type { LessonMaterial, MaterialKind } from "../model/types";
@@ -49,18 +58,16 @@ export function CoursePage({ runtime }: { runtime: LmsModuleRuntime }) {
   );
 
   const [tree, setTree] = React.useState<LessonMaterial[]>([]);
+  const treeRef = React.useRef<LessonMaterial[]>([]);
   const [editing, setEditing] = React.useState(false);
+  const [editingLabel, setEditingLabel] = React.useState<LessonMaterial | null>(null);
   const [collapsedIds, setCollapsedIds] = React.useState<Set<number>>(
     new Set(),
   );
 
   React.useEffect(() => {
     if (detail.data) {
-      setTree(detail.data.materials);
-    }
-  }, [detail.data]);
-  React.useEffect(() => {
-    if (detail.data) {
+      treeRef.current = detail.data.materials;
       setTree(detail.data.materials);
     }
   }, [detail.data]);
@@ -147,11 +154,18 @@ export function CoursePage({ runtime }: { runtime: LmsModuleRuntime }) {
   };
 
   const onToggle = (id: number, completed: boolean) => {
-    setTree((current) => toggleMaterial(current, id, completed));
+    updateTree((current) => toggleMaterial(current, id, completed));
   };
 
   const onRename = (id: number, title: string) => {
-    setTree((current) => renameMaterial(current, id, title));
+    updateTree((current) => renameMaterial(current, id, title));
+  };
+
+  const updateTree = (update: (current: LessonMaterial[]) => LessonMaterial[]) => {
+    const next = update(treeRef.current);
+    treeRef.current = next;
+    setTree(next);
+    void runtime.repository.updateMaterials(numericId, next);
   };
 
   const onAdd = (
@@ -182,7 +196,7 @@ export function CoursePage({ runtime }: { runtime: LmsModuleRuntime }) {
       children: [],
     };
 
-    setTree((current) => insertMaterial(current, parentId, index, material));
+    updateTree((current) => insertMaterial(current, parentId, index, material));
   };
 
   const onMove = (
@@ -190,29 +204,46 @@ export function CoursePage({ runtime }: { runtime: LmsModuleRuntime }) {
     targetParentId: string | null,
     targetIndex: number,
   ) => {
-    setTree((current) =>
+    updateTree((current) =>
       moveMaterial(current, id, targetParentId, targetIndex),
     );
   };
 
   const onAction = (id: number, action: ItemAction) => {
     if (action === "settings") {
+      const material = findMaterial(tree, id)?.node;
+
+      if (material?.kind === "label") {
+        setEditingLabel(material);
+        return;
+      }
+
+      if (material?.kind === "assign") {
+        navigate(`/lms/courses/${numericId}/assignments/${id}?tab=settings`);
+        return;
+      }
+
+      if (material && ["file", "page", "folder", "url"].includes(material.kind)) {
+        navigate(`/lms/courses/${numericId}/materials/${id}?tab=settings`);
+        return;
+      }
+
       navigate(`/lms/courses/${numericId}/settings`);
       return;
     }
 
     if (action === "hide" || action === "show") {
-      setTree((current) => toggleMaterialHidden(current, id));
+      updateTree((current) => toggleMaterialHidden(current, id));
       return;
     }
 
     if (action === "delete") {
-      setTree((current) => removeMaterial(current, id));
+      updateTree((current) => removeMaterial(current, id));
       return;
     }
 
     if (action === "copy") {
-      setTree((current) => {
+      updateTree((current) => {
         const location = findMaterial(current, id);
 
         if (!location) {
@@ -238,6 +269,7 @@ export function CoursePage({ runtime }: { runtime: LmsModuleRuntime }) {
   };
 
   return (
+    <>
     <div className="bg-background min-h-[calc(100vh-8rem)] md:-m-6 md:p-4 lg:p-6 !pt-0">
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,310px)]">
         <div className="space-y-4">
@@ -279,6 +311,7 @@ export function CoursePage({ runtime }: { runtime: LmsModuleRuntime }) {
           <CourseContentTree
             materials={tree}
             editing={editing}
+            canEdit={canEdit}
             collapsedIds={collapsedIds}
             onToggleCollapse={toggleCollapse}
             handlers={{ onToggle, onRename, onAdd, onMove, onAction }}
@@ -294,7 +327,7 @@ export function CoursePage({ runtime }: { runtime: LmsModuleRuntime }) {
             </p>
           </div>
 
-          <div className="bg-card overflow-hidden rounded-2xl border shadow-[var(--shadow-card)]">
+          <div className="bg-card hidden overflow-hidden rounded-2xl border shadow-[var(--shadow-card)] lg:block">
             <div className="border-border flex items-center gap-2.5 border-b px-[18px] py-[13px]">
               <h2 className="text-[15px] font-semibold">Зміст курсу</h2>
             </div>
@@ -361,5 +394,77 @@ export function CoursePage({ runtime }: { runtime: LmsModuleRuntime }) {
         </aside>
       </div>
     </div>
+    <LabelMaterialEditor
+      material={editingLabel}
+      onOpenChange={(open) => !open && setEditingLabel(null)}
+      onSave={async (materialId, contentHtml) => {
+        try {
+          const updated = await runtime.repository.updateMaterial(numericId, materialId, { contentHtml });
+          if (!updated) throw new Error("Напис не знайдено");
+          updateTree((current) => updateMaterialContent(current, materialId, contentHtml));
+          setEditingLabel(null);
+          toast.success("Напис збережено");
+        } catch (cause) {
+          toast.error(cause instanceof Error ? cause.message : "Не вдалося зберегти напис");
+        }
+      }}
+    />
+    </>
+  );
+}
+
+function updateMaterialContent(nodes: LessonMaterial[], id: number, contentHtml: string): LessonMaterial[] {
+  return nodes.map((node) => ({
+    ...node,
+    ...(node.id === id ? { contentHtml } : {}),
+    children: updateMaterialContent(node.children, id, contentHtml),
+  }));
+}
+
+function LabelMaterialEditor({
+  material,
+  onOpenChange,
+  onSave,
+}: {
+  material: LessonMaterial | null;
+  onOpenChange: (open: boolean) => void;
+  onSave: (materialId: number, contentHtml: string) => Promise<void>;
+}) {
+  const [content, setContent] = React.useState("");
+  const [saving, setSaving] = React.useState(false);
+
+  React.useEffect(() => {
+    const initial = material?.contentHtml ?? material?.title ?? "";
+    setContent(initial.startsWith("<") ? initial : `<p>${initial.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</p>`);
+  }, [material]);
+
+  const save = async () => {
+    if (!material) return;
+    setSaving(true);
+    await onSave(material.id, content);
+    setSaving(false);
+  };
+
+  return (
+    <Dialog open={Boolean(material)} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>Налаштування напису</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <p className="text-sm font-medium">Текст у структурі курсу</p>
+            <p className="text-muted-foreground text-xs">Для напису доступні базове форматування, списки й посилання. Таблиці та зображення краще розміщувати на сторінці.</p>
+            <RichTextEditor value={content} onChange={setContent} compact />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Скасувати</Button>
+          <Button type="button" disabled={saving} onClick={() => void save()}>
+            {saving ? "Збереження…" : "Зберегти"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

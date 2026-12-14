@@ -39,6 +39,33 @@ function paginate<T>(items: T[], page = 1, limit = 20): PageResult<T> {
   }
 }
 
+function updateMaterialTree(
+  nodes: CourseDetail["materials"],
+  materialId: number,
+  courseId: number,
+  changes: Partial<CourseDetail["materials"][number]>,
+): { nodes: CourseDetail["materials"]; updated: CourseDetail["materials"][number] | null } {
+  let updated: CourseDetail["materials"][number] | null = null
+  const nextNodes = nodes.map((node) => {
+    if (node.id === materialId && node.courseId === courseId) {
+      updated = { ...node, ...changes }
+      return updated
+    }
+
+    if (node.children.length === 0) return node
+
+    const result = updateMaterialTree(node.children, materialId, courseId, changes)
+    if (result.updated) {
+      updated = result.updated
+      return { ...node, children: result.nodes }
+    }
+
+    return node
+  })
+
+  return { nodes: nextNodes, updated }
+}
+
 /**
  * In-memory LMS repository used by the standalone preview.
  * It implements the exact same async contract as a future EMS HTTP adapter.
@@ -94,11 +121,60 @@ export function createMockLmsRepository(): LmsRepository {
     listMaterials: async (courseId: number) =>
       delay(mockMaterials.filter((material) => material.courseId === courseId)),
 
+    updateMaterial: async (courseId, materialId, changes) => {
+      const result = updateMaterialTree(
+        mockMaterials.filter((material) => material.courseId === courseId),
+        materialId,
+        courseId,
+        changes,
+      )
+      const courseRoots = mockMaterials.filter((material) => material.courseId === courseId)
+      const firstIndex = mockMaterials.findIndex((material) => material.courseId === courseId)
+
+      if (result.updated && firstIndex >= 0) {
+        mockMaterials.splice(firstIndex, courseRoots.length, ...result.nodes)
+      }
+
+      return delay(result.updated)
+    },
+
+    updateMaterials: async (courseId, materials) => {
+      const firstIndex = mockMaterials.findIndex((material) => material.courseId === courseId)
+      const courseRoots = mockMaterials.filter((material) => material.courseId === courseId)
+      const insertIndex = firstIndex < 0 ? mockMaterials.length : firstIndex
+
+      mockMaterials.splice(insertIndex, courseRoots.length, ...materials)
+      return delay(undefined)
+    },
+
     listAssignments: async (courseId: number) =>
       delay(mockAssignments.filter((assignment) => assignment.courseId === courseId)),
 
     getAssignment: async (assignmentId: number) =>
       delay(mockAssignments.find((assignment) => assignment.id === assignmentId) ?? null),
+
+    updateAssignment: async (assignmentId, changes) => {
+      const assignmentIndex = mockAssignments.findIndex((item) => item.id === assignmentId)
+      if (assignmentIndex < 0) return delay(null)
+
+      const updated = { ...mockAssignments[assignmentIndex], ...changes }
+      mockAssignments[assignmentIndex] = updated
+
+      const courseMaterials = mockMaterials.filter((item) => item.courseId === updated.courseId)
+      const materialResult = updateMaterialTree(courseMaterials, assignmentId, updated.courseId, {
+        ...(changes.title === undefined ? {} : { title: changes.title }),
+        ...(changes.description === undefined ? {} : { description: changes.description }),
+        ...(changes.hidden === undefined ? {} : { hidden: changes.hidden }),
+        ...(changes.files === undefined ? {} : { files: changes.files }),
+        ...(changes.showOnCoursePage === undefined ? {} : { showOnCoursePage: changes.showOnCoursePage }),
+      })
+      const firstIndex = mockMaterials.findIndex((item) => item.courseId === updated.courseId)
+      if (materialResult.updated && firstIndex >= 0) {
+        mockMaterials.splice(firstIndex, courseMaterials.length, ...materialResult.nodes)
+      }
+
+      return delay(updated)
+    },
 
     listSubmissions: async (assignmentId: number) =>
       delay(submissions.filter((submission) => submission.assignmentId === assignmentId)),

@@ -43,6 +43,7 @@ export function CourseLayout({ runtime }: { runtime: LmsModuleRuntime }) {
   const isStandaloneContentRoute =
     pathname.endsWith(`/courses/${courseId}/access`) ||
     pathname.includes(`/courses/${courseId}/assignments/`) ||
+    pathname.includes(`/courses/${courseId}/materials/`) ||
     pathname.includes(`/courses/${courseId}/assessments/`) ||
     (pathname.includes(`/courses/${courseId}/question-banks`) &&
       pathname !== `/lms/courses/${courseId}/question-banks`) ||

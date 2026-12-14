@@ -112,8 +112,9 @@ export function GradingPage({ runtime }: { runtime: LmsModuleRuntime }) {
                     {assignment.title}
                   </Link>
                   <p className="text-muted-foreground text-xs">
-                    {assignment.sectionPath.join(" · ")} · термін{" "}
-                    {new Date(assignment.dueAt).toLocaleDateString("uk-UA")}
+                    {assignment.sectionPath.join(" · ")} · {assignment.dueDateEnabled === false
+                      ? "без терміну здачі"
+                      : `термін ${new Date(assignment.dueAt).toLocaleDateString("uk-UA")}`}
                   </p>
                 </div>
 

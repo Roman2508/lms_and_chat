@@ -54,8 +54,18 @@ export type LmsRepository = {
   getCourse: (courseId: number) => Promise<Course | null>
   getCourseDetail: (courseId: number) => Promise<CourseDetail | null>
   listMaterials: (courseId: number) => Promise<LessonMaterial[]>
+  updateMaterial: (
+    courseId: number,
+    materialId: number,
+    changes: Partial<LessonMaterial>,
+  ) => Promise<LessonMaterial | null>
+  updateMaterials: (courseId: number, materials: LessonMaterial[]) => Promise<void>
   listAssignments: (courseId: number) => Promise<Assignment[]>
   getAssignment: (assignmentId: number) => Promise<Assignment | null>
+  updateAssignment?: (
+    assignmentId: number,
+    changes: Partial<Assignment>,
+  ) => Promise<Assignment | null>
   listSubmissions: (assignmentId: number) => Promise<Submission[]>
   listParticipants: (query: ParticipantQuery) => Promise<PageResult<EmsUser>>
   listAssessments: (courseId: number) => Promise<Assessment[]>

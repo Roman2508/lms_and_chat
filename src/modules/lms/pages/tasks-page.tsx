@@ -65,6 +65,7 @@ export function TasksPage({ runtime }: { runtime: LmsModuleRuntime }) {
   }
 
   const all = assignments.data ?? [];
+  const canEditAssignments = runtime.can(LMS_RESOURCES.assignment, "edit");
   const studentTotal = course.data?.studentCount ?? 0;
   const pendingTotal = all.reduce(
     (total, item) =>
@@ -72,10 +73,16 @@ export function TasksPage({ runtime }: { runtime: LmsModuleRuntime }) {
     0,
   );
   const visible = all.filter(
-    (assignment) =>
-      scope === "all" ||
-      (!assignment.hidden &&
-        assignment.submissionCount > assignment.gradedCount),
+    (assignment) => {
+      if (!canEditAssignments && assignment.showOnCoursePage === false) {
+        return false;
+      }
+      return (
+        scope === "all" ||
+        (!assignment.hidden &&
+          assignment.submissionCount > assignment.gradedCount)
+      );
+    },
   );
   const groups = new Map<string, AssignmentGroup>();
 
@@ -215,10 +222,9 @@ export function TasksPage({ runtime }: { runtime: LmsModuleRuntime }) {
                         <p className="text-muted-foreground text-xs">
                           {assignment.sectionPath.slice(1).join(" · ") ||
                             "Без підрозділу"}{" "}
-                          · термін{" "}
-                          {new Date(assignment.dueAt).toLocaleDateString(
-                            "uk-UA",
-                          )}
+                          · {assignment.dueDateEnabled === false
+                            ? "без терміну здачі"
+                            : `термін ${new Date(assignment.dueAt).toLocaleDateString("uk-UA")}`}
                         </p>
                       </div>
                     </div>

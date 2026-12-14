@@ -68,9 +68,15 @@ export type MaterialKind =
   | "assign"
   | "quiz"
   | "url"
-  | "forum"
   | "folder"
   | "label"
+
+export type MaterialAttachment = {
+  id: number
+  name: string
+  sizeLabel: string
+  url?: string
+}
 
 /**
  * Вузол структури курсу. Теми (`section`) містять підтеми та матеріали,
@@ -83,6 +89,17 @@ export type LessonMaterial = {
   title: string
   /** Додатковий опис під назвою (розмір файлу, термін тощо). */
   meta: string
+  description?: string
+  contentHtml?: string
+  files?: MaterialAttachment[]
+  /** Відкривати вкладений файл одразу замість сторінки матеріалу (за замовчуванням — так). */
+  openFileDirectly?: boolean
+  /** Завантажувати файл замість попереднього перегляду, якщо він відкривається одразу. */
+  downloadFileOnOpen?: boolean
+  /** Чи показувати матеріал типу «Файл» у структурі курсу (за замовчуванням — так). */
+  showOnCoursePage?: boolean
+  openInNewTab?: boolean
+  showChildrenOnCoursePage?: boolean
   url: string | null
   completed: boolean
   published: boolean
@@ -101,8 +118,20 @@ export type Assignment = {
   kind: AssignmentKind
   dueAt: string
   openedAt: string
+  openDateEnabled?: boolean
+  dueDateEnabled?: boolean
   maxScore: number
   attempts: number
+  /** Файли з умовою та матеріалами до завдання. */
+  files?: MaterialAttachment[]
+  /** Максимальна кількість файлів у поданні студента. */
+  maxSubmissionFiles?: number
+  /** Максимальний сумарний розмір файлів подання в мегабайтах. */
+  maxSubmissionSizeMb?: number
+  /** Дозволені розширення файлів без крапки; відсутнє значення означає всі типи. */
+  allowedSubmissionExtensions?: string[]
+  /** Чи показувати завдання у структурі курсу. */
+  showOnCoursePage?: boolean
   hidden: boolean
   locked: boolean
   criteria: { label: string; weight: number }[]

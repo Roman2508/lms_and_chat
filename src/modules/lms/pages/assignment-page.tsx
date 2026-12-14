@@ -6,6 +6,7 @@ import {
   Download,
   FileText,
   MessageSquare,
+  Save,
   Send,
   Trash2,
   Upload,
@@ -21,6 +22,20 @@ import type { LmsModuleRuntime } from "@/integration/contracts";
 import { Badge } from "@/components/ui/common/badge";
 import { Button } from "@/components/ui/common/button";
 import { Checkbox } from "@/components/ui/common/checkbox";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/common/accordion";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/common/dialog";
 import { Input } from "@/components/ui/common/input";
 import { Label } from "@/components/ui/common/label";
 import { Avatar, AvatarFallback } from "@/components/ui/common/avatar";
@@ -47,10 +62,16 @@ import { customDayjs } from "@/lib/dayjs";
 import { cn } from "@/lib/utils";
 import { useAsyncData } from "@/shared/use-async-data";
 
-import type { Assignment, SubmissionStatus } from "../model/types";
+import type {
+  Assignment,
+  MaterialAttachment,
+  SubmissionStatus,
+} from "../model/types";
 
 import { LMS_RESOURCES } from "../model/permissions";
 import { computeSubmissionStats, initialsOf } from "../model/transforms";
+import { MaterialFileBlock } from "../components/material-file-block";
+import { ResponsiveDateTimeInput } from "../components/responsive-date-time-input";
 
 const gradeSchema = z.object({
   score: z
@@ -106,10 +127,72 @@ const STATUS_LABEL = {
 } as const;
 
 const MOCK_SUBMISSION_FILES = [
-  { name: "Практична_1_Мартін.docx", size: "1,2 МБ" },
-  { name: "Таблиця_груп_ЛЗ.pdf", size: "842 КБ" },
-  { name: "Джерела.docx", size: "214 КБ" },
+  { name: "Практична_1_Мартін.docx", size: "1,2 МБ", sizeMb: 1.2 },
+  { name: "Таблиця_груп_ЛЗ.pdf", size: "842 КБ", sizeMb: 0.82 },
+  { name: "Джерела.docx", size: "214 КБ", sizeMb: 0.21 },
 ] as const;
+
+const SUBMISSION_FILE_GROUPS = [
+  {
+    label: "Таблиці",
+    types: ["xls", "xlsx", "xlsm", "csv", "gsheet", "ods", "ots"],
+  },
+  {
+    label: "Документи",
+    types: [
+      "doc",
+      "docx",
+      "epub",
+      "gdoc",
+      "odt",
+      "ott",
+      "oth",
+      "pdf",
+      "rtf",
+      "fdb",
+    ],
+  },
+  {
+    label: "Зображення",
+    types: [
+      "bmp",
+      "gif",
+      "heic",
+      "heif",
+      "jpeg",
+      "jpg",
+      "png",
+      "svg",
+      "tif",
+      "tiff",
+      "webp",
+    ],
+  },
+  {
+    label: "Презентації",
+    types: ["odp", "ppt", "pptx", "gslides"],
+  },
+  {
+    label: "Аудіо",
+    types: ["aac", "flac", "m4a", "mp3", "ogg", "wav"],
+  },
+  {
+    label: "Відео",
+    types: ["avi", "mov", "mp4", "mpeg", "webm"],
+  },
+  {
+    label: "Архіви",
+    types: ["7z", "gz", "rar", "tar", "zip"],
+  },
+  {
+    label: "Код та інші текстові файли",
+    types: ["css", "html", "js", "json", "md", "py", "xml"],
+  },
+] as const;
+
+const ALL_SUBMISSION_FILE_TYPES = SUBMISSION_FILE_GROUPS.flatMap(
+  (group) => group.types,
+);
 
 function fileTypeLabel(name: string) {
   const extension = name.split(".").pop()?.toUpperCase() ?? "FILE";
@@ -167,13 +250,15 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
   >("all");
   const [groupFilter, setGroupFilter] = React.useState("all");
   const [sortMode, setSortMode] = React.useState<"status" | "name">("status");
+  const canEditAssignment = runtime.can(LMS_RESOURCES.assignment, "edit");
   const tabParam = searchParams.get("tab");
   const activeTab: "condition" | "submissions" | "settings" =
     tabParam === "submissions" ||
-    tabParam === "settings" ||
     tabParam === "condition"
       ? tabParam
-      : "condition";
+      : tabParam === "settings" && canEditAssignment
+        ? "settings"
+        : "condition";
 
   const setActiveTab = (tab: "condition" | "submissions" | "settings") => {
     const nextParams = new URLSearchParams(searchParams);
@@ -303,8 +388,10 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
             </h1>
             <div className="flex min-w-0 items-center justify-start gap-2 md:block">
               <p className="text-muted-foreground min-w-0 text-sm">
-                Фармакологія · Термін здачі:{" "}
-                {customDayjs(assignment.data.dueAt).format("D MMMM, HH:mm")}
+                Фармакологія
+                {assignment.data.dueDateEnabled === false
+                  ? " · без терміну здачі"
+                  : ` · Термін здачі: ${customDayjs(assignment.data.dueAt).format("D MMMM, HH:mm")}`}
               </p>
               <Badge variant="warning" className="shrink-0 md:hidden">
                 <Clock aria-hidden="true" />
@@ -326,7 +413,9 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
             ["submissions", "Роботи студентів"],
             ["settings", "Налаштування"],
           ] as const
-        ).map(([key, label]) => (
+        )
+          .filter(([key]) => key !== "settings" || canEditAssignment)
+          .map(([key, label]) => (
           <button
             key={key}
             type="button"
@@ -341,13 +430,32 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
           >
             {label}
           </button>
-        ))}
+          ))}
       </div>
 
       {activeTab === "settings" ? (
-        <EmptyState
-          title="Налаштування завдання"
-          description="Налаштування будуть доступні пізніше."
+        <AssignmentSettings
+          assignment={assignment.data}
+          onSave={async (changes) => {
+            const updateAssignment = runtime.repository.updateAssignment;
+            if (!updateAssignment) {
+              toast.error("Збереження налаштувань завдання недоступне.");
+              return;
+            }
+
+            try {
+              const updated = await updateAssignment(assignment.data.id, changes);
+              if (!updated) throw new Error("Завдання не знайдено");
+              assignment.reload();
+              toast.success("Налаштування завдання збережено");
+            } catch (cause) {
+              toast.error(
+                cause instanceof Error
+                  ? cause.message
+                  : "Не вдалося зберегти налаштування завдання",
+              );
+            }
+          }}
         />
       ) : activeTab === "condition" ? (
         <AssignmentOverview assignment={assignment.data} />
@@ -867,18 +975,620 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
   );
 }
 
+function toDateTimeLocal(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 16);
+}
+
+function fromDateTimeLocal(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "" : date.toISOString();
+}
+
+function formatAssignmentFileSize(size: number) {
+  if (size < 1024 * 1024) {
+    return `${Math.max(1, Math.round(size / 1024))} КБ`;
+  }
+  return `${(size / (1024 * 1024)).toFixed(1).replace(".", ",")} МБ`;
+}
+
+function AssignmentSettings({
+  assignment,
+  onSave,
+}: {
+  assignment: Assignment;
+  onSave: (changes: Partial<Assignment>) => Promise<void>;
+}) {
+  const [title, setTitle] = React.useState(assignment.title);
+  const [description, setDescription] = React.useState(assignment.description);
+  const [openedAt, setOpenedAt] = React.useState(toDateTimeLocal(assignment.openedAt));
+  const [dueAt, setDueAt] = React.useState(toDateTimeLocal(assignment.dueAt));
+  const [openDateEnabled, setOpenDateEnabled] = React.useState(assignment.openDateEnabled === true);
+  const [dueDateEnabled, setDueDateEnabled] = React.useState(assignment.dueDateEnabled === true);
+  const [maxScore, setMaxScore] = React.useState(String(assignment.maxScore ?? 12));
+  const [files, setFiles] = React.useState(assignment.files ?? []);
+  const [maxSubmissionFiles, setMaxSubmissionFiles] = React.useState(
+    String(assignment.maxSubmissionFiles ?? 3),
+  );
+  const [maxSubmissionSizeMb, setMaxSubmissionSizeMb] = React.useState(
+    String(assignment.maxSubmissionSizeMb ?? 20),
+  );
+  const [allowedSubmissionExtensions, setAllowedSubmissionExtensions] =
+    React.useState<string[]>(
+      assignment.allowedSubmissionExtensions ?? [...ALL_SUBMISSION_FILE_TYPES],
+    );
+  const [draftSubmissionExtensions, setDraftSubmissionExtensions] =
+    React.useState<string[]>([]);
+  const [expandedSubmissionGroups, setExpandedSubmissionGroups] =
+    React.useState<string[]>([]);
+  const [fileTypesDialogOpen, setFileTypesDialogOpen] = React.useState(false);
+  const [showOnCoursePage, setShowOnCoursePage] = React.useState(
+    assignment.showOnCoursePage !== false,
+  );
+  const [saving, setSaving] = React.useState(false);
+
+  React.useEffect(() => {
+    setTitle(assignment.title);
+    setDescription(assignment.description);
+    setOpenedAt(toDateTimeLocal(assignment.openedAt));
+    setDueAt(toDateTimeLocal(assignment.dueAt));
+    setOpenDateEnabled(assignment.openDateEnabled === true);
+    setDueDateEnabled(assignment.dueDateEnabled === true);
+    setMaxScore(String(assignment.maxScore ?? 12));
+    setFiles(assignment.files ?? []);
+    setMaxSubmissionFiles(String(assignment.maxSubmissionFiles ?? 3));
+    setMaxSubmissionSizeMb(String(assignment.maxSubmissionSizeMb ?? 20));
+    setAllowedSubmissionExtensions(
+      assignment.allowedSubmissionExtensions ?? [...ALL_SUBMISSION_FILE_TYPES],
+    );
+    setShowOnCoursePage(assignment.showOnCoursePage !== false);
+  }, [assignment]);
+
+  const addFiles = (selected: FileList | null) => {
+    if (!selected) return;
+    const additions: MaterialAttachment[] = Array.from(selected).map((file) => ({
+      id: Date.now() + Math.floor(Math.random() * 100000),
+      name: file.name,
+      sizeLabel: formatAssignmentFileSize(file.size),
+      url: URL.createObjectURL(file),
+    }));
+    setFiles((current) => [...current, ...additions]);
+  };
+
+  const toggleDraftExtension = (extension: string, checked: boolean) => {
+    setDraftSubmissionExtensions((current) =>
+      checked
+        ? current.includes(extension)
+          ? current
+          : [...current, extension]
+        : current.filter((item) => item !== extension),
+    );
+  };
+
+  const toggleDraftGroup = (extensions: readonly string[], checked: boolean) => {
+    setDraftSubmissionExtensions((current) => {
+      if (checked) {
+        return [...new Set([...current, ...extensions])];
+      }
+      return current.filter((extension) => !extensions.includes(extension));
+    });
+  };
+
+  const openFileTypesDialog = () => {
+    setDraftSubmissionExtensions([...allowedSubmissionExtensions]);
+    setFileTypesDialogOpen(true);
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const parsedMaxScore = Number(maxScore);
+    const parsedMaxSubmissionFiles = Number(maxSubmissionFiles);
+    const parsedMaxSubmissionSizeMb = Number(maxSubmissionSizeMb);
+    const normalizedOpenedAt = fromDateTimeLocal(openedAt);
+    const normalizedDueAt = fromDateTimeLocal(dueAt);
+
+    if (!title.trim()) {
+      toast.error("Вкажіть назву завдання");
+      return;
+    }
+    if (files.some((file) => !file.name.trim())) {
+      toast.error("Вкажіть назву для кожного файлу завдання");
+      return;
+    }
+    if (openDateEnabled && !normalizedOpenedAt) {
+      toast.error("Вкажіть дату відкриття завдання");
+      return;
+    }
+    if (dueDateEnabled && !normalizedDueAt) {
+      toast.error("Вкажіть кінцевий термін здачі");
+      return;
+    }
+    if (
+      openDateEnabled &&
+      dueDateEnabled &&
+      new Date(normalizedDueAt) < new Date(normalizedOpenedAt)
+    ) {
+      toast.error("Термін здачі не може бути раніше за дату відкриття");
+      return;
+    }
+    if (!Number.isFinite(parsedMaxScore) || parsedMaxScore < 0) {
+      toast.error("Максимальна оцінка має бути невід’ємним числом");
+      return;
+    }
+    if (!Number.isInteger(parsedMaxSubmissionFiles) || parsedMaxSubmissionFiles < 0) {
+      toast.error("Максимум файлів має бути цілим числом не менше 0");
+      return;
+    }
+    if (!Number.isFinite(parsedMaxSubmissionSizeMb) || parsedMaxSubmissionSizeMb <= 0) {
+      toast.error("Максимальний розмір має бути більшим за 0 МБ");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      await onSave({
+        title: title.trim(),
+        description,
+        openedAt: normalizedOpenedAt || assignment.openedAt,
+        dueAt: normalizedDueAt || assignment.dueAt,
+        openDateEnabled,
+        dueDateEnabled,
+        maxScore: parsedMaxScore,
+        files: files.map((file) => ({ ...file, name: file.name.trim() })),
+        maxSubmissionFiles: parsedMaxSubmissionFiles,
+        maxSubmissionSizeMb: parsedMaxSubmissionSizeMb,
+        allowedSubmissionExtensions,
+        showOnCoursePage,
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <form className="space-y-4" onSubmit={(event) => void handleSubmit(event)}>
+      <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+        <div className="border-b px-4 py-3">
+          <h2 className="text-[15px] font-semibold">Загальні</h2>
+        </div>
+        <div className="grid gap-4 p-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="assignment-settings-title">Назва завдання</Label>
+            <Input
+              id="assignment-settings-title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="assignment-settings-description">Умова завдання</Label>
+            <Textarea
+              id="assignment-settings-description"
+              rows={5}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+        <div className="border-b px-4 py-3">
+          <h2 className="text-[15px] font-semibold">Файли завдання</h2>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Додайте матеріали, які знадобляться здобувачам для виконання.
+          </p>
+        </div>
+        <div className="space-y-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-muted-foreground text-sm">
+              Ці файли будуть доступні на сторінці завдання.
+            </p>
+            <Label
+              htmlFor="assignment-instruction-files"
+              className="bg-background hover:bg-muted inline-flex h-10 cursor-pointer items-center rounded-md border px-3 text-sm font-medium"
+            >
+              Додати файли
+            </Label>
+            <input
+              id="assignment-instruction-files"
+              type="file"
+              multiple
+              className="sr-only"
+              onChange={(event) => {
+                addFiles(event.target.files);
+                event.target.value = "";
+              }}
+            />
+          </div>
+          {files.length > 0 ? (
+            <div className="space-y-3">
+              {files.map((file) => (
+                <MaterialFileBlock
+                  key={file.id}
+                  name={file.name}
+                  sizeLabel={file.sizeLabel}
+                  url={file.url}
+                  onNameChange={(name) =>
+                    setFiles((current) =>
+                      current.map((item) =>
+                        item.id === file.id ? { ...item, name } : item,
+                      ),
+                    )
+                  }
+                  action={(
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      aria-label={`Видалити ${file.name}`}
+                      onClick={() =>
+                        setFiles((current) =>
+                          current.filter((item) => item.id !== file.id),
+                        )
+                      }
+                    >
+                      <Trash2 aria-hidden="true" />
+                      <span className="hidden md:inline">Видалити</span>
+                    </Button>
+                  )}
+                />
+              ))}
+            </div>
+          ) : (
+            <p className="text-muted-foreground rounded-lg border border-dashed px-4 py-6 text-center text-sm">
+              Файли до завдання ще не додані.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+        <div className="border-b px-4 py-3">
+          <h2 className="text-[15px] font-semibold">Типи подання відповідей</h2>
+          <p className="text-muted-foreground mt-1 text-sm">
+            Налаштуйте файли, які здобувачі зможуть додати до своєї відповіді.
+          </p>
+        </div>
+        <div className="grid gap-4 p-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="assignment-max-submission-files">
+              Максимум файлів для завантаження
+            </Label>
+            <Input
+              id="assignment-max-submission-files"
+              type="number"
+              min="0"
+              step="1"
+              value={maxSubmissionFiles}
+              onChange={(event) => setMaxSubmissionFiles(event.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="assignment-max-submission-size">
+              Макс. сумарний розмір файлів, МБ
+            </Label>
+            <Input
+              id="assignment-max-submission-size"
+              type="number"
+              min="0.1"
+              step="0.1"
+              value={maxSubmissionSizeMb}
+              onChange={(event) => setMaxSubmissionSizeMb(event.target.value)}
+              required
+            />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <p className="text-sm font-medium">Прийнятні типи файлів</p>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full justify-between sm:w-auto"
+              onClick={openFileTypesDialog}
+            >
+              {allowedSubmissionExtensions.length === ALL_SUBMISSION_FILE_TYPES.length
+                ? "Усі типи файлів"
+                : `Вибрано типів: ${allowedSubmissionExtensions.length}`}
+              <FileText aria-hidden="true" />
+            </Button>
+            <div className="space-y-1 text-sm">
+              {SUBMISSION_FILE_GROUPS.map((group) => {
+                const selected = group.types.filter((extension) =>
+                  allowedSubmissionExtensions.includes(extension),
+                );
+                if (selected.length === 0) return null;
+
+                return (
+                  <p key={group.label}>
+                    <strong>{group.label}:</strong>{" "}
+                    <span className="text-muted-foreground font-normal">
+                      {selected.map((extension) => `.${extension}`).join(", ")}
+                    </span>
+                  </p>
+                );
+              })}
+              {allowedSubmissionExtensions.length === 0 ? (
+                <p className="text-muted-foreground">Типи файлів не вибрані.</p>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+        <div className="border-b px-4 py-3">
+          <h2 className="text-[15px] font-semibold">Доступність</h2>
+        </div>
+        <div className="grid gap-4 p-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+              <Checkbox
+                checked={openDateEnabled}
+                onCheckedChange={(checked) => setOpenDateEnabled(checked === true)}
+              />
+              Відкрити завдання з:
+            </label>
+            <ResponsiveDateTimeInput
+              id="assignment-opened-at"
+              type="datetime-local"
+              value={openedAt}
+              aria-label="Дата й час відкриття завдання"
+              disabled={!openDateEnabled}
+              onChange={setOpenedAt}
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="flex cursor-pointer items-center gap-2 text-sm font-medium">
+              <Checkbox
+                checked={dueDateEnabled}
+                onCheckedChange={(checked) => setDueDateEnabled(checked === true)}
+              />
+              Кінцевий термін здачі:
+            </label>
+            <ResponsiveDateTimeInput
+              id="assignment-due-at"
+              type="datetime-local"
+              value={dueAt}
+              aria-label="Кінцевий термін здачі"
+              disabled={!dueDateEnabled}
+              onChange={setDueAt}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="overflow-hidden rounded-2xl border bg-card shadow-sm">
+        <div className="border-b px-4 py-3">
+          <h2 className="text-[15px] font-semibold">Оцінювання</h2>
+        </div>
+        <div className="grid gap-4 p-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor="assignment-max-score">Максимальна оцінка</Label>
+            <Input
+              id="assignment-max-score"
+              type="number"
+              min="0"
+              step="any"
+              value={maxScore}
+              onChange={(event) => setMaxScore(event.target.value)}
+              required
+            />
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3 rounded-2xl border bg-card p-4 shadow-sm">
+        <h2 className="text-[15px] font-semibold">Видимість матеріалу</h2>
+        <label className="flex cursor-pointer items-start gap-3">
+          <Checkbox
+            checked={showOnCoursePage}
+            onCheckedChange={(checked) => setShowOnCoursePage(checked === true)}
+            className="mt-0.5"
+          />
+          <span>
+            <span className="block text-sm font-medium">
+              Показувати на сторінці курсу
+            </span>
+            <span className="text-muted-foreground mt-1 block text-sm">
+              Якщо вимкнути, завдання не відображатиметься в структурі курсу для
+              здобувачів освіти, але залишиться видимим викладачам і
+              адміністраторам.
+            </span>
+          </span>
+        </label>
+      </section>
+
+      <div className="flex justify-end">
+        <Button type="submit" disabled={saving || !title.trim()}>
+          <Save className="size-4" aria-hidden="true" />
+          Зберегти
+        </Button>
+      </div>
+
+      <Dialog open={fileTypesDialogOpen} onOpenChange={setFileTypesDialogOpen}>
+        <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+          <DialogHeader className="shrink-0 px-5 pt-5 pb-4 pr-14 text-left">
+            <DialogTitle>Прийнятні типи файлів</DialogTitle>
+            <DialogDescription>
+              Виберіть формати, які здобувачі зможуть додавати до відповіді.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex shrink-0 flex-wrap items-center gap-2 px-5 py-3">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setExpandedSubmissionGroups(
+                  SUBMISSION_FILE_GROUPS.map((group) => group.label),
+                )
+              }
+            >
+              Розгорнути всі
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setExpandedSubmissionGroups([])}
+            >
+              Згорнути всі
+            </Button>
+            <span className="text-muted-foreground ms-auto text-xs">
+              Вибрано {draftSubmissionExtensions.length} із {ALL_SUBMISSION_FILE_TYPES.length}
+            </span>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto border-y px-5 py-3">
+            <label className="mb-2 flex min-h-10 cursor-pointer items-center gap-2 border-b pb-2 text-sm font-medium">
+              <Checkbox
+                checked={
+                  draftSubmissionExtensions.length === ALL_SUBMISSION_FILE_TYPES.length
+                    ? true
+                    : draftSubmissionExtensions.length > 0
+                      ? "indeterminate"
+                      : false
+                }
+                onCheckedChange={(checked) =>
+                  setDraftSubmissionExtensions(
+                    checked === true ? [...ALL_SUBMISSION_FILE_TYPES] : [],
+                  )
+                }
+                aria-label="Вибрати всі типи файлів"
+              />
+              Усі типи файлів
+            </label>
+            <Accordion
+              type="multiple"
+              value={expandedSubmissionGroups}
+              onValueChange={setExpandedSubmissionGroups}
+              className="w-full"
+            >
+              {SUBMISSION_FILE_GROUPS.map((group) => {
+                const selectedCount = group.types.filter((extension) =>
+                  draftSubmissionExtensions.includes(extension),
+                ).length;
+
+                return (
+                  <AccordionItem
+                    key={group.label}
+                    value={group.label}
+                    className="border-border border-b last:border-b-0"
+                  >
+                    <div className="flex items-center gap-2">
+                      <Checkbox
+                        checked={
+                          selectedCount === group.types.length
+                            ? true
+                            : selectedCount > 0
+                              ? "indeterminate"
+                              : false
+                        }
+                        onCheckedChange={(checked) =>
+                          toggleDraftGroup(group.types, checked === true)
+                        }
+                        aria-label={`Вибрати всі типи: ${group.label}`}
+                      />
+                      <AccordionTrigger className="min-h-11 rounded-none border-0 px-2 py-2 hover:no-underline">
+                        <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                          <span>{group.label}</span>
+                          <span className="text-muted-foreground text-xs font-normal">
+                            {selectedCount}/{group.types.length}
+                          </span>
+                        </span>
+                      </AccordionTrigger>
+                    </div>
+                    <AccordionContent className="border-0 px-2 pt-1 pb-3">
+                      <div className="grid grid-cols-2 gap-2 2xs:grid-cols-3">
+                        {group.types.map((extension) => (
+                          <label
+                            key={extension}
+                            className="hover:bg-muted flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-2 text-sm"
+                          >
+                            <Checkbox
+                              checked={draftSubmissionExtensions.includes(extension)}
+                              onCheckedChange={(checked) =>
+                                toggleDraftExtension(extension, checked === true)
+                              }
+                            />
+                            .{extension}
+                          </label>
+                        ))}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                );
+              })}
+            </Accordion>
+          </div>
+          <DialogFooter className="shrink-0 border-t bg-background px-5 py-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setFileTypesDialogOpen(false)}
+            >
+              Скасувати
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                setAllowedSubmissionExtensions([...draftSubmissionExtensions]);
+                setFileTypesDialogOpen(false);
+              }}
+            >
+              Застосувати
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </form>
+  );
+}
+
 function AssignmentOverview({ assignment }: { assignment: Assignment }) {
   const [uploadedFiles, setUploadedFiles] = React.useState<
-    Array<{ name: string; size: string }>
+    Array<{ name: string; size: string; sizeMb: number }>
   >([]);
   const [comment, setComment] = React.useState("");
   const [isSubmitted, setIsSubmitted] = React.useState(false);
 
+  const maxSubmissionFiles = assignment.maxSubmissionFiles ?? 3;
+  const maxSubmissionSizeMb = assignment.maxSubmissionSizeMb ?? 20;
+  const allowedExtensions =
+    assignment.allowedSubmissionExtensions ?? [...ALL_SUBMISSION_FILE_TYPES];
+  const totalUploadedSizeMb = uploadedFiles.reduce(
+    (total, file) => total + file.sizeMb,
+    0,
+  );
+
   const handleFileUpload = () => {
-    setUploadedFiles((files) => {
-      if (files.length >= MOCK_SUBMISSION_FILES.length) return files;
-      return [...files, MOCK_SUBMISSION_FILES[files.length]];
-    });
+    if (uploadedFiles.length >= maxSubmissionFiles) return;
+    if (allowedExtensions.length === 0) {
+      toast.error("Для подання не дозволено жодного типу файлів");
+      return;
+    }
+
+    const mockFile = MOCK_SUBMISSION_FILES[uploadedFiles.length];
+    const mockExtension = mockFile?.name.split(".").pop()?.toLowerCase();
+    const nextFile =
+      mockFile && mockExtension && allowedExtensions.includes(mockExtension)
+        ? mockFile
+        : {
+            name: `Відповідь_${uploadedFiles.length + 1}.${allowedExtensions[0]}`,
+            size: "480 КБ",
+            sizeMb: 0.47,
+          };
+
+    if (totalUploadedSizeMb + nextFile.sizeMb > maxSubmissionSizeMb) {
+      toast.error("Перевищено максимальний сумарний розмір файлів");
+      return;
+    }
+
+    setUploadedFiles((current) => [...current, nextFile]);
   };
 
   const handleSubmission = () => {
@@ -899,22 +1609,14 @@ function AssignmentOverview({ assignment }: { assignment: Assignment }) {
           </div>
           <div className="space-y-3 p-4">
             <p className="text-sm">{assignment.description}</p>
-            <div className="bg-muted flex flex-wrap items-center gap-3 rounded-[10px] border p-3">
-              <FileText
-                className="text-muted-foreground size-5"
-                aria-hidden="true"
+            {(assignment.files ?? []).map((file) => (
+              <MaterialFileBlock
+                key={file.id}
+                name={file.name}
+                sizeLabel={file.sizeLabel}
+                url={file.url}
               />
-              <span className="min-w-0 flex-1">
-                <b className="block truncate text-sm">Методичні вказівки.pdf</b>
-                <span className="text-muted-foreground block text-xs">
-                  380 КБ
-                </span>
-              </span>
-              <Button type="button" variant="outline" size="sm">
-                <Download aria-hidden="true" />
-                <span className="hidden md:inline">Завантажити</span>
-              </Button>
-            </div>
+            ))}
           </div>
         </div>
 
@@ -929,7 +1631,7 @@ function AssignmentOverview({ assignment }: { assignment: Assignment }) {
             </Badge>
           </div>
           <div className="p-4">
-            {!isSubmitted ? (
+            {!isSubmitted && uploadedFiles.length < maxSubmissionFiles && allowedExtensions.length > 0 ? (
               <button
                 type="button"
                 onClick={handleFileUpload}
@@ -941,8 +1643,25 @@ function AssignmentOverview({ assignment }: { assignment: Assignment }) {
                     ? "Додати ще файл"
                     : "Перетягніть файли сюди або натисніть, щоб вибрати"}
                 </span>
-                <span className="text-xs">Макс. 3 файли · до 20 МБ</span>
+                <span className="text-xs">
+                  Макс. {maxSubmissionFiles} файлів · до {maxSubmissionSizeMb} МБ загалом
+                </span>
               </button>
+            ) : null}
+            {!isSubmitted && allowedExtensions.length === 0 ? (
+              <p className="text-muted-foreground text-sm">
+                Викладач не дозволив завантаження файлів. Ви можете залишити коментар.
+              </p>
+            ) : null}
+            {!isSubmitted && maxSubmissionFiles === 0 && allowedExtensions.length > 0 ? (
+              <p className="text-muted-foreground text-sm">
+                Завантаження файлів для відповіді вимкнено. Ви можете залишити коментар.
+              </p>
+            ) : null}
+            {!isSubmitted && uploadedFiles.length >= maxSubmissionFiles && maxSubmissionFiles > 0 ? (
+              <p className="text-muted-foreground text-sm">
+                Досягнуто максимальну кількість файлів для подання.
+              </p>
             ) : null}
             {uploadedFiles.map((file, index) => (
               <div
@@ -1017,31 +1736,31 @@ function AssignmentOverview({ assignment }: { assignment: Assignment }) {
             <h2 className="text-[15px] font-semibold">Інформація</h2>
           </div>
           <dl className="divide-border divide-y px-4 py-1 text-sm">
-            <div className="flex items-center justify-between gap-3 py-2">
-              <dt className="text-muted-foreground">Відкрито</dt>
-              <dd>
-                {customDayjs(assignment.openedAt).format("D MMMM, HH:mm")}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between gap-3 py-2">
-              <dt className="text-muted-foreground">Термін здачі</dt>
-              <dd>{customDayjs(assignment.dueAt).format("D MMMM, HH:mm")}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3 py-2">
-              <dt className="text-muted-foreground">Залишилось</dt>
-              <dd>
-                <Badge variant="warning">
-                  <Clock aria-hidden="true" />2 дні 4 год
-                </Badge>
-              </dd>
-            </div>
+            {assignment.openDateEnabled !== false ? (
+              <div className="flex items-center justify-between gap-3 py-2">
+                <dt className="text-muted-foreground">Відкрито</dt>
+                <dd>{customDayjs(assignment.openedAt).format("D MMMM, HH:mm")}</dd>
+              </div>
+            ) : null}
+            {assignment.dueDateEnabled !== false ? (
+              <>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-muted-foreground">Термін здачі</dt>
+                  <dd>{customDayjs(assignment.dueAt).format("D MMMM, HH:mm")}</dd>
+                </div>
+                <div className="flex items-center justify-between gap-3 py-2">
+                  <dt className="text-muted-foreground">Залишилось</dt>
+                  <dd>
+                    <Badge variant="warning">
+                      <Clock aria-hidden="true" />2 дні 4 год
+                    </Badge>
+                  </dd>
+                </div>
+              </>
+            ) : null}
             <div className="flex items-center justify-between gap-3 py-2">
               <dt className="text-muted-foreground">Макс. бал</dt>
               <dd>{assignment.maxScore}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-3 py-2">
-              <dt className="text-muted-foreground">Спроб</dt>
-              <dd>{assignment.attempts}</dd>
             </div>
           </dl>
         </div>

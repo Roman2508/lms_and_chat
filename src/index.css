@@ -29,6 +29,76 @@ html.dark {
 }
 
 @layer utilities {
+  .rich-text-content > :first-child {
+    margin-top: 0;
+  }
+
+  .rich-text-content > :last-child {
+    margin-bottom: 0;
+  }
+
+  .rich-text-content p,
+  .rich-text-content h2,
+  .rich-text-content h3,
+  .rich-text-content blockquote,
+  .rich-text-content ul,
+  .rich-text-content ol {
+    margin-block: 0.75rem;
+  }
+
+  .rich-text-content h2 {
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .rich-text-content h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .rich-text-content ul,
+  .rich-text-content ol {
+    padding-inline-start: 1.5rem;
+  }
+
+  .rich-text-content ul {
+    list-style: disc;
+  }
+
+  .rich-text-content ol {
+    list-style: decimal;
+  }
+
+  .rich-text-content a {
+    color: rgb(var(--primary));
+    text-decoration: underline;
+  }
+
+  .rich-text-content table {
+    width: 100%;
+    margin-block: 0.75rem;
+    border-collapse: collapse;
+  }
+
+  .rich-text-content th,
+  .rich-text-content td {
+    border: 1px solid rgb(var(--border));
+    padding: 0.5rem;
+    text-align: start;
+  }
+
+  .rich-text-content th {
+    background: rgb(var(--muted));
+    font-weight: 600;
+  }
+
+  .rich-text-content img {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+    margin-block: 0.5rem;
+  }
+
   .chat-message-pattern {
     background-color: rgba(var(--muted), 0.28);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%23566f8f' stroke-opacity='.13' stroke-width='1.35' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 13h22a5 5 0 0 1 5 5v7a5 5 0 0 1-5 5H21l-5 4v-4H8a5 5 0 0 1-5-5v-7a5 5 0 0 1 5-5Z'/%3E%3Cpath d='M65 8h13a4 4 0 0 1 4 4v5a4 4 0 0 1-4 4h-5l-3 3v-3h-5a4 4 0 0 1-4-4v-5a4 4 0 0 1 4-4Z'/%3E%3Ccircle cx='53' cy='42' r='6'/%3E%3Cpath d='M51 42h4M53 40v4M16 62l2 4 4 1-3 3 .5 4-3.5-2-3.5 2 .5-4-3-3 4-1Z'/%3E%3Cpath d='M69 47c-3 2-4 5-2 8l3 4c2 3 5 3 7 0l4-5c2-3 1-6-2-8'/%3E%3Cpath d='M88 70v9M83.5 74.5h9M43 83c2-3 5-3 7 0M42 88c2 2 5 2 7 0'/%3E%3C/g%3E%3C/svg%3E");

@@ -1,5 +1,6 @@
 import { Link } from "react-router"
 
+import { Avatar, AvatarFallback } from "@/components/ui/common/avatar"
 import { cn } from "@/lib/utils"
 
 import type { Course } from "../model/types"
@@ -11,6 +12,10 @@ import { CourseCover, CourseCoverIcon } from "./course-cover"
  * Шапка курсу — блок `.hero` референсу: градієнтна обкладинка з назвою й викладачами.
  */
 export function CourseHero({ course }: { course: Course }) {
+  const teachers = course.teacherNames.length > 0
+    ? course.teacherNames
+    : [course.title]
+
   return (
     <div className="bg-card text-card-foreground relative mb-4 overflow-hidden rounded-[20px] border shadow-sm">
       <CourseCover
@@ -23,11 +28,22 @@ export function CourseHero({ course }: { course: Course }) {
         <CourseCoverIcon icon={course.icon} className="mb-2 size-10 self-start text-white/90" />
         <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">{course.title}</h1>
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
-          <span className="flex size-6 items-center justify-center rounded-full bg-white/25 text-[10px] font-bold">
-            {initialsOf(course.teacherNames[0] ?? course.title)}
+          <span className="flex items-center pl-0.5">
+            {teachers.map((teacher, index) => (
+              <Avatar
+                key={`${teacher}-${index}`}
+                title={teacher}
+                aria-hidden="true"
+                className={cn("size-6 border-2 border-white", index > 0 && "-ml-2")}
+              >
+                <AvatarFallback className="bg-primary-light text-primary dark:bg-primary-light text-[9px] sm:text-[9px]">
+                  {initialsOf(teacher)}
+                </AvatarFallback>
+              </Avatar>
+            ))}
           </span>
           <span className="opacity-95">
-            {course.teacherNames.join(", ")} · {course.studentCount} студентів
+            {course.teacherNames.join(", ")}
           </span>
         </div>
       </div>

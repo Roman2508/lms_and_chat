@@ -14,6 +14,9 @@ const CoursePage = lazy(() => import("./pages/course-page").then((module) => ({ 
 const AssignmentPage = lazy(() =>
   import("./pages/assignment-page").then((module) => ({ default: module.AssignmentPage })),
 )
+const CourseMaterialPage = lazy(() =>
+  import("./pages/course-material-page").then((module) => ({ default: module.CourseMaterialPage })),
+)
 const ParticipantsPage = lazy(() =>
   import("./pages/participants-page").then((module) => ({ default: module.ParticipantsPage })),
 )
@@ -93,6 +96,10 @@ export function createLmsRoutes(getRuntime: () => LmsModuleRuntime): RouteObject
               element: <AssignmentPageWithRuntime getRuntime={getRuntime} />,
             },
             {
+              path: "materials/:materialId",
+              element: <CourseMaterialPageWithRuntime getRuntime={getRuntime} />,
+            },
+            {
               path: "assignments/:assignmentId/review",
               element: <ReviewPageWithRuntime getRuntime={getRuntime} />,
             },
@@ -149,6 +156,10 @@ function CourseLayoutWithRuntime({ getRuntime }: { getRuntime: () => LmsModuleRu
 
 function AssignmentPageWithRuntime({ getRuntime }: { getRuntime: () => LmsModuleRuntime }) {
   return <AssignmentPage runtime={useLmsRuntime(getRuntime)} />
+}
+
+function CourseMaterialPageWithRuntime({ getRuntime }: { getRuntime: () => LmsModuleRuntime }) {
+  return <CourseMaterialPage runtime={useLmsRuntime(getRuntime)} />
 }
 
 function ParticipantsPageWithRuntime({ getRuntime }: { getRuntime: () => LmsModuleRuntime }) {

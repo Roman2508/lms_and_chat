@@ -1,0 +1,134 @@
+import * as React from "react";
+import { Download, FileText, Pencil } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { Button } from "@/components/ui/common/button";
+import { Input } from "@/components/ui/common/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/common/dialog";
+
+export function MaterialFileBlock({
+  name,
+  sizeLabel,
+  url,
+  action,
+  onNameChange,
+}: {
+  name: string;
+  sizeLabel: string;
+  url?: string;
+  action?: ReactNode;
+  onNameChange?: (name: string) => void;
+}) {
+  const [nameDialogOpen, setNameDialogOpen] = React.useState(false);
+  const [draftName, setDraftName] = React.useState(name);
+
+  const openNameDialog = () => {
+    setDraftName(name);
+    setNameDialogOpen(true);
+  };
+
+  const saveName = () => {
+    const nextName = draftName.trim();
+    if (!nextName) return;
+    onNameChange?.(nextName);
+    setNameDialogOpen(false);
+  };
+
+  const downloadButtonContent = (
+    <>
+      <Download aria-hidden="true" />
+      <span className="hidden md:inline">Завантажити</span>
+    </>
+  );
+
+  return (
+    <div className="bg-muted flex flex-wrap items-center gap-3 rounded-[10px] border p-3">
+      <FileText className="text-muted-foreground size-5" aria-hidden="true" />
+      <span className="min-w-0 flex-1">
+        <span className="flex min-w-0 items-center gap-1">
+          <span>
+            <b className="min-w-0 truncate text-sm">{name}</b>
+            <span className="text-muted-foreground block text-xs">
+              {sizeLabel}
+            </span>
+          </span>
+          {onNameChange ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={`Змінити назву файлу ${name}`}
+              title="Змінити назву"
+              onClick={openNameDialog}
+            >
+              <Pencil aria-hidden="true" className="size-4" />
+            </Button>
+          ) : null}
+        </span>
+      </span>
+      <div className="flex shrink-0 items-center gap-2">
+        {url ? (
+          <Button asChild variant="outline" size="sm">
+            <a href={url} download={name} aria-label={`Завантажити ${name}`}>
+              {downloadButtonContent}
+            </a>
+          </Button>
+        ) : (
+          <Button type="button" variant="outline" size="sm">
+            {downloadButtonContent}
+          </Button>
+        )}
+        {action}
+      </div>
+      {onNameChange ? (
+        <Dialog open={nameDialogOpen} onOpenChange={setNameDialogOpen}>
+          <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden p-0 sm:max-w-lg">
+            <DialogHeader className="shrink-0 px-5 pt-5 pb-4 pr-14 text-left">
+              <DialogTitle>Змінити назву файлу</DialogTitle>
+              <DialogDescription>
+                Назва відображатиметься здобувачам освіти на сторінці завдання.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="border-y px-5 py-4">
+              <Input
+                aria-label="Назва файлу"
+                autoFocus
+                value={draftName}
+                onChange={(event) => setDraftName(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    saveName();
+                  }
+                }}
+              />
+            </div>
+            <DialogFooter className="shrink-0 border-t bg-background px-5 py-4">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setNameDialogOpen(false)}
+              >
+                Скасувати
+              </Button>
+              <Button
+                type="button"
+                disabled={!draftName.trim()}
+                onClick={saveName}
+              >
+                Зберегти
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      ) : null}
+    </div>
+  );
+}

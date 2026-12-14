@@ -28,32 +28,42 @@ const node = (
 export const mockMaterials: LessonMaterial[] = [
   node(1001, "section", "Вступ", "", {
     children: [
-      node(1002, "file", "Силабус курсу", "PDF · 240 КБ", { completed: true, url: "/materials/1002" }),
-      node(1003, "forum", "Оголошення", "Форум новин курсу", {
+      node(1002, "file", "Силабус курсу", "PDF · 240 КБ", {
         completed: true,
-        url: "/forums/1003",
+        url: "/lms/courses/1/materials/1002",
+        description: "Структура, цілі та правила роботи в курсі.",
+        files: [{ id: 5, name: "Силабус_курсу.pdf", sizeLabel: "240 КБ", url: "data:application/pdf,Демонстраційний%20силабус" }],
       }),
       node(1004, "url", "Вступне відео", "Зовнішнє посилання", {
         completed: true,
         url: "https://example.edu/pharm-intro",
+        openInNewTab: true,
+        description: "Коротке вступне відео до курсу.",
       }),
     ],
   }),
   node(1005, "section", "Тема 1. Загальна фармакологія", "", {
     children: [
-      node(1006, "label", "Матеріали теми відкриваються після проходження вступного тесту.", ""),
+          node(1006, "label", "Матеріали теми відкриваються після проходження вступного тесту.", "", {
+            contentHtml: "<p>Матеріали теми відкриваються після проходження вступного тесту.</p>",
+          }),
       node(1007, "section", "Лекції", "", {
         children: [
           node(1008, "file", "Лекція 1. Всмоктування та розподіл", "PDF · 1,2 МБ", {
             completed: true,
-            url: "/materials/1008",
+            url: "/lms/courses/1/materials/1008",
+            description: "Основні етапи всмоктування та розподілу лікарських речовин в організмі.",
+            files: [{ id: 1, name: "Лекція_1.pdf", sizeLabel: "1,2 МБ", url: "data:application/pdf,Демонстраційний%20файл%20лекції" }],
           }),
           node(1009, "page", "Конспект: біотрансформація та виведення", "Сторінка · 12 хв", {
             completed: true,
-            url: "/materials/1009",
+            url: "/lms/courses/1/materials/1009",
+            contentHtml: "<h2>Біотрансформація лікарських речовин</h2><p>Біотрансформація — це сукупність хімічних перетворень лікарських речовин в організмі.</p><p><strong>Основні фази:</strong></p><ol><li>Функціоналізація молекули</li><li>Кон'югація з полярними сполуками</li></ol>",
           }),
           node(1010, "file", "Лекція 2. Механізми дії", "PDF · 980 КБ", {
-            url: "/materials/1010",
+            url: "/lms/courses/1/materials/1010",
+            description: "Рецепторні та нерецепторні механізми дії лікарських засобів.",
+            files: [{ id: 2, name: "Лекція_2.pdf", sizeLabel: "980 КБ", url: "data:application/pdf,Демонстраційний%20файл%20лекції" }],
           }),
         ],
       }),
@@ -68,9 +78,15 @@ export const mockMaterials: LessonMaterial[] = [
           }),
           node(1014, "folder", "Збірка задач", "Папка · 4 файли", {
             children: [
-              node(1015, "file", "Задача 1", "PDF · 320 КБ"),
-              node(1016, "file", "Задача 2", "PDF · 280 КБ"),
+              node(1015, "file", "Задача 1", "PDF · 320 КБ", {
+                files: [{ id: 3, name: "Задача_1.pdf", sizeLabel: "320 КБ", url: "data:application/pdf,Демонстраційний%20файл%20задачі" }],
+              }),
+              node(1016, "file", "Задача 2", "PDF · 280 КБ", {
+                files: [{ id: 4, name: "Задача_2.pdf", sizeLabel: "280 КБ", url: "data:application/pdf,Демонстраційний%20файл%20задачі" }],
+              }),
             ],
+            description: "Добірка задач для самостійного опрацювання.",
+            showChildrenOnCoursePage: true,
           }),
         ],
       }),
@@ -79,7 +95,7 @@ export const mockMaterials: LessonMaterial[] = [
       }),
       node(1018, "quiz", "Тест до теми 1", "10 питань · 20 хв", {
         locked: true,
-        url: "/lms/courses/1/assessments/3001",
+        url: "/lms/courses/1/assessments/3001/task",
       }),
     ],
   }),
@@ -95,18 +111,15 @@ export const mockMaterials: LessonMaterial[] = [
         url: "/lms/courses/1/assignments/2002",
       }),
       node(1024, "quiz", "Контрольний тест", "15 питань · 30 хв", {
-        url: "/lms/courses/1/assessments/3002",
+        url: "/lms/courses/1/assessments/3002/task",
       }),
     ],
   }),
   node(1025, "section", "Підсумковий контроль", "", {
     children: [
-      node(1026, "forum", "Консультація перед екзаменом", "Форум", {
-        url: "/forums/1026",
-      }),
       node(1027, "quiz", "Екзаменаційний тест", "30 питань · 60 хв", {
         locked: true,
-        url: "/lms/courses/1/assessments/3001",
+        url: "/lms/courses/1/assessments/3001/task",
       }),
     ],
   }),
@@ -122,8 +135,18 @@ export const mockAssignments: Assignment[] = [
     kind: "practice",
     dueAt: "2026-10-12T23:59:00.000Z",
     openedAt: "2026-10-05T09:00:00.000Z",
-    maxScore: 100,
+    maxScore: 12,
     attempts: 1,
+    files: [
+      {
+        id: 9001,
+        name: "Методичні вказівки.pdf",
+        sizeLabel: "380 КБ",
+      },
+    ],
+    maxSubmissionFiles: 3,
+    maxSubmissionSizeMb: 20,
+    showOnCoursePage: true,
     hidden: false,
     locked: false,
     criteria: [

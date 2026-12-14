@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/common/input";
 import { Label } from "@/components/ui/common/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/common/select";
 import { Switch } from "@/components/ui/common/switch";
+import { ResponsiveDateTimeInput } from "../components/responsive-date-time-input";
 
 export type LiveSettings = {
   score: string;
@@ -291,29 +292,23 @@ export function HomeworkSetupDialog({
                 <div className="grid gap-3 border-t pt-3 pb-6 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="homework-open">Відкрити з</Label>
-                    <Input
+                    <ResponsiveDateTimeInput
                       id="homework-open"
                       type="datetime-local"
                       value={schedule.open}
-                      onChange={(event) =>
-                        setSchedule((value) => ({
-                          ...value,
-                          open: event.target.value,
-                        }))
+                      onChange={(open) =>
+                        setSchedule((value) => ({ ...value, open }))
                       }
                     />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="homework-close">Закрити після</Label>
-                    <Input
+                    <ResponsiveDateTimeInput
                       id="homework-close"
                       type="datetime-local"
                       value={schedule.close}
-                      onChange={(event) =>
-                        setSchedule((value) => ({
-                          ...value,
-                          close: event.target.value,
-                        }))
+                      onChange={(close) =>
+                        setSchedule((value) => ({ ...value, close }))
                       }
                     />
                   </div>

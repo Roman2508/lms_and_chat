@@ -9,9 +9,9 @@ import {
   FileText,
   Folder,
   GripVertical,
+  Info,
   Link2,
   ListChecks,
-  MessageSquare,
   NotebookPen,
   Plus,
   Settings2,
@@ -19,6 +19,7 @@ import {
   X,
 } from "lucide-react";
 import * as React from "react";
+import { Link, useNavigate } from "react-router";
 
 import { Badge } from "@/components/ui/common/badge";
 import { Button } from "@/components/ui/common/button";
@@ -43,11 +44,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/common/sheet";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/common/tooltip";
 import { cn } from "@/lib/utils";
 
 import type { LessonMaterial, MaterialKind } from "../model/types";
 
 import { countMaterials, MATERIAL_KINDS } from "../model/material-tree";
+import { sanitizeRichTextHtml } from "../model/rich-text";
 
 /** Палітра іконок матеріалів — відповідає набору `TYC` референсу. */
 export const MATERIAL_KIND_META: Record<
@@ -55,14 +62,24 @@ export const MATERIAL_KIND_META: Record<
   { icon: typeof FileText; color: string; label: string }
 > = {
   section: { icon: Folder, color: "#f59e0b", label: "Тема" },
-  file: { icon: FileText, color: "#3b82f6", label: "Лекція / файл" },
+  file: { icon: FileText, color: "#3b82f6", label: "Файл" },
   page: { icon: NotebookPen, color: "#14b8a6", label: "Сторінка" },
   assign: { icon: ListChecks, color: "#f97316", label: "Завдання" },
   quiz: { icon: ListChecks, color: "#8b5cf6", label: "Тест" },
   url: { icon: Link2, color: "#06b6d4", label: "Посилання" },
-  forum: { icon: MessageSquare, color: "#ec4899", label: "Форум" },
   folder: { icon: Folder, color: "#f59e0b", label: "Папка" },
   label: { icon: NotebookPen, color: "#64748b", label: "Напис" },
+};
+
+const MATERIAL_KIND_DESCRIPTIONS: Record<MaterialKind, string> = {
+  section: "Створює окремий розділ курсу, у якому можна згрупувати матеріали.",
+  file: "Додає лекцію або файл, який здобувачі освіти зможуть переглянути чи завантажити.",
+  page: "Створює сторінку з форматованим текстом, таблицями та зображеннями.",
+  assign: "Створює завдання, яке здобувачі освіти мають виконати й подати на перевірку.",
+  quiz: "Створює тест із питаннями та автоматичним збереженням результатів.",
+  url: "Додає посилання на зовнішній ресурс або сторінку.",
+  folder: "Створює папку для групування матеріалів курсу.",
+  label: "Додає короткий форматований текст між елементами структури курсу.",
 };
 
 /**
@@ -201,19 +218,53 @@ function MaterialRow({
   material,
   depth,
   editing,
+  canEdit,
   handlers,
 }: {
   material: LessonMaterial;
   depth: number;
   editing: boolean;
+  canEdit: boolean;
   handlers: CourseTreeHandlers;
 }) {
   const meta = MATERIAL_KIND_META[material.kind];
   const Icon = meta.icon;
+  const navigate = useNavigate();
   const drag = useTreeDrag();
   const [renaming, setRenaming] = React.useState(false);
+  const materialHref = getMaterialHref(material);
+
+  const openMaterial = () => {
+    if (material.kind === "file" && material.openFileDirectly !== false) {
+      const file = material.files?.[0]
+
+      if (file?.url) {
+        if (material.downloadFileOnOpen) {
+          const downloadLink = document.createElement("a")
+          downloadLink.href = file.url
+          downloadLink.download = file.name
+          downloadLink.rel = "noopener noreferrer"
+          document.body.append(downloadLink)
+          downloadLink.click()
+          downloadLink.remove()
+        } else {
+          window.open(file.url, "_blank", "noopener,noreferrer")
+        }
+        return
+      }
+    }
+
+    if (material.kind === "url" && material.url && /^https?:\/\//i.test(material.url)) {
+      if (material.openInNewTab === false) window.location.assign(material.url);
+      else window.open(material.url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    navigate(materialHref);
+  };
 
   if (material.kind === "label") {
+    const labelHtml = sanitizeRichTextHtml(material.contentHtml);
+
     return (
       <div
         className={cn(
@@ -232,14 +283,18 @@ function MaterialRow({
             onDragEnd={drag.endDrag}
           />
         ) : null}
-        <EditableName
-          material={material}
-          renaming={renaming}
-          mobile={drag.indentation.base !== 16}
-          className="min-w-0 flex-1"
-          onRename={handlers.onRename}
-          onCancel={() => setRenaming(false)}
-        />
+        {labelHtml && !renaming ? (
+          <div className="rich-text-content min-w-0 flex-1" dangerouslySetInnerHTML={{ __html: labelHtml }} />
+        ) : (
+          <EditableName
+            material={material}
+            renaming={renaming}
+            mobile={drag.indentation.base !== 16}
+            className="min-w-0 flex-1"
+            onRename={handlers.onRename}
+            onCancel={() => setRenaming(false)}
+          />
+        )}
         {material.hidden ? <Badge variant="secondary">Приховано</Badge> : null}
         {editing ? (
           <ItemActionMenu
@@ -257,9 +312,15 @@ function MaterialRow({
     <div
       className={cn(
         "border-border hover:bg-muted/50 flex items-center gap-2 2xs:gap-3 border-t pr-2 sm:px-4 py-2.5 transition-colors",
+        !editing && "cursor-pointer",
         material.hidden && "opacity-60",
         drag.draggingId === material.id && "opacity-40",
       )}
+      onClick={(event) => {
+        if (editing || material.kind === "label") return;
+        if (event.target instanceof Element && event.target.closest("button, a, input, [role='checkbox']")) return;
+        openMaterial();
+      }}
       style={{
         paddingLeft: drag.indentation.base + depth * drag.indentation.step,
       }}
@@ -286,6 +347,8 @@ function MaterialRow({
             renaming={renaming}
             mobile={drag.indentation.base !== 16}
             className="font-medium"
+            linkEnabled={!editing}
+            onOpen={material.kind === "file" ? openMaterial : undefined}
             onRename={handlers.onRename}
             onCancel={() => setRenaming(false)}
           />
@@ -297,6 +360,9 @@ function MaterialRow({
         </span>
 
         {material.hidden ? <Badge variant="secondary">Приховано</Badge> : null}
+        {canEdit && ["file", "page", "assign"].includes(material.kind) && material.showOnCoursePage === false ? (
+          <Badge variant="secondary">Приховано від здобувачів</Badge>
+        ) : null}
       </div>
 
       {editing ? (
@@ -327,6 +393,8 @@ function EditableName({
   onRename,
   onCancel,
   className,
+  linkEnabled = true,
+  onOpen,
 }: {
   material: LessonMaterial;
   renaming: boolean;
@@ -334,6 +402,8 @@ function EditableName({
   onRename?: (id: number, title: string) => void;
   onCancel: () => void;
   className?: string;
+  linkEnabled?: boolean;
+  onOpen?: () => void;
 }) {
   const [value, setValue] = React.useState(material.title);
 
@@ -353,6 +423,57 @@ function EditableName({
   };
 
   if (!renaming) {
+    if (material.kind !== "label" && linkEnabled) {
+      const href = getMaterialHref(material)
+
+      if (material.kind === "file" && onOpen) {
+        const file = material.files?.[0]
+        const directFileUrl =
+          material.openFileDirectly !== false ? file?.url : undefined
+
+        return (
+          <a
+            href={directFileUrl ?? href}
+            target={directFileUrl && !material.downloadFileOnOpen ? "_blank" : undefined}
+            rel={directFileUrl && !material.downloadFileOnOpen ? "noopener noreferrer" : undefined}
+            download={directFileUrl && material.downloadFileOnOpen ? file?.name : undefined}
+            className={cn("block text-sm leading-tight hover:text-primary sm:text-base", className)}
+            onClick={(event) => {
+              event.preventDefault()
+              event.stopPropagation()
+              onOpen()
+            }}
+          >
+            {material.title}
+          </a>
+        )
+      }
+
+      if (material.kind === "url" && material.url && /^https?:\/\//i.test(material.url)) {
+        return (
+          <a
+            href={material.url}
+            target={material.openInNewTab === false ? "_self" : "_blank"}
+            rel={material.openInNewTab === false ? undefined : "noopener noreferrer"}
+            className={cn("block text-sm leading-tight hover:text-primary sm:text-base", className)}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {material.title}
+          </a>
+        );
+      }
+
+      return (
+        <Link
+          to={href}
+          className={cn("block text-sm leading-tight hover:text-primary sm:text-base", className)}
+          onClick={(event) => event.stopPropagation()}
+        >
+          {material.title}
+        </Link>
+      );
+    }
+
     return (
       <span
         className={cn("block text-sm sm:text-base leading-tight", className)}
@@ -441,6 +562,24 @@ function EditableName({
   );
 }
 
+function getMaterialHref(material: LessonMaterial) {
+  if (material.kind === "assign") {
+    return material.url?.startsWith("/lms/")
+      ? material.url
+      : `/lms/courses/${material.courseId}/assignments/${material.id}`
+  }
+  if (material.kind === "quiz") {
+    if (material.url?.startsWith("/lms/")) {
+      return /\/assessments\/[^/]+$/.test(material.url) ? `${material.url}/task` : material.url
+    }
+    return `/lms/courses/${material.courseId}/assessments/${material.id}/task`
+  }
+  const base = `/lms/courses/${material.courseId}/materials/${material.id}`
+  return material.kind === "url" && !/^https?:\/\//i.test(material.url ?? "")
+    ? `${base}?tab=settings`
+    : base
+}
+
 function ItemActionMenu({
   material,
   mobile,
@@ -455,7 +594,7 @@ function ItemActionMenu({
   const items: { action: ItemAction; label: string; icon: typeof Settings2 }[] =
     [
       { action: "settings", label: "Налаштування", icon: Settings2 },
-      { action: "rename", label: "Змінити назву", icon: Edit3 },
+      ...(material.kind === "label" ? [] : [{ action: "rename" as const, label: "Змінити назву", icon: Edit3 }]),
       {
         action: material.hidden ? "show" : "hide",
         label: material.hidden ? "Показати" : "Приховати",
@@ -556,6 +695,7 @@ function SectionBlock({
   section,
   depth,
   editing,
+  canEdit,
   collapsed,
   collapsedIds,
   onToggleCollapse,
@@ -564,6 +704,7 @@ function SectionBlock({
   section: LessonMaterial;
   depth: number;
   editing: boolean;
+  canEdit: boolean;
   collapsed: boolean;
   collapsedIds: Set<number>;
   onToggleCollapse: (id: number) => void;
@@ -714,6 +855,7 @@ function SectionBlock({
                 node={child}
                 depth={depth + 1}
                 editing={editing}
+                canEdit={canEdit}
                 collapsed={collapsedIds.has(child.id)}
                 collapsedIds={collapsedIds}
                 onToggleCollapse={onToggleCollapse}
@@ -803,6 +945,7 @@ function AddSlot({
 }) {
   const [over, setOver] = React.useState(false);
   const drag = useTreeDrag();
+  const mobile = drag.indentation.base !== 16;
   const allowed = canDropInto(drag.dragKind, parentId, parentDepth);
   const dragging = drag.draggingId !== null;
   const showInsertion = !dragging || allowed;
@@ -850,17 +993,20 @@ function AddSlot({
       }}
       className={cn(
         "group/ins relative z-[6] flex items-center justify-center",
-        empty ? "h-12" : "h-0",
+        empty ? "h-12" : mobile && !dragging ? "h-11" : "h-0",
         dragging && allowed && "pointer-events-auto",
       )}
     >
       <span
         className={cn(
           "pointer-events-none absolute inset-x-2 h-0.5 rounded-full transition-opacity",
-          linePosition,
+          mobile && !dragging ? "top-1/2 -translate-y-1/2" : linePosition,
           empty && "hidden",
-          showInsertion && "bg-primary opacity-0 group-hover/ins:opacity-100",
+          mobile && !dragging
+            ? "bg-border opacity-100"
+            : showInsertion && "bg-primary opacity-0 group-hover/ins:opacity-100",
           showInsertion && over && "opacity-100",
+          mobile && !dragging && over && "bg-primary",
           dragging && allowed && "opacity-50",
           dragging && allowed && over && "h-1 opacity-100",
         )}
@@ -868,13 +1014,14 @@ function AddSlot({
       <span
         className={cn(
           "absolute inset-x-0 z-[1] flex h-6 items-center justify-center transition-opacity",
-          addZonePosition,
+          mobile && !dragging ? "inset-0 h-full translate-y-0" : addZonePosition,
           !empty &&
             showInsertion &&
             (over ? "opacity-100" : "opacity-0 group-hover/ins:opacity-100"),
           dragging && "h-4 opacity-0",
           dragging && over && "opacity-100",
           !showInsertion && "pointer-events-none opacity-0",
+          mobile && !dragging && "pointer-events-auto opacity-100",
           empty && "opacity-100",
         )}
       >
@@ -884,6 +1031,7 @@ function AddSlot({
           parentDepth={parentDepth}
           empty={empty}
           editing={editing}
+          mobile={mobile}
           onAdd={onAdd}
         />
       </span>
@@ -898,6 +1046,7 @@ function AddButton({
   parentDepth,
   empty = false,
   editing,
+  mobile,
   onAdd,
 }: {
   parentId: string | null;
@@ -905,9 +1054,15 @@ function AddButton({
   parentDepth: number;
   empty?: boolean;
   editing: boolean;
+  mobile: boolean;
   onAdd?: (parentId: string | null, index: number, kind: MaterialKind) => void;
 }) {
   const [open, setOpen] = React.useState(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = React.useState(false);
+  const [mobileInfoEntry, setMobileInfoEntry] = React.useState<{
+    kind: MaterialKind;
+    label: string;
+  } | null>(null);
 
   if (!editing || !onAdd) {
     return null;
@@ -920,43 +1075,148 @@ function AddButton({
     const meta = MATERIAL_KIND_META[entry.kind];
     const Icon = meta.icon;
 
-    return (
+    const infoButton = (
       <button
-        key={entry.kind}
         type="button"
+        aria-label={`Про елемент «${entry.label}»`}
+        className="text-muted-foreground hover:text-foreground grid size-9 shrink-0 place-items-center rounded-md"
         onClick={() => {
-          onAdd(parentId, index, entry.kind);
-          setOpen(false);
+          if (mobile) {
+            setMobileSheetOpen(false);
+            setMobileInfoEntry(entry);
+          }
         }}
-        className="hover:bg-muted flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-sm font-medium transition-colors"
       >
-        <span
-          className="grid size-7 shrink-0 place-items-center rounded-lg"
-          style={{ backgroundColor: `${meta.color}22`, color: meta.color }}
-        >
-          <Icon className="size-4" aria-hidden="true" />
-        </span>
-        {entry.label}
+        <Info className="size-4" aria-hidden="true" />
       </button>
     );
+
+    return (
+      <div
+        key={entry.kind}
+        className={cn(
+          "flex w-full items-center gap-1.5 rounded-lg text-sm font-medium",
+          mobile && "min-h-12 rounded-none border-b border-border px-1 last:border-b-0",
+        )}
+      >
+        <button
+          type="button"
+          onClick={() => {
+            onAdd(parentId, index, entry.kind);
+            setOpen(false);
+            setMobileSheetOpen(false);
+            setMobileInfoEntry(null);
+          }}
+          className="hover:bg-muted flex min-h-10 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors"
+        >
+          <span
+            className="grid size-7 shrink-0 place-items-center rounded-lg"
+            style={{ backgroundColor: `${meta.color}22`, color: meta.color }}
+          >
+            <Icon className="size-4" aria-hidden="true" />
+          </span>
+          <span className="min-w-0 flex-1">{entry.label}</span>
+        </button>
+        {mobile ? (
+          infoButton
+        ) : (
+          <Tooltip>
+            <TooltipTrigger asChild>{infoButton}</TooltipTrigger>
+            <TooltipContent side="left" className="max-w-64 text-left">
+              {MATERIAL_KIND_DESCRIPTIONS[entry.kind]}
+            </TooltipContent>
+          </Tooltip>
+        )}
+      </div>
+    );
   };
+
+  const trigger = (
+    <button
+      type="button"
+      aria-label="Додати елемент"
+      title="Додати елемент"
+      className={cn(
+        "relative z-10 shrink-0 place-items-center transition-colors",
+        empty && !mobile
+          ? "border-border text-muted-foreground hover:border-primary hover:bg-primary-light hover:text-primary flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed px-3 text-sm font-semibold"
+          : cn(
+              "border-primary text-primary bg-card hover:bg-primary hover:text-primary-foreground grid place-items-center rounded-full border-2 shadow-[0_2px_6px_rgb(20_25_50/18%)]",
+              mobile ? "size-11" : "size-[22px]",
+            ),
+      )}
+    >
+      <Plus className={cn(mobile ? "size-4" : "size-3")} strokeWidth={3} aria-hidden="true" />
+      {empty && !mobile ? <span>Додати</span> : null}
+    </button>
+  );
+
+  if (mobile) {
+    return (
+      <>
+        <button
+          type="button"
+          aria-label="Додати елемент"
+          title="Додати елемент"
+          onClick={() => setMobileSheetOpen(true)}
+          className="relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-transparent text-primary"
+        >
+          <span className="bg-card border-primary grid size-[22px] place-items-center rounded-full border-2 shadow-[0_2px_6px_rgb(20_25_50/18%)]">
+            <Plus className="size-3" strokeWidth={3} aria-hidden="true" />
+          </span>
+        </button>
+        <Sheet open={mobileSheetOpen} onOpenChange={setMobileSheetOpen}>
+          <SheetContent side="bottom" className="gap-0 rounded-t-xl p-0">
+            <SheetHeader className="border-b pr-14">
+              <SheetTitle>Додати елемент</SheetTitle>
+            </SheetHeader>
+            <SheetBody className="max-h-[65dvh] overflow-y-auto p-2">
+              {sectionEntries.length > 0 ? (
+                <>
+                  <p className="text-muted-foreground px-3 py-2 text-[11px] font-semibold tracking-wide uppercase">Структура</p>
+                  {sectionEntries.map(renderEntry)}
+                </>
+              ) : null}
+              {parentDepth >= 0 ? (
+                <>
+                  {sectionEntries.length > 0 ? <div className="bg-border my-1 h-px" /> : null}
+                  <p className="text-muted-foreground px-3 py-2 text-[11px] font-semibold tracking-wide uppercase">Матеріал</p>
+                  {MATERIAL_KINDS.map(renderEntry)}
+                </>
+              ) : null}
+            </SheetBody>
+          </SheetContent>
+        </Sheet>
+        <Sheet
+          open={mobileInfoEntry !== null}
+          onOpenChange={(open) => {
+            if (!open && mobileInfoEntry) {
+              setMobileInfoEntry(null);
+              setMobileSheetOpen(true);
+            }
+          }}
+        >
+          <SheetContent side="bottom" className="gap-0 rounded-t-xl p-0">
+            <SheetHeader className="border-b pr-14">
+              <SheetTitle>{mobileInfoEntry?.label}</SheetTitle>
+            </SheetHeader>
+            <SheetBody className="p-4">
+              {mobileInfoEntry ? (
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  {MATERIAL_KIND_DESCRIPTIONS[mobileInfoEntry.kind]}
+                </p>
+              ) : null}
+            </SheetBody>
+          </SheetContent>
+        </Sheet>
+      </>
+    );
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label="Додати елемент"
-          className={cn(
-            "relative z-10 shrink-0 place-items-center transition-colors",
-            empty
-              ? "border-border text-muted-foreground hover:border-primary hover:bg-primary-light hover:text-primary flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-dashed px-3 text-sm font-semibold"
-              : "border-primary text-primary bg-card hover:bg-primary hover:text-primary-foreground grid size-[22px] place-items-center rounded-full border-2 shadow-[0_2px_6px_rgb(20_25_50/18%)]",
-          )}
-        >
-          <Plus className="size-3" strokeWidth={3} aria-hidden="true" />
-          {empty ? <span>Додати</span> : null}
-        </button>
+        {trigger}
       </PopoverTrigger>
       <PopoverContent align="center" className="w-60 p-1.5">
         {sectionEntries.length > 0 ? (
@@ -986,6 +1246,7 @@ function TreeNode({
   node,
   depth,
   editing,
+  canEdit,
   collapsed,
   collapsedIds,
   onToggleCollapse,
@@ -994,6 +1255,7 @@ function TreeNode({
   node: LessonMaterial;
   depth: number;
   editing: boolean;
+  canEdit: boolean;
   collapsed: boolean;
   collapsedIds: Set<number>;
   onToggleCollapse: (id: number) => void;
@@ -1005,6 +1267,7 @@ function TreeNode({
         section={node}
         depth={depth}
         editing={editing}
+        canEdit={canEdit}
         collapsed={collapsed}
         collapsedIds={collapsedIds}
         onToggleCollapse={onToggleCollapse}
@@ -1013,20 +1276,27 @@ function TreeNode({
     );
   }
 
+  if (!canEdit && ["file", "page", "assign"].includes(node.kind) && node.showOnCoursePage === false) {
+    return null;
+  }
+
   return (
     <>
       <MaterialRow
         material={node}
         depth={depth}
         editing={editing}
+        canEdit={canEdit}
         handlers={handlers}
       />
       {node.children.map((child) => (
+        node.kind === "folder" && node.showChildrenOnCoursePage === false ? null :
         <TreeNode
           key={child.id}
           node={child}
           depth={depth + 1}
           editing={editing}
+          canEdit={canEdit}
           collapsed={collapsedIds.has(child.id)}
           collapsedIds={collapsedIds}
           onToggleCollapse={onToggleCollapse}
@@ -1045,12 +1315,14 @@ function TreeNode({
 export function CourseContentTree({
   materials,
   editing = false,
+  canEdit = false,
   collapsedIds,
   onToggleCollapse,
   handlers,
 }: {
   materials: LessonMaterial[];
   editing?: boolean;
+  canEdit?: boolean;
   collapsedIds: Set<number>;
   onToggleCollapse: (id: number) => void;
   handlers: CourseTreeHandlers;
@@ -1103,6 +1375,7 @@ export function CourseContentTree({
               node={node}
               depth={0}
               editing={editing}
+              canEdit={canEdit}
               collapsed={collapsedIds.has(node.id)}
               collapsedIds={collapsedIds}
               onToggleCollapse={onToggleCollapse}

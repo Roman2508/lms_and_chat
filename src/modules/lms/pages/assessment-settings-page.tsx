@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/common/select";
 import { Switch } from "@/components/ui/common/switch";
 import { Textarea } from "@/components/ui/common/textarea";
+import { ResponsiveDateTimeInput } from "../components/responsive-date-time-input";
 
 type ReviewKey =
   | "attempt"
@@ -414,20 +415,20 @@ export function AssessmentSettingsPage({
             <div className="grid gap-4 p-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="open">Відкрити з</Label>
-                <Input
+                <ResponsiveDateTimeInput
                   id="open"
                   type="datetime-local"
                   value={settings.open}
-                  onChange={(e) => setField("open", e.target.value)}
+                  onChange={(value) => setField("open", value)}
                 />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="close">Закрити після</Label>
-                <Input
+                <ResponsiveDateTimeInput
                   id="close"
                   type="datetime-local"
                   value={settings.close}
-                  onChange={(e) => setField("close", e.target.value)}
+                  onChange={(value) => setField("close", value)}
                   aria-invalid={Boolean(errors.close)}
                 />
                 {fieldError("close")}

@@ -2,12 +2,11 @@ import type { LessonMaterial, MaterialKind } from "./types"
 
 /** Типи матеріалів, які можна додати до розділу (референс: `MAT`). */
 export const MATERIAL_KINDS: { kind: MaterialKind; label: string }[] = [
-  { kind: "file", label: "Лекція / файл" },
+  { kind: "file", label: "Файл" },
   { kind: "page", label: "Сторінка" },
   { kind: "assign", label: "Завдання" },
   { kind: "quiz", label: "Тест" },
   { kind: "url", label: "Посилання" },
-  { kind: "forum", label: "Форум" },
   { kind: "folder", label: "Папка" },
   { kind: "label", label: "Напис" },
 ]
@@ -22,7 +21,6 @@ export const MATERIAL_TEMPLATES: Record<
   assign: { title: "Нове завдання", meta: "Термін не встановлено", url: "#assignment" },
   quiz: { title: "Новий тест", meta: "Питань: 0", url: "#quiz" },
   url: { title: "Нове посилання", meta: "Зовнішнє посилання", url: null },
-  forum: { title: "Новий форум", meta: "Форум", url: null },
   folder: { title: "Нова папка", meta: "Папка · 0 файлів", url: null },
   label: { title: "Новий напис", meta: "", url: null },
 }
@@ -46,6 +44,10 @@ export function countMaterials(node: LessonMaterial): { done: number; total: num
   let done = 0
 
   for (const child of node.children) {
+    if (["file", "page", "assign"].includes(child.kind) && child.showOnCoursePage === false) {
+      continue
+    }
+
     if (isMaterial(child)) {
       total += 1
 

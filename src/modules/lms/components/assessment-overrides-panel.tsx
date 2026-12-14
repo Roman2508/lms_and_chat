@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/common/dropdown-menu";
 import { Input } from "@/components/ui/common/input";
 import { Label } from "@/components/ui/common/label";
+import { ResponsiveDateTimeInput } from "./responsive-date-time-input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/common/radio-group";
 import {
   Select,
@@ -866,20 +867,29 @@ export function AssessmentOverridesPanel({
                         </label>
                         <div className="space-y-1">
                           <Label>{label}</Label>
-                          <Input
-                            type={
-                              field === "time" ? "number" : "datetime-local"
-                            }
-                            min={field === "time" ? 1 : undefined}
-                            disabled={!form[enabledKey]}
-                            value={form[valueKey]}
-                            onChange={(event) =>
-                              setForm({
-                                ...form,
-                                [valueKey]: event.target.value,
-                              })
-                            }
-                          />
+                          {field === "time" ? (
+                            <Input
+                              type="number"
+                              min={1}
+                              disabled={!form[enabledKey]}
+                              value={form[valueKey]}
+                              onChange={(event) =>
+                                setForm({
+                                  ...form,
+                                  [valueKey]: event.target.value,
+                                })
+                              }
+                            />
+                          ) : (
+                            <ResponsiveDateTimeInput
+                              type="datetime-local"
+                              disabled={!form[enabledKey]}
+                              value={form[valueKey]}
+                              onChange={(value) =>
+                                setForm({ ...form, [valueKey]: value })
+                              }
+                            />
+                          )}
                         </div>
                         <p className="text-xs text-muted-foreground">
                           Зараз: {current}
