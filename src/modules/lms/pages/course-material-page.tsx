@@ -521,7 +521,7 @@ function FolderMaterialSettings({
 }
 
 function UrlMaterialContent({ material }: { material: LessonMaterial }) {
-  const isUrl = isExternalUrl(material.url);
+  const url = isExternalUrl(material.url) ? material.url : null;
   return (
     <section className="space-y-3 rounded-xl border bg-card p-5">
       {material.description ? (
@@ -533,9 +533,9 @@ function UrlMaterialContent({ material }: { material: LessonMaterial }) {
         Посилання відкриватиметься в{" "}
         {material.openInNewTab === false ? "поточній" : "новій"} вкладці.
       </p>
-      {isUrl ? (
+      {url ? (
         <a
-          href={material.url}
+          href={url}
           target={material.openInNewTab === false ? "_self" : "_blank"}
           rel={
             material.openInNewTab === false ? undefined : "noopener noreferrer"

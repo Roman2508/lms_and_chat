@@ -350,6 +350,7 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
   if (!assignment.data) {
     return <EmptyState title="Завдання не знайдено" />;
   }
+  const currentAssignmentId = assignment.data.id;
 
   const onSubmit = form.handleSubmit(async (values) => {
     if (!selected) {
@@ -444,7 +445,7 @@ export function AssignmentPage({ runtime }: { runtime: LmsModuleRuntime }) {
             }
 
             try {
-              const updated = await updateAssignment(assignment.data.id, changes);
+              const updated = await updateAssignment(currentAssignmentId, changes);
               if (!updated) throw new Error("Завдання не знайдено");
               assignment.reload();
               toast.success("Налаштування завдання збережено");
