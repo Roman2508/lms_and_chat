@@ -134,7 +134,7 @@ function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
       if (!enabled || event.pointerType === "mouse") return;
       if (
         event.target instanceof Element &&
-        event.target.closest("button, a, input, [role='checkbox'], [draggable='true']")
+        event.target.closest("button, input, [role='checkbox'], [draggable='true']")
       ) {
         return;
       }
@@ -405,6 +405,7 @@ function MaterialRow({
       }}
       style={{
         paddingLeft: drag.indentation.base + depth * drag.indentation.step,
+        WebkitTouchCallout: mobile ? "none" : undefined,
       }}
     >
       {editing ? (
