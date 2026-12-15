@@ -192,17 +192,17 @@ function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
     onPointerCancel: (event: React.PointerEvent<HTMLElement>) => {
       if (event.pointerType !== "touch") finishLongPress();
     },
-    onTouchStart: (event: React.TouchEvent<HTMLElement>) => {
+    onTouchStartCapture: (event: React.TouchEvent<HTMLElement>) => {
       if (!enabled || isInteractiveTarget(event.target)) return;
       const touch = event.touches[0];
       if (touch) startLongPress(touch.clientX, touch.clientY);
     },
-    onTouchMove: (event: React.TouchEvent<HTMLElement>) => {
+    onTouchMoveCapture: (event: React.TouchEvent<HTMLElement>) => {
       const touch = event.touches[0];
       if (touch) cancelForMovement(touch.clientX, touch.clientY);
     },
-    onTouchEnd: finishLongPress,
-    onTouchCancel: finishLongPress,
+    onTouchEndCapture: finishLongPress,
+    onTouchCancelCapture: finishLongPress,
     onClickCapture: (event: React.MouseEvent<HTMLElement>) => {
       if (!triggered.current && Date.now() >= suppressCourseTreeClickUntil) return;
       event.preventDefault();
