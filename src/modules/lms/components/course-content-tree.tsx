@@ -53,7 +53,7 @@ import { cn } from "@/lib/utils";
 
 import type { LessonMaterial, MaterialKind } from "../model/types";
 
-import { countMaterials, MATERIAL_KINDS } from "../model/material-tree";
+import { countMaterials, findMaterial, MATERIAL_KINDS } from "../model/material-tree";
 import { sanitizeRichTextHtml } from "../model/rich-text";
 
 /** Палітра іконок матеріалів — відповідає набору `TYC` референсу. */
@@ -115,9 +115,7 @@ function getTreeIndentation(width: number): TreeIndentation {
   return { base: 16, step: 20 };
 }
 
-let suppressCourseTreeClickUntil = 0;
-
-function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
+function useLongPressMenu(enabled: boolean, onLongPress: (id: number) => void) {
   const timer = React.useRef<number | null>(null);
   const startPoint = React.useRef<{ x: number; y: number } | null>(null);
   const triggered = React.useRef(false);
@@ -129,18 +127,14 @@ function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
     }
   }, []);
 
-  const startLongPress = (x: number, y: number) => {
+  const startLongPress = (id: number, x: number, y: number) => {
     clearTimer();
     triggered.current = false;
     startPoint.current = { x, y };
     timer.current = window.setTimeout(() => {
       timer.current = null;
       triggered.current = true;
-      suppressCourseTreeClickUntil = Date.now() + 800;
-      window.setTimeout(() => {
-        triggered.current = false;
-      }, 1200);
-      onLongPress();
+      onLongPress(id);
     }, 500);
   };
 
@@ -157,25 +151,32 @@ function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
   const finishLongPress = () => {
     clearTimer();
     startPoint.current = null;
-    if (triggered.current) {
-      suppressCourseTreeClickUntil = Date.now() + 800;
-    }
   };
 
-  const isInteractiveTarget = (target: EventTarget | null) =>
-    target instanceof Element &&
-    Boolean(
-      target.closest("button, input, [role='checkbox'], [draggable='true']"),
-    );
+  const getMenuTarget = (target: EventTarget | null) => {
+    if (!(target instanceof Element)) return null;
+    if (target.closest("button, input, [role='checkbox'], [draggable='true']")) {
+      return null;
+    }
+    const row = target.closest<HTMLElement>("[data-course-tree-menu-id]");
+    const id = Number(row?.dataset.courseTreeMenuId);
+    return Number.isFinite(id) ? id : null;
+  };
+
+  const handleStart = (target: EventTarget | null, x: number, y: number) => {
+    if (!enabled) return;
+    const id = getMenuTarget(target);
+    if (id !== null) startLongPress(id, x, y);
+  };
 
   React.useEffect(() => clearTimer, [clearTimer]);
 
   return {
     onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+      triggered.current = false;
       // Touch Events are more reliable for long presses in iOS Chrome.
       if (!enabled || event.pointerType === "mouse" || event.pointerType === "touch") return;
-      if (isInteractiveTarget(event.target)) return;
-      startLongPress(event.clientX, event.clientY);
+      handleStart(event.target, event.clientX, event.clientY);
     },
     onPointerMove: (event: React.PointerEvent<HTMLElement>) => {
       if (event.pointerType === "touch") return;
@@ -193,9 +194,8 @@ function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
       if (event.pointerType !== "touch") finishLongPress();
     },
     onTouchStartCapture: (event: React.TouchEvent<HTMLElement>) => {
-      if (!enabled || isInteractiveTarget(event.target)) return;
       const touch = event.touches[0];
-      if (touch) startLongPress(touch.clientX, touch.clientY);
+      if (touch) handleStart(event.target, touch.clientX, touch.clientY);
     },
     onTouchMoveCapture: (event: React.TouchEvent<HTMLElement>) => {
       const touch = event.touches[0];
@@ -204,11 +204,11 @@ function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
     onTouchEndCapture: finishLongPress,
     onTouchCancelCapture: finishLongPress,
     onClickCapture: (event: React.MouseEvent<HTMLElement>) => {
-      if (!triggered.current && Date.now() >= suppressCourseTreeClickUntil) return;
+      if (!triggered.current || event.detail === 0) return;
+      if (!event.currentTarget.contains(event.target as Node)) return;
       event.preventDefault();
       event.stopPropagation();
       triggered.current = false;
-      suppressCourseTreeClickUntil = 0;
     },
     onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
       if (enabled) event.preventDefault();
@@ -333,12 +333,7 @@ function MaterialRow({
   const navigate = useNavigate();
   const drag = useTreeDrag();
   const [renaming, setRenaming] = React.useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const mobile = drag.indentation.base !== 16;
-  const longPressHandlers = useLongPressMenu(
-    mobile && canEdit,
-    () => setMobileMenuOpen(true),
-  );
   const materialHref = getMaterialHref(material);
 
   const openMaterial = () => {
@@ -374,7 +369,7 @@ function MaterialRow({
 
     return (
       <div
-        {...longPressHandlers}
+        data-course-tree-menu-id={material.id}
         className={cn(
           "text-muted-foreground bg-muted flex items-center gap-2 border-t px-4 py-2.5 text-sm italic",
           mobile && "select-none",
@@ -398,20 +393,15 @@ function MaterialRow({
           <EditableName
             material={material}
             renaming={renaming}
-            mobile={drag.indentation.base !== 16}
             className="min-w-0 flex-1"
             onRename={handlers.onRename}
             onCancel={() => setRenaming(false)}
           />
         )}
         {material.hidden ? <Badge variant="secondary">Приховано</Badge> : null}
-        {canEdit ? (
+        {canEdit && !mobile ? (
           <ItemActionMenu
             material={material}
-            mobile={mobile}
-            showMobileTrigger={!mobile}
-            mobileSheetOpen={mobileMenuOpen}
-            onMobileSheetOpenChange={setMobileMenuOpen}
             onRename={() => setRenaming(true)}
             onAction={handlers.onAction}
           />
@@ -422,7 +412,7 @@ function MaterialRow({
 
   return (
     <div
-      {...longPressHandlers}
+      data-course-tree-menu-id={material.id}
       className={cn(
         "border-border hover:bg-muted/50 flex items-center gap-2 2xs:gap-3 border-t pr-2 sm:px-4 py-2.5 transition-colors",
         mobile && "select-none",
@@ -431,7 +421,9 @@ function MaterialRow({
         drag.draggingId === material.id && "opacity-40",
       )}
       onClick={(event) => {
-        if (editing || material.kind === "label") return;
+        // React portal events bubble through the row even when the sheet is outside its DOM.
+        if (!event.currentTarget.contains(event.target as Node)) return;
+        if (editing || renaming || material.kind === "label") return;
         if (event.target instanceof Element && event.target.closest("button, a, input, [role='checkbox']")) return;
         openMaterial();
       }}
@@ -460,7 +452,6 @@ function MaterialRow({
           <EditableName
             material={material}
             renaming={renaming}
-            mobile={drag.indentation.base !== 16}
             className="font-medium"
             linkEnabled={!editing}
             onOpen={material.kind === "file" ? openMaterial : undefined}
@@ -480,13 +471,9 @@ function MaterialRow({
         ) : null}
       </div>
 
-      {canEdit ? (
+      {canEdit && !mobile ? (
         <ItemActionMenu
           material={material}
-          mobile={mobile}
-          showMobileTrigger={!mobile}
-          mobileSheetOpen={mobileMenuOpen}
-          onMobileSheetOpenChange={setMobileMenuOpen}
           onRename={() => setRenaming(true)}
           onAction={handlers.onAction}
         />
@@ -507,7 +494,6 @@ function MaterialRow({
 function EditableName({
   material,
   renaming,
-  mobile,
   onRename,
   onCancel,
   className,
@@ -516,7 +502,6 @@ function EditableName({
 }: {
   material: LessonMaterial;
   renaming: boolean;
-  mobile: boolean;
   onRename?: (id: number, title: string) => void;
   onCancel: () => void;
   className?: string;
@@ -601,45 +586,6 @@ function EditableName({
     );
   }
 
-  if (mobile) {
-    return (
-      <Sheet open={renaming} onOpenChange={(open) => !open && cancelRename()}>
-        <SheetContent side="bottom" className="gap-0 rounded-t-xl p-0">
-          <SheetHeader className="border-b pr-14">
-            <SheetTitle>Змінити назву</SheetTitle>
-          </SheetHeader>
-          <SheetBody className="space-y-2 p-4">
-            <label htmlFor={`rename-material-${material.id}`} className="text-sm font-medium">
-              Назва діяльності або категорії
-            </label>
-            <Input
-              id={`rename-material-${material.id}`}
-              autoFocus
-              value={value}
-              onChange={(event) => setValue(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  save();
-                }
-              }}
-              aria-label="Нова назва"
-              className="h-11"
-            />
-          </SheetBody>
-          <SheetFooter className="flex-row border-t px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
-            <Button type="button" variant="outline" className="flex-1" onClick={cancelRename}>
-              Скасувати
-            </Button>
-            <Button type="button" className="flex-1" onClick={save}>
-              Зберегти
-            </Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
-    );
-  }
-
   return (
     <div className={cn("flex min-w-0 items-center gap-1", className)}>
       <input
@@ -698,23 +644,7 @@ function getMaterialHref(material: LessonMaterial) {
     : base
 }
 
-function ItemActionMenu({
-  material,
-  mobile,
-  showMobileTrigger,
-  mobileSheetOpen,
-  onMobileSheetOpenChange,
-  onRename,
-  onAction,
-}: {
-  material: LessonMaterial;
-  mobile: boolean;
-  showMobileTrigger: boolean;
-  mobileSheetOpen: boolean;
-  onMobileSheetOpenChange: (open: boolean) => void;
-  onRename: () => void;
-  onAction?: (id: number, action: ItemAction) => void;
-}) {
+function getItemActions(material: LessonMaterial) {
   const items: { action: ItemAction; label: string; icon: typeof Settings2 }[] =
     [
       { action: "settings", label: "Налаштування", icon: Settings2 },
@@ -728,60 +658,119 @@ function ItemActionMenu({
       { action: "delete", label: "Видалити", icon: Trash2 },
     ];
 
-  const selectAction = (action: ItemAction) => {
-    onMobileSheetOpenChange(false);
-    if (action === "rename") {
-      onRename();
-      return;
-    }
+  return items;
+}
 
-    onAction?.(material.id, action);
+function ItemActionMenu({
+  material,
+  onRename,
+  onAction,
+}: {
+  material: LessonMaterial;
+  onRename: () => void;
+  onAction: CourseTreeHandlers["onAction"];
+}) {
+  const items = getItemActions(material);
+  const selectAction = (action: ItemAction) => {
+    if (action === "rename") onRename();
+    else onAction?.(material.id, action);
   };
 
   return (
-    <>
-      <div className={mobile ? "hidden" : "block"}>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              aria-label={`Дії для ${material.title}`}
-              className="text-muted-foreground hover:border-primary hover:text-primary grid size-[30px] shrink-0 place-items-center rounded-lg border border-border"
-            >
-              <MoreHorizontal className="size-4" aria-hidden="true" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            {items.map(({ action, label, icon: Icon }) => (
-              <DropdownMenuItem
-                key={action}
-                variant={action === "delete" ? "destructive" : "default"}
-                onSelect={() => selectAction(action)}
-              >
-                <Icon
-                  className={action === "delete" ? "text-destructive" : undefined}
-                  aria-hidden="true"
-                />
-                {label}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-
-      <div className={mobile ? "block" : "hidden"}>
-        {showMobileTrigger ? (
-          <button
-            type="button"
-            aria-label={`Дії для ${material.title}`}
-            className="text-muted-foreground hover:border-primary hover:text-primary grid size-[30px] shrink-0 place-items-center rounded-lg border border-border"
-            onClick={() => onMobileSheetOpenChange(true)}
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={`Дії для ${material.title}`}
+          className="text-muted-foreground hover:border-primary hover:text-primary grid size-[30px] shrink-0 place-items-center rounded-lg border border-border"
+        >
+          <MoreHorizontal className="size-4" aria-hidden="true" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        {items.map(({ action, label, icon: Icon }) => (
+          <DropdownMenuItem
+            key={action}
+            variant={action === "delete" ? "destructive" : "default"}
+            onSelect={() => selectAction(action)}
           >
-            <MoreHorizontal className="size-4" aria-hidden="true" />
-          </button>
-        ) : null}
-        <Sheet open={mobileSheetOpen} onOpenChange={onMobileSheetOpenChange}>
-          <SheetContent side="bottom" className="gap-0 rounded-t-xl p-0">
+            <Icon
+              className={action === "delete" ? "text-destructive" : undefined}
+              aria-hidden="true"
+            />
+            {label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function MobileItemSheet({
+  material,
+  handlers,
+  onClose,
+}: {
+  material: LessonMaterial;
+  handlers: CourseTreeHandlers;
+  onClose: () => void;
+}) {
+  const [renaming, setRenaming] = React.useState(false);
+  const [value, setValue] = React.useState(material.title);
+  const items = getItemActions(material);
+
+  const save = () => {
+    handlers.onRename?.(material.id, value.trim() || material.title);
+    onClose();
+  };
+
+  const selectAction = (action: ItemAction) => {
+    if (action === "rename") {
+      setRenaming(true);
+      return;
+    }
+    onClose();
+    handlers.onAction?.(material.id, action);
+  };
+
+  return (
+    <Sheet open onOpenChange={(open) => !open && onClose()}>
+      <SheetContent side="bottom" className="gap-0 rounded-t-xl p-0">
+        {renaming ? (
+          <>
+            <SheetHeader className="border-b pr-14">
+              <SheetTitle>Змінити назву</SheetTitle>
+            </SheetHeader>
+            <SheetBody className="space-y-2 p-4">
+              <label htmlFor={`rename-material-${material.id}`} className="text-sm font-medium">
+                Назва діяльності або категорії
+              </label>
+              <Input
+                id={`rename-material-${material.id}`}
+                autoFocus
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    save();
+                  }
+                }}
+                aria-label="Нова назва"
+                className="h-11"
+              />
+            </SheetBody>
+            <SheetFooter className="flex-row border-t px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+              <Button type="button" variant="outline" className="flex-1" onClick={onClose}>
+                Скасувати
+              </Button>
+              <Button type="button" className="flex-1" onClick={save}>
+                Зберегти
+              </Button>
+            </SheetFooter>
+          </>
+        ) : (
+          <>
             <SheetHeader className="border-b pr-14">
               <SheetTitle>Дії з елементом</SheetTitle>
             </SheetHeader>
@@ -804,10 +793,10 @@ function ItemActionMenu({
                 </button>
               ))}
             </SheetBody>
-          </SheetContent>
-        </Sheet>
-      </div>
-    </>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
   );
 }
 /**
@@ -839,12 +828,7 @@ function SectionBlock({
   const parentId = `section:${section.id}`;
   const isTop = depth === 0;
   const [renaming, setRenaming] = React.useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const mobile = drag.indentation.base !== 16;
-  const longPressHandlers = useLongPressMenu(
-    mobile && canEdit,
-    () => setMobileMenuOpen(true),
-  );
   const expandTimer = React.useRef<number | null>(null);
   const dragCollapsesTopics =
     isTop && drag.dragKind === "topic" && drag.draggingId !== null;
@@ -884,7 +868,7 @@ function SectionBlock({
 
   const header = (
     <div
-      {...longPressHandlers}
+      data-course-tree-menu-id={section.id}
       className={cn(
         "flex items-center gap-1 2xs:gap-2",
         mobile && "select-none",
@@ -922,7 +906,6 @@ function SectionBlock({
       <EditableName
         material={section}
         renaming={renaming}
-        mobile={drag.indentation.base !== 16}
         className="min-w-0 flex-1 font-semibold"
         onRename={handlers.onRename}
         onCancel={() => setRenaming(false)}
@@ -941,13 +924,9 @@ function SectionBlock({
         {counts.done}/{counts.total}
       </Badge>
 
-      {canEdit ? (
+      {canEdit && !mobile ? (
         <ItemActionMenu
           material={section}
-          mobile={mobile}
-          showMobileTrigger={!mobile}
-          mobileSheetOpen={mobileMenuOpen}
-          onMobileSheetOpenChange={setMobileMenuOpen}
           onRename={() => setRenaming(true)}
           onAction={handlers.onAction}
         />
@@ -1465,7 +1444,15 @@ export function CourseContentTree({
 }) {
   const [draggingId, setDraggingId] = React.useState<number | null>(null);
   const [dragKind, setDragKind] = React.useState<DragKind | null>(null);
+  const [mobileMenuItemId, setMobileMenuItemId] = React.useState<number | null>(null);
   const indentation = useTreeIndentation();
+  const mobileMenuLongPressHandlers = useLongPressMenu(
+    indentation.base !== 16 && canEdit,
+    setMobileMenuItemId,
+  );
+  const selectedMaterial = mobileMenuItemId === null
+    ? null
+    : findMaterial(materials, mobileMenuItemId)?.node;
 
   const dragState = React.useMemo<TreeDragState>(
     () => ({
@@ -1495,7 +1482,7 @@ export function CourseContentTree({
 
   return (
     <TreeDragContext.Provider value={dragState}>
-      <div className="space-y-3">
+      <div {...mobileMenuLongPressHandlers} className="space-y-3">
         <AddSlot
           parentId={null}
           index={0}
@@ -1527,6 +1514,14 @@ export function CourseContentTree({
           </React.Fragment>
         ))}
       </div>
+      {canEdit && indentation.base !== 16 && selectedMaterial && (
+        <MobileItemSheet
+          key={selectedMaterial.id}
+          material={selectedMaterial}
+          handlers={handlers}
+          onClose={() => setMobileMenuItemId(null)}
+        />
+      )}
     </TreeDragContext.Provider>
   );
 }
