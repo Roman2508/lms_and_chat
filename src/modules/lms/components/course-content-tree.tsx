@@ -119,6 +119,7 @@ function useLongPressMenu(enabled: boolean, onLongPress: (id: number) => void) {
   const timer = React.useRef<number | null>(null);
   const startPoint = React.useRef<{ x: number; y: number } | null>(null);
   const triggered = React.useRef(false);
+  const treeRef = React.useRef<HTMLDivElement>(null);
 
   const clearTimer = React.useCallback(() => {
     if (timer.current !== null) {
@@ -169,9 +170,28 @@ function useLongPressMenu(enabled: boolean, onLongPress: (id: number) => void) {
     if (id !== null) startLongPress(id, x, y);
   };
 
-  React.useEffect(() => clearTimer, [clearTimer]);
+  React.useEffect(() => {
+    const tree = treeRef.current;
+    if (!enabled || !tree) return;
+
+    // Cancel the compatibility click at its source, even if the sheet now covers the row.
+    const endTouch = (event: TouchEvent) => {
+      if (triggered.current && event.cancelable) event.preventDefault();
+      clearTimer();
+      startPoint.current = null;
+    };
+
+    tree.addEventListener("touchend", endTouch, { capture: true, passive: false });
+    return () => {
+      tree.removeEventListener("touchend", endTouch, true);
+      clearTimer();
+      triggered.current = false;
+      startPoint.current = null;
+    };
+  }, [enabled, clearTimer]);
 
   return {
+    ref: treeRef,
     onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
       triggered.current = false;
       // Touch Events are more reliable for long presses in iOS Chrome.
@@ -194,6 +214,10 @@ function useLongPressMenu(enabled: boolean, onLongPress: (id: number) => void) {
       if (event.pointerType !== "touch") finishLongPress();
     },
     onTouchStartCapture: (event: React.TouchEvent<HTMLElement>) => {
+      if (!enabled || !event.currentTarget.contains(event.target as Node)) return;
+      finishLongPress();
+      triggered.current = false;
+      if (event.touches.length !== 1) return;
       const touch = event.touches[0];
       if (touch) handleStart(event.target, touch.clientX, touch.clientY);
     },
@@ -201,7 +225,6 @@ function useLongPressMenu(enabled: boolean, onLongPress: (id: number) => void) {
       const touch = event.touches[0];
       if (touch) cancelForMovement(touch.clientX, touch.clientY);
     },
-    onTouchEndCapture: finishLongPress,
     onTouchCancelCapture: finishLongPress,
     onClickCapture: (event: React.MouseEvent<HTMLElement>) => {
       if (!triggered.current || event.detail === 0) return;
@@ -211,7 +234,7 @@ function useLongPressMenu(enabled: boolean, onLongPress: (id: number) => void) {
       triggered.current = false;
     },
     onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
-      if (enabled) event.preventDefault();
+      if (enabled && getMenuTarget(event.target) !== null) event.preventDefault();
     },
   };
 }
@@ -372,7 +395,7 @@ function MaterialRow({
         data-course-tree-menu-id={material.id}
         className={cn(
           "text-muted-foreground bg-muted flex items-center gap-2 border-t px-4 py-2.5 text-sm italic",
-          mobile && "select-none",
+          mobile && canEdit && "select-none [-webkit-touch-callout:none] [&_a]:[-webkit-touch-callout:none] [&_a]:[-webkit-user-drag:none]",
           material.hidden && "opacity-60",
           drag.draggingId === material.id && "opacity-40",
         )}
@@ -415,7 +438,7 @@ function MaterialRow({
       data-course-tree-menu-id={material.id}
       className={cn(
         "border-border hover:bg-muted/50 flex items-center gap-2 2xs:gap-3 border-t pr-2 sm:px-4 py-2.5 transition-colors",
-        mobile && "select-none",
+        mobile && canEdit && "select-none [-webkit-touch-callout:none] [&_a]:[-webkit-touch-callout:none] [&_a]:[-webkit-user-drag:none]",
         !editing && "cursor-pointer",
         material.hidden && "opacity-60",
         drag.draggingId === material.id && "opacity-40",
@@ -429,7 +452,6 @@ function MaterialRow({
       }}
       style={{
         paddingLeft: drag.indentation.base + depth * drag.indentation.step,
-        WebkitTouchCallout: mobile ? "none" : undefined,
       }}
     >
       {editing ? (
@@ -452,7 +474,7 @@ function MaterialRow({
           <EditableName
             material={material}
             renaming={renaming}
-            className="font-medium"
+            className={cn("font-medium", mobile && canEdit && "pointer-events-none")}
             linkEnabled={!editing}
             onOpen={material.kind === "file" ? openMaterial : undefined}
             onRename={handlers.onRename}
@@ -871,7 +893,7 @@ function SectionBlock({
       data-course-tree-menu-id={section.id}
       className={cn(
         "flex items-center gap-1 2xs:gap-2",
-        mobile && "select-none",
+        mobile && canEdit && "select-none [-webkit-touch-callout:none] [&_a]:[-webkit-touch-callout:none] [&_a]:[-webkit-user-drag:none]",
         isTop
           ? "px-2 2xs:px-4 py-[13px] text-base font-bold"
           : "bg-muted border-border border-t px-3 py-2 text-sm font-semibold",
@@ -1482,7 +1504,11 @@ export function CourseContentTree({
 
   return (
     <TreeDragContext.Provider value={dragState}>
-      <div {...mobileMenuLongPressHandlers} className="space-y-3">
+      <div
+        {...mobileMenuLongPressHandlers}
+        inert={Boolean(canEdit && indentation.base !== 16 && selectedMaterial)}
+        className="space-y-3"
+      >
         <AddSlot
           parentId={null}
           index={0}
