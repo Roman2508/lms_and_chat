@@ -115,6 +115,8 @@ function getTreeIndentation(width: number): TreeIndentation {
   return { base: 16, step: 20 };
 }
 
+let suppressCourseTreeClickUntil = 0;
+
 function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
   const timer = React.useRef<number | null>(null);
   const startPoint = React.useRef<{ x: number; y: number } | null>(null);
@@ -134,6 +136,10 @@ function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
     timer.current = window.setTimeout(() => {
       timer.current = null;
       triggered.current = true;
+      suppressCourseTreeClickUntil = Date.now() + 800;
+      window.setTimeout(() => {
+        triggered.current = false;
+      }, 1200);
       onLongPress();
     }, 500);
   };
@@ -142,7 +148,7 @@ function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
     const point = startPoint.current;
     if (!point) return;
 
-    if (Math.hypot(x - point.x, y - point.y) > 10) {
+    if (Math.hypot(x - point.x, y - point.y) > 18) {
       clearTimer();
       startPoint.current = null;
     }
@@ -152,9 +158,7 @@ function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
     clearTimer();
     startPoint.current = null;
     if (triggered.current) {
-      window.setTimeout(() => {
-        triggered.current = false;
-      }, 0);
+      suppressCourseTreeClickUntil = Date.now() + 800;
     }
   };
 
@@ -168,19 +172,26 @@ function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
 
   return {
     onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
-      if (!enabled || event.pointerType === "mouse") return;
+      // Touch Events are more reliable for long presses in iOS Chrome.
+      if (!enabled || event.pointerType === "mouse" || event.pointerType === "touch") return;
       if (isInteractiveTarget(event.target)) return;
       startLongPress(event.clientX, event.clientY);
     },
     onPointerMove: (event: React.PointerEvent<HTMLElement>) => {
+      if (event.pointerType === "touch") return;
       cancelForMovement(event.clientX, event.clientY);
     },
-    onPointerUp: finishLongPress,
-    onPointerLeave: () => {
+    onPointerUp: (event: React.PointerEvent<HTMLElement>) => {
+      if (event.pointerType !== "touch") finishLongPress();
+    },
+    onPointerLeave: (event: React.PointerEvent<HTMLElement>) => {
+      if (event.pointerType === "touch") return;
       clearTimer();
       startPoint.current = null;
     },
-    onPointerCancel: finishLongPress,
+    onPointerCancel: (event: React.PointerEvent<HTMLElement>) => {
+      if (event.pointerType !== "touch") finishLongPress();
+    },
     onTouchStart: (event: React.TouchEvent<HTMLElement>) => {
       if (!enabled || isInteractiveTarget(event.target)) return;
       const touch = event.touches[0];
@@ -193,10 +204,11 @@ function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
     onTouchEnd: finishLongPress,
     onTouchCancel: finishLongPress,
     onClickCapture: (event: React.MouseEvent<HTMLElement>) => {
-      if (!triggered.current) return;
+      if (!triggered.current && Date.now() >= suppressCourseTreeClickUntil) return;
       event.preventDefault();
       event.stopPropagation();
       triggered.current = false;
+      suppressCourseTreeClickUntil = 0;
     },
     onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
       if (enabled) event.preventDefault();
