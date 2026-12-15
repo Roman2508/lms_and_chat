@@ -127,53 +127,71 @@ function useLongPressMenu(enabled: boolean, onLongPress: () => void) {
     }
   }, []);
 
+  const startLongPress = (x: number, y: number) => {
+    clearTimer();
+    triggered.current = false;
+    startPoint.current = { x, y };
+    timer.current = window.setTimeout(() => {
+      timer.current = null;
+      triggered.current = true;
+      onLongPress();
+    }, 500);
+  };
+
+  const cancelForMovement = (x: number, y: number) => {
+    const point = startPoint.current;
+    if (!point) return;
+
+    if (Math.hypot(x - point.x, y - point.y) > 10) {
+      clearTimer();
+      startPoint.current = null;
+    }
+  };
+
+  const finishLongPress = () => {
+    clearTimer();
+    startPoint.current = null;
+    if (triggered.current) {
+      window.setTimeout(() => {
+        triggered.current = false;
+      }, 0);
+    }
+  };
+
+  const isInteractiveTarget = (target: EventTarget | null) =>
+    target instanceof Element &&
+    Boolean(
+      target.closest("button, input, [role='checkbox'], [draggable='true']"),
+    );
+
   React.useEffect(() => clearTimer, [clearTimer]);
 
   return {
     onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
       if (!enabled || event.pointerType === "mouse") return;
-      if (
-        event.target instanceof Element &&
-        event.target.closest("button, input, [role='checkbox'], [draggable='true']")
-      ) {
-        return;
-      }
-
-      clearTimer();
-      triggered.current = false;
-      startPoint.current = { x: event.clientX, y: event.clientY };
-      timer.current = window.setTimeout(() => {
-        timer.current = null;
-        triggered.current = true;
-        onLongPress();
-      }, 500);
+      if (isInteractiveTarget(event.target)) return;
+      startLongPress(event.clientX, event.clientY);
     },
     onPointerMove: (event: React.PointerEvent<HTMLElement>) => {
-      const point = startPoint.current;
-      if (!point) return;
-
-      if (Math.hypot(event.clientX - point.x, event.clientY - point.y) > 10) {
-        clearTimer();
-        startPoint.current = null;
-      }
+      cancelForMovement(event.clientX, event.clientY);
     },
-    onPointerUp: () => {
-      clearTimer();
-      startPoint.current = null;
-      if (triggered.current) {
-        window.setTimeout(() => {
-          triggered.current = false;
-        }, 0);
-      }
-    },
+    onPointerUp: finishLongPress,
     onPointerLeave: () => {
       clearTimer();
       startPoint.current = null;
     },
-    onPointerCancel: () => {
-      clearTimer();
-      startPoint.current = null;
+    onPointerCancel: finishLongPress,
+    onTouchStart: (event: React.TouchEvent<HTMLElement>) => {
+      if (!enabled || isInteractiveTarget(event.target)) return;
+      const touch = event.touches[0];
+      if (touch) startLongPress(touch.clientX, touch.clientY);
     },
+    onTouchMove: (event: React.TouchEvent<HTMLElement>) => {
+      const touch = event.touches[0];
+      if (touch) cancelForMovement(touch.clientX, touch.clientY);
+    },
+    onTouchEnd: finishLongPress,
+    onTouchCancel: finishLongPress,
     onClickCapture: (event: React.MouseEvent<HTMLElement>) => {
       if (!triggered.current) return;
       event.preventDefault();
@@ -347,6 +365,7 @@ function MaterialRow({
         {...longPressHandlers}
         className={cn(
           "text-muted-foreground bg-muted flex items-center gap-2 border-t px-4 py-2.5 text-sm italic",
+          mobile && "select-none",
           material.hidden && "opacity-60",
           drag.draggingId === material.id && "opacity-40",
         )}
@@ -394,6 +413,7 @@ function MaterialRow({
       {...longPressHandlers}
       className={cn(
         "border-border hover:bg-muted/50 flex items-center gap-2 2xs:gap-3 border-t pr-2 sm:px-4 py-2.5 transition-colors",
+        mobile && "select-none",
         !editing && "cursor-pointer",
         material.hidden && "opacity-60",
         drag.draggingId === material.id && "opacity-40",
@@ -855,6 +875,7 @@ function SectionBlock({
       {...longPressHandlers}
       className={cn(
         "flex items-center gap-1 2xs:gap-2",
+        mobile && "select-none",
         isTop
           ? "px-2 2xs:px-4 py-[13px] text-base font-bold"
           : "bg-muted border-border border-t px-3 py-2 text-sm font-semibold",
