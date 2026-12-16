@@ -1,4 +1,4 @@
-import { Outlet, useLocation, useParams } from "react-router"
+import { Outlet, useLocation, useOutletContext, useParams } from "react-router"
 
 import type { LmsModuleRuntime } from "@/integration/contracts"
 
@@ -39,6 +39,7 @@ function activeTab(pathname: string, courseId: string): CourseTabKey {
 export function CourseLayout({ runtime }: { runtime: LmsModuleRuntime }) {
   const { courseId = "" } = useParams<{ courseId: string }>()
   const { pathname } = useLocation()
+  const refreshBreadcrumbs = useOutletContext<() => void>()
   const numericId = Number(courseId)
   const isStandaloneContentRoute =
     pathname.endsWith(`/courses/${courseId}/access`) ||
@@ -70,7 +71,10 @@ export function CourseLayout({ runtime }: { runtime: LmsModuleRuntime }) {
     <div className="space-y-4">
       <CourseHero course={course.data} />
       <CourseTabs active={activeTab(pathname, courseId)} courseId={course.data.id} />
-      <Outlet />
+      <Outlet context={() => {
+        course.reload()
+        refreshBreadcrumbs()
+      }} />
     </div>
   )
 }

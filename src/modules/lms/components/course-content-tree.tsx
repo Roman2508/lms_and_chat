@@ -156,7 +156,7 @@ function useLongPressMenu(enabled: boolean, onLongPress: (id: number) => void) {
 
   const getMenuTarget = (target: EventTarget | null) => {
     if (!(target instanceof Element)) return null;
-    if (target.closest("button, input, [role='checkbox'], [draggable='true']")) {
+    if (target.closest("button, input, [role='checkbox'], [data-drag-kind], [draggable='true']")) {
       return null;
     }
     const row = target.closest<HTMLElement>("[data-course-tree-menu-id]");
@@ -315,21 +315,166 @@ function canDropInto(
   return parentId !== null;
 }
 
+function useTouchReorder(
+  treeRef: React.RefObject<HTMLDivElement | null>,
+  enabled: boolean,
+  onMove: CourseTreeHandlers["onMove"],
+  onExpand: (id: number) => void,
+) {
+  const move = React.useEffectEvent((id: number, parent: string | null, index: number) =>
+    onMove?.(id, parent, index),
+  );
+  const expand = React.useEffectEvent(onExpand);
+
+  React.useEffect(() => {
+    const tree = treeRef.current;
+    if (!tree || !enabled) return;
+
+    let cancel: (() => void) | undefined;
+    const start = (event: TouchEvent) => {
+      cancel?.();
+      if (event.touches.length !== 1 || !(event.target instanceof Element)) return;
+      const grip = event.target.closest<HTMLElement>("[data-drag-kind]");
+      const row = grip?.closest<HTMLElement>("[data-course-tree-menu-id]");
+      if (!grip || !row) return;
+
+      // Only the grip owns this touch. Keep native mouse dragging and row scrolling.
+      event.preventDefault();
+      grip.draggable = false;
+      const kind = grip.dataset.dragKind as DragKind;
+      const id = Number(row.dataset.courseTreeMenuId);
+      const first = event.touches[0];
+      let x = first.clientX;
+      let y = first.clientY;
+      let frame = 0;
+      let active = false;
+      let target: HTMLElement | null = null;
+      let hovering: HTMLElement | null = null;
+      let expandTimer = 0;
+      const preview = document.createElement("div");
+      preview.className = "pointer-events-none fixed left-0 top-0 z-50 max-w-[75vw] truncate rounded-lg border bg-card px-3 py-2 text-sm font-medium shadow-lg";
+      preview.textContent = grip.dataset.dragTitle ?? "";
+
+      const locate = () => {
+        const hit = document.elementFromPoint(x, y);
+        const header = hit?.closest<HTMLElement>("[data-expand-section]") ?? null;
+        if (header !== hovering) {
+          window.clearTimeout(expandTimer);
+          hovering = header;
+          if (header && kind !== "topic" && (kind === "mat" || header.dataset.depth === "0")) {
+            const sectionId = Number(header.dataset.expandSection);
+            expandTimer = window.setTimeout(() => {
+              if (header.hasAttribute("data-expand-section")) expand(sectionId);
+            }, 500);
+          }
+        }
+
+        let next: HTMLElement | null = null;
+        let distance = 32;
+        if (hit && tree.contains(hit)) {
+          for (const slot of tree.querySelectorAll<HTMLElement>("[data-drop-index]")) {
+            if (slot.closest("[data-collapsed]")) continue;
+            const parent = slot.dataset.dropParent || null;
+            if (!canDropInto(kind, parent, Number(slot.dataset.dropDepth))) continue;
+            const rect = slot.getBoundingClientRect();
+            const delta = Math.abs(y - (rect.top + rect.height / 2));
+            if (delta < distance) {
+              distance = delta;
+              next = slot;
+            }
+          }
+        }
+        if (target !== next) {
+          target?.removeAttribute("data-touch-over");
+          next?.setAttribute("data-touch-over", "");
+          target = next;
+        }
+      };
+
+      const draw = () => {
+        const left = Math.max(4, Math.min(x + 12, window.innerWidth - preview.offsetWidth - 4));
+        preview.style.transform = `translate3d(${left}px, ${Math.max(0, y - 58)}px, 0)`;
+        const speed = y < 60 ? -10 : y > window.innerHeight - 60 ? 10 : 0;
+        if (speed) window.scrollBy(0, speed);
+        locate();
+        frame = window.requestAnimationFrame(draw);
+      };
+
+      const update = (e: TouchEvent) => {
+        if (e.touches.length !== 1) return stop();
+        x = e.touches[0].clientX;
+        y = e.touches[0].clientY;
+        if (active || Math.hypot(x - first.clientX, y - first.clientY) < 6) return;
+        active = true;
+        row.setAttribute("data-touch-moving", "");
+        document.body.append(preview);
+        draw();
+      };
+
+      const finish = (e: TouchEvent) => {
+        const touch = e.changedTouches[0];
+        if (active && touch?.identifier === first.identifier) {
+          x = touch.clientX;
+          y = touch.clientY;
+          locate();
+          if (e.cancelable) e.preventDefault();
+        }
+        const slot = target;
+        stop();
+        if (slot && touch?.identifier === first.identifier) {
+          move(id, slot.dataset.dropParent || null, Number(slot.dataset.dropIndex));
+        }
+      };
+
+      const stop = () => {
+        cancel = undefined;
+        window.cancelAnimationFrame(frame);
+        window.clearTimeout(expandTimer);
+        grip.draggable = true;
+        preview.remove();
+        row.removeAttribute("data-touch-moving");
+        target?.removeAttribute("data-touch-over");
+        window.removeEventListener("touchmove", update);
+        window.removeEventListener("touchend", finish);
+        window.removeEventListener("touchcancel", stop);
+        window.removeEventListener("blur", stop);
+      };
+      cancel = stop;
+      window.addEventListener("touchmove", update, { passive: true });
+      window.addEventListener("touchend", finish, { passive: false });
+      window.addEventListener("touchcancel", stop);
+      window.addEventListener("blur", stop);
+    };
+
+    tree.addEventListener("touchstart", start, { passive: false });
+    return () => {
+      cancel?.();
+      tree.removeEventListener("touchstart", start);
+    };
+  }, [enabled, treeRef]);
+}
+
 function GripHandle({
+  kind,
+  title,
   draggable,
   onDragStart,
   onDragEnd,
 }: {
+  kind: DragKind;
+  title: string;
   draggable?: boolean;
   onDragStart?: (event: React.DragEvent<HTMLElement>) => void;
   onDragEnd?: () => void;
 }) {
   return (
     <span
+      data-drag-kind={kind}
+      data-drag-title={title}
       draggable={draggable}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      className="text-muted-foreground hover:bg-muted hover:text-foreground grid size-5 shrink-0 cursor-grab place-items-center rounded-md active:cursor-grabbing"
+      className="text-muted-foreground hover:bg-muted hover:text-foreground grid size-5 touch-none select-none [-webkit-touch-callout:none] [@media(pointer:coarse)]:size-10 shrink-0 cursor-grab place-items-center rounded-md active:cursor-grabbing"
       title="Перетягнути"
       aria-hidden="true"
     >
@@ -405,6 +550,8 @@ function MaterialRow({
       >
         {editing ? (
           <GripHandle
+            kind="mat"
+            title={material.title}
             draggable
             onDragStart={drag.startDrag(material.id, "mat")}
             onDragEnd={drag.endDrag}
@@ -456,6 +603,8 @@ function MaterialRow({
     >
       {editing ? (
         <GripHandle
+          kind="mat"
+          title={material.title}
           draggable
           onDragStart={drag.startDrag(material.id, "mat")}
           onDragEnd={drag.endDrag}
@@ -890,6 +1039,8 @@ function SectionBlock({
 
   const header = (
     <div
+      data-expand-section={collapsed ? section.id : undefined}
+      data-depth={depth}
       data-course-tree-menu-id={section.id}
       className={cn(
         "flex items-center gap-1 2xs:gap-2",
@@ -903,6 +1054,8 @@ function SectionBlock({
     >
       {editing ? (
         <GripHandle
+          kind={isTop ? "topic" : "sub"}
+          title={section.title}
           draggable
           onDragStart={drag.startDrag(section.id, isTop ? "topic" : "sub")}
           onDragEnd={drag.endDrag}
@@ -958,6 +1111,7 @@ function SectionBlock({
 
   const body = (
     <div
+      data-collapsed={collapsed ? "" : undefined}
       className={cn(
         "grid transition-[grid-template-rows] duration-200",
         collapsed || dragCollapsesTopics
@@ -1103,6 +1257,9 @@ function AddSlot({
 
   return (
     <div
+      data-drop-index={index}
+      data-drop-parent={parentId ?? ""}
+      data-drop-depth={parentDepth}
       onDragOver={(event) => {
         if (!allowed) {
           return;
@@ -1472,6 +1629,7 @@ export function CourseContentTree({
     indentation.base !== 16 && canEdit,
     setMobileMenuItemId,
   );
+  useTouchReorder(mobileMenuLongPressHandlers.ref, editing && canEdit, handlers.onMove, onToggleCollapse);
   const selectedMaterial = mobileMenuItemId === null
     ? null
     : findMaterial(materials, mobileMenuItemId)?.node;

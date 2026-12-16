@@ -171,12 +171,12 @@ export function CategoryPage({ runtime }: { runtime: LmsModuleRuntime }) {
           <h1 className="text-[18px] 2xs:text-[22px] sm:text-[24px] md:text-[26px] font-bold tracking-tight leading-tight">
             {selected.name}
           </h1>
-          <p className="hidden 2xs:inline-flex text-muted-foreground text-sm">
+          {/* <p className="hidden 2xs:inline-flex text-muted-foreground text-sm">
             {selected.children.length > 0
               ? `підкатегорій ${selected.children.length} · `
               : ""}
             курсів {countCourses(selected)}
-          </p>
+          </p> */}
         </div>
 
         <div className="md:ms-auto flex items-center gap-2">

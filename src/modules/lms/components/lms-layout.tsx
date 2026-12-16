@@ -92,20 +92,20 @@ export function LmsLayout({ runtime }: { runtime: LmsModuleRuntime }) {
       {!isReview ? (
         <nav aria-label="Хлібні крихти" className="text-muted-foreground mb-4 hidden flex-wrap items-center gap-1.5 text-[12.5px] md:flex">
           {crumbs.map((crumb, index) => (
-            <span key={`${crumb.label}-${index}`} className="flex items-center gap-0.5 md:gap-1.5">
+            <span key={`${crumb.label}-${index}`} className="flex min-w-0 max-w-full items-center gap-0.5 md:gap-1.5">
               {index > 0 ? <span aria-hidden="true">/</span> : null}
               {crumb.to ? (
-                <Link to={crumb.to} className="hover:text-primary">
+                <Link to={crumb.to} title={crumb.label} className="max-w-60 truncate hover:text-primary xl:max-w-80">
                   {crumb.label}
                 </Link>
               ) : (
-                <b className="text-foreground font-semibold">{crumb.label}</b>
+                <b title={crumb.label} className="text-foreground max-w-60 truncate font-semibold xl:max-w-80">{crumb.label}</b>
               )}
             </span>
           ))}
         </nav>
       ) : null}
-      <Outlet />
+      <Outlet context={course.reload} />
     </>
   )
 }

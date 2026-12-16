@@ -66,23 +66,35 @@ function updateMaterialTree(
   return { nodes: nextNodes, updated }
 }
 
+const previewCourses: Course[] = [...mockCourses]
+
 /**
  * In-memory LMS repository used by the standalone preview.
  * It implements the exact same async contract as a future EMS HTTP adapter.
  */
-export function createMockLmsRepository(): LmsRepository {
-  const courses: Course[] = [...mockCourses]
+export function createMockLmsRepository(student = false): LmsRepository {
+  const courses = previewCourses
+  const accessibleCourses = () => {
+    if (!student) return courses
+    const now = new Date()
+    const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
+    return courses.filter((course) =>
+      course.visibleToStudents !== false &&
+      (!course.startDateEnabled || !course.startDate || today >= course.startDate) &&
+      (!course.endDateEnabled || !course.endDate || today <= course.endDate),
+    )
+  }
   const submissions = [...mockSubmissions]
 
   return {
     listCategories: async () => delay([...mockCategories]),
 
-    getCategoryTree: async () => delay(buildCategoryTree(mockCategories, courses)),
+    getCategoryTree: async () => delay(buildCategoryTree(mockCategories, accessibleCourses())),
 
     listCourses: async (query: CourseQuery) => {
       const search = query.search?.trim().toLowerCase() ?? ""
 
-      const filtered = courses.filter((course) => {
+      const filtered = accessibleCourses().filter((course) => {
         const matchesCategory = query.categoryId === undefined || course.categoryId === query.categoryId
         const matchesStatus = query.status === undefined || course.status === query.status
         const matchesSearch =
@@ -99,10 +111,10 @@ export function createMockLmsRepository(): LmsRepository {
       return delay(paginate(filtered, query.page, query.limit))
     },
 
-    getCourse: async (courseId: number) => delay(courses.find((course) => course.id === courseId) ?? null),
+    getCourse: async (courseId: number) => delay(accessibleCourses().find((course) => course.id === courseId) ?? null),
 
     getCourseDetail: async (courseId: number) => {
-      const course = courses.find((item) => item.id === courseId)
+      const course = accessibleCourses().find((item) => item.id === courseId)
 
       if (!course) {
         return delay(null)
@@ -204,16 +216,17 @@ export function createMockLmsRepository(): LmsRepository {
         throw new Error("Курс не знайдено")
       }
 
-      const updated: Course = {
-        ...courses[index],
-        title: input.title,
-        shortTitle: input.shortTitle,
-        description: input.description,
-        format: input.format,
-        startDate: input.startDate,
-        endDate: input.endDate,
-        tags: input.tags,
+      if (student) throw new Error("Недостатньо прав")
+      const { courseId, ...settings } = input
+      const categoryPath: string[] = []
+      let category = mockCategories.find((item) => item.id === settings.categoryId)
+      if (!category) throw new Error("Категорію не знайдено")
+      while (category) {
+        categoryPath.unshift(category.name)
+        const parentId: number | null = category.parentId
+        category = mockCategories.find((item) => item.id === parentId)
       }
+      const updated: Course = { ...courses[index], ...settings, id: courseId, categoryPath }
 
       courses[index] = updated
 

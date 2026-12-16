@@ -333,7 +333,7 @@ export function StandaloneShell() {
         <main
           className={cn(
             "min-h-0 min-w-0 flex-1 px-2 py-5 2xs:px-4 md:px-6 md:py-6",
-            isChatPage ? "overflow-hidden" : "overflow-x-hidden",
+            isChatPage ? "overflow-hidden" : "overflow-x-clip",
           )}
         >
           <Outlet />

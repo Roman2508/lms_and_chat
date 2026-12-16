@@ -35,12 +35,15 @@ export type GradeSubmissionInput = {
 export type CourseSettingsInput = {
   courseId: number
   title: string
-  shortTitle: string
   description: string
-  format: Course["format"]
+  categoryId: number
+  visibleToStudents: boolean
+  startDateEnabled: boolean
+  endDateEnabled: boolean
   startDate: string
   endDate: string
-  tags: string[]
+  accentIndex: number
+  coverImage: string | null
 }
 
 /**

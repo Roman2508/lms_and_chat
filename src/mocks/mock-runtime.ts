@@ -67,7 +67,7 @@ export function createMockModuleRuntimes(key: MockRoleKey) {
     lms: {
       ...base,
       can: buildLmsCan(user),
-      repository: createMockLmsRepository(),
+      repository: createMockLmsRepository(key === "student"),
       openChat: (handoff: { userId?: number }) => {
         const query = handoff.userId ? `?user=${handoff.userId}` : ""
 

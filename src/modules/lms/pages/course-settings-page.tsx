@@ -2,22 +2,19 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { Check, Image as ImageIcon, UploadCloud } from "lucide-react"
 import * as React from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
-import { useParams } from "react-router"
+import { useOutletContext, useParams } from "react-router"
 import { toast } from "sonner"
 import { z } from "zod"
 
 import type { LmsModuleRuntime } from "@/integration/contracts"
 
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/common/accordion"
+import { Badge } from "@/components/ui/common/badge"
 import { Button } from "@/components/ui/common/button"
 import { Input } from "@/components/ui/common/input"
 import { Label } from "@/components/ui/common/label"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/common/select"
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/common/dialog"
+import type { CourseCategoryNode } from "../model/types"
 import { Switch } from "@/components/ui/common/switch"
 import { Textarea } from "@/components/ui/common/textarea"
 import { ErrorState, ForbiddenState, LoadingState } from "@/components/ui/custom/state-views"
@@ -31,24 +28,73 @@ import { ResponsiveDateTimeInput } from "../components/responsive-date-time-inpu
 
 const settingsSchema = z.object({
   title: z.string().trim().min(3, "Назва має містити щонайменше 3 символи"),
-  shortTitle: z.string().trim().min(2, "Коротка назва має містити щонайменше 2 символи"),
   description: z.string().trim().min(10, "Опис має містити щонайменше 10 символів"),
-  format: z.enum(["topics", "weeks"]),
-  startDate: z.string().min(1, "Вкажіть дату початку"),
-  endDate: z.string().min(1, "Вкажіть дату завершення"),
-  tags: z.string().trim(),
-  showGrades: z.boolean(),
-  trackCompletion: z.boolean(),
+  categoryId: z.number(),
+  visibleToStudents: z.boolean(),
+  startDate: z.string(),
+  endDate: z.string(),
+  startDateEnabled: z.boolean(),
+  endDateEnabled: z.boolean(),
+}).superRefine((values, ctx) => {
+  if (values.startDateEnabled && !values.startDate) {
+    ctx.addIssue({ code: "custom", path: ["startDate"], message: "Вкажіть дату початку" })
+  }
+  if (values.endDateEnabled && !values.endDate) {
+    ctx.addIssue({ code: "custom", path: ["endDate"], message: "Вкажіть дату завершення" })
+  } else if (values.startDateEnabled && values.endDateEnabled && values.endDate < values.startDate) {
+    ctx.addIssue({ code: "custom", path: ["endDate"], message: "Дата завершення не може передувати даті початку" })
+  }
 })
 
 type SettingsFormValues = z.infer<typeof settingsSchema>
 
-const SECTIONS = ["Загальні", "Опис і зображення", "Формат курсу", "Вигляд", "Завершення", "Групи"]
+function categoryOptions(nodes: CourseCategoryNode[], path: string[] = []): { id: number; path: string[] }[] {
+  return nodes.flatMap(({ id, name, children }) => {
+    const current = [...path, name]
+    return [{ id, path: current }, ...categoryOptions(children, current)]
+  })
+}
 
-/**
- * Екран налаштувань — `R.settings` референсу:
- * бокове меню секцій, картки форм і липка панель збереження.
- */
+function CategoryPicker({ nodes, selected, onSelect }: {
+  nodes: CourseCategoryNode[]
+  selected: number
+  onSelect: (id: number) => void
+}) {
+  return (
+    <Accordion type="multiple" defaultValue={[]}>
+      {nodes.map(({ id, name, children }) => {
+        const hasChildren = children.length > 0
+        const choice = (
+          <label className={cn(
+            "flex min-h-11 min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 text-sm hover:bg-muted",
+            selected === id && "bg-primary-light text-primary",
+            hasChildren && "font-semibold",
+          )}>
+            <input type="radio" name="course-category" className="size-4 shrink-0 accent-primary"
+              checked={selected === id} onChange={() => onSelect(id)} />
+            <span className="min-w-0 break-words">{name}</span>
+          </label>
+        )
+
+        if (!hasChildren) return <div key={id}>{choice}</div>
+
+        return (
+          <AccordionItem key={id} value={String(id)} className="last:border-b-0">
+            <div className="flex items-center gap-1">
+              {choice}
+              <AccordionTrigger aria-label={`Підкатегорії «${name}»`}
+                className="size-11 items-center justify-center border-0 p-0 hover:bg-muted" />
+            </div>
+            <AccordionContent className="pb-0 pl-4">
+              <CategoryPicker nodes={children} selected={selected} onSelect={onSelect} />
+            </AccordionContent>
+          </AccordionItem>
+        )
+      })}
+    </Accordion>
+  )
+}
+
 export function CourseSettingsPage({ runtime }: { runtime: LmsModuleRuntime }) {
   const { courseId } = useParams<{ courseId: string }>()
   const numericId = Number(courseId)
@@ -57,23 +103,11 @@ export function CourseSettingsPage({ runtime }: { runtime: LmsModuleRuntime }) {
   const [accent, setAccent] = React.useState(0)
   const [coverMode, setCoverMode] = React.useState<"color" | "image">("color")
   const [coverImage, setCoverImage] = React.useState<string | null>(null)
-  const [dirty, setDirty] = React.useState(false)
-  const [activeSection, setActiveSection] = React.useState(0)
-
-  const form = useForm<SettingsFormValues>({
-    resolver: zodResolver(settingsSchema),
-    defaultValues: {
-      title: "",
-      shortTitle: "",
-      description: "",
-      format: "topics",
-      startDate: "",
-      endDate: "",
-      tags: "",
-      showGrades: true,
-      trackCompletion: true,
-    },
-  })
+  const refreshCourse = useOutletContext<() => void>()
+  const categories = useAsyncData(() => runtime.repository.getCategoryTree(), [runtime])
+  const options = React.useMemo(() => categoryOptions(categories.data ?? []), [categories.data])
+  const [pendingCategory, setPendingCategory] = React.useState<number | null>(null)
+  const form = useForm<SettingsFormValues>({ resolver: zodResolver(settingsSchema) })
 
   React.useEffect(() => {
     if (!course.data) {
@@ -82,54 +116,29 @@ export function CourseSettingsPage({ runtime }: { runtime: LmsModuleRuntime }) {
 
     form.reset({
       title: course.data.title,
-      shortTitle: course.data.shortTitle,
       description: course.data.description,
-      format: course.data.format,
+      categoryId: course.data.categoryId,
+      visibleToStudents: course.data.visibleToStudents ?? true,
       startDate: course.data.startDate,
       endDate: course.data.endDate,
-      tags: course.data.tags.join(", "),
-      showGrades: true,
-      trackCompletion: true,
+      startDateEnabled: course.data.startDateEnabled ?? false,
+      endDateEnabled: course.data.endDateEnabled ?? false,
     })
     setAccent(course.data.accentIndex)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [course.data])
-
-  const watchedFormat = useWatch({ control: form.control, name: "format" })
-  const watchedShowGrades = useWatch({ control: form.control, name: "showGrades" })
-  const watchedTrackCompletion = useWatch({ control: form.control, name: "trackCompletion" })
-  const hasUnsavedChanges = dirty || form.formState.isDirty
+    setCoverImage(course.data.coverImage ?? null)
+    setCoverMode(course.data.coverImage ? "image" : "color")
+  }, [course.data, form.reset])
 
   React.useEffect(() => {
-    const sectionElements = SECTIONS.map((_, index) => document.getElementById(`course-settings-${index}`)).filter(
-      (element): element is HTMLElement => Boolean(element),
-    )
-
-    if (sectionElements.length === 0) {
-      return
+    if (!coverImage?.startsWith("blob:") || coverImage === course.data?.coverImage) return
+    return () => {
+      if (coverImage !== savedImage.current) URL.revokeObjectURL(coverImage)
     }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((first, second) => first.boundingClientRect.top - second.boundingClientRect.top)
-        const current = visible[0]?.target
-
-        if (current) {
-          const index = sectionElements.indexOf(current as HTMLElement)
-          if (index >= 0) {
-            setActiveSection(index)
-          }
-        }
-      },
-      { rootMargin: "-96px 0px -55% 0px", threshold: 0 },
-    )
-
-    sectionElements.forEach((element) => observer.observe(element))
-
-    return () => observer.disconnect()
-  }, [course.status])
+  }, [coverImage, course.data])
+  const savedImage = React.useRef<string | null>(null)
+  const values = useWatch({ control: form.control })
+  const hasUnsavedChanges = form.formState.isDirty || accent !== course.data?.accentIndex ||
+    coverImage !== (course.data?.coverImage ?? null)
 
   if (!runtime.can(LMS_RESOURCES.settings, "edit")) {
     return <ForbiddenState />
@@ -149,21 +158,13 @@ export function CourseSettingsPage({ runtime }: { runtime: LmsModuleRuntime }) {
 
   const onSubmit = form.handleSubmit(async (values) => {
     try {
-      await runtime.repository.updateCourseSettings({
-        courseId: numericId,
-        title: values.title,
-        shortTitle: values.shortTitle,
-        description: values.description,
-        format: values.format,
-        startDate: values.startDate,
-        endDate: values.endDate,
-        tags: values.tags
-          .split(",")
-          .map((tag) => tag.trim())
-          .filter(Boolean),
+      const updated = await runtime.repository.updateCourseSettings({
+        courseId: numericId, ...values, accentIndex: accent, coverImage,
       })
+      savedImage.current = updated.coverImage ?? null
       form.reset(values)
-      setDirty(false)
+      course.reload()
+      refreshCourse()
       toast.success("Налаштування збережено")
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "Не вдалося зберегти налаштування")
@@ -179,32 +180,8 @@ export function CourseSettingsPage({ runtime }: { runtime: LmsModuleRuntime }) {
         </p>
       </header>
 
-      <div className="grid gap-4 2xl:grid-cols-[200px_minmax(0,_1fr)]">
-        <nav
-          aria-label="Розділи налаштувань"
-          className="bg-card hidden h-fit rounded-2xl border p-2 shadow-sm 2xl:sticky 2xl:top-20 2xl:block"
-        >
-          {SECTIONS.map((name, index) => (
-            <a
-              key={name}
-              href={`#course-settings-${index}`}
-              aria-current={activeSection === index ? "location" : undefined}
-              onClick={(event) => {
-                event.preventDefault()
-                document.getElementById(`course-settings-${index}`)?.scrollIntoView({ behavior: "smooth", block: "start" })
-                window.history.replaceState(null, "", `#course-settings-${index}`)
-              }}
-              className={cn(
-                "hover:bg-neutral-light block w-full rounded-[10px] px-3 py-2 text-left text-sm transition-colors",
-                activeSection === index && "bg-primary-light text-primary font-semibold",
-              )}
-            >
-              {name}
-            </a>
-          ))}
-        </nav>
-
-        <form id="course-settings-form" className="space-y-4" onSubmit={onSubmit} noValidate>
+      <div>
+        <form id="course-settings-form" className="space-y-4 pb-10" onSubmit={onSubmit} noValidate>
           <div id="course-settings-0" className="bg-card scroll-mt-6 rounded-2xl border shadow-sm">
               <div className="border-border border-b px-4 py-3">
                 <h2 className="text-[15px] font-semibold">Загальні</h2>
@@ -221,68 +198,9 @@ export function CourseSettingsPage({ runtime }: { runtime: LmsModuleRuntime }) {
                     <p className="text-destructive text-xs">{form.formState.errors.title.message}</p>
                   ) : null}
                 </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="shortTitle">Коротка назва</Label>
-                  <Input
-                    id="shortTitle"
-                    aria-invalid={Boolean(form.formState.errors.shortTitle)}
-                    {...form.register("shortTitle")}
-                  />
-                  {form.formState.errors.shortTitle ? (
-                    <p className="text-destructive text-xs">{form.formState.errors.shortTitle.message}</p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="startDate">Дата початку</Label>
-                  <Controller
-                    control={form.control}
-                    name="startDate"
-                    render={({ field }) => (
-                      <ResponsiveDateTimeInput
-                        id="startDate"
-                        type="date"
-                        value={field.value}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        aria-invalid={Boolean(form.formState.errors.startDate)}
-                      />
-                    )}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="endDate">Дата завершення</Label>
-                  <Controller
-                    control={form.control}
-                    name="endDate"
-                    render={({ field }) => (
-                      <ResponsiveDateTimeInput
-                        id="endDate"
-                        type="date"
-                        value={field.value}
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        aria-invalid={Boolean(form.formState.errors.endDate)}
-                      />
-                    )}
-                  />
-                </div>
-
-                <div className="flex items-center justify-between gap-4 sm:col-span-2">
-                  <Label htmlFor="showCatalog">Показувати курс у каталозі</Label>
-                  <Switch
-                    id="showCatalog"
-                    checked={watchedShowGrades}
-                    onCheckedChange={(checked) => {
-                      form.setValue("showGrades", checked)
-                      setDirty(true)
-                    }}
-                  />
-                </div>
               </div>
           </div>
+
           <div id="course-settings-1" className="bg-card scroll-mt-6 rounded-2xl border shadow-sm">
               <div className="border-border border-b px-4 py-3">
                 <h2 className="text-[15px] font-semibold">Опис і зображення</h2>
@@ -344,7 +262,6 @@ export function CourseSettingsPage({ runtime }: { runtime: LmsModuleRuntime }) {
                               onClick={() => {
                                 setAccent(index)
                                 setCoverImage(null)
-                                setDirty(true)
                               }}
                               aria-label={`Шаблон ${index + 1}`}
                               aria-pressed={accent === index && !coverImage}
@@ -372,7 +289,6 @@ export function CourseSettingsPage({ runtime }: { runtime: LmsModuleRuntime }) {
                               const file = event.target.files?.[0]
                               if (!file) return
                               setCoverImage(URL.createObjectURL(file))
-                              setDirty(true)
                             }}
                           />
                         </label>
@@ -386,87 +302,86 @@ export function CourseSettingsPage({ runtime }: { runtime: LmsModuleRuntime }) {
               </div>
           </div>
 
-          <div id="course-settings-2" className="bg-card scroll-mt-6 rounded-2xl border shadow-sm">
-              <div className="border-border border-b px-4 py-3">
-                <h2 className="text-[15px] font-semibold">Формат курсу</h2>
-              </div>
-              <div className="grid gap-4 p-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="format">Формат курсу</Label>
-                  <Select
-                    value={watchedFormat}
-                    onValueChange={(value) => {
-                      form.setValue("format", value as "topics" | "weeks")
-                      setDirty(true)
-                    }}
-                  >
-                    <SelectTrigger id="format">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="topics">Теми</SelectItem>
-                      <SelectItem value="weeks">Тижні</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-              </div>
-          </div>
-
-          <div id="course-settings-3" className="bg-card scroll-mt-6 rounded-2xl border shadow-sm">
-            <div className="border-border border-b px-4 py-3">
-              <h2 className="text-[15px] font-semibold">Вигляд</h2>
+          <section id="course-settings-2" className="bg-card scroll-mt-6 rounded-2xl border shadow-sm">
+            <h2 className="border-border border-b px-4 py-3 text-[15px] font-semibold">Категорія курсу</h2>
+            <div className="flex flex-col items-start gap-3 p-4">
+              <Badge variant="secondary" className="max-w-full whitespace-normal break-words px-3 py-1 text-sm font-semibold">
+                {(options.find((item) => item.id === values.categoryId)?.path ?? course.data.categoryPath).join(" / ")}
+              </Badge>
+              <Button type="button" variant="default" onClick={() => setPendingCategory(form.getValues("categoryId"))}>
+                Змінити категорію
+              </Button>
             </div>
-            <div className="grid gap-4 p-4">
-                <div className="flex items-center justify-between gap-4 sm:col-span-2">
-                  <Label htmlFor="showGrades">Показувати оцінки студентам</Label>
-                  <Switch
-                    id="showGrades"
-                    checked={watchedShowGrades}
-                    onCheckedChange={(checked) => {
-                      form.setValue("showGrades", checked)
-                      setDirty(true)
-                    }}
-                  />
-                </div>
-            </div>
-          </div>
+          </section>
 
-          <div id="course-settings-4" className="bg-card scroll-mt-6 rounded-2xl border shadow-sm">
-              <div className="border-border border-b px-4 py-3">
-                <h2 className="text-[15px] font-semibold">Завершення</h2>
-              </div>
-              <div className="grid gap-4 p-4">
-                <div className="flex items-center justify-between gap-4 sm:col-span-2">
-                  <Label htmlFor="track">Відстеження виконання елементів</Label>
-                  <Switch
-                    id="track"
-                    checked={watchedTrackCompletion}
-                    onCheckedChange={(checked) => {
-                      form.setValue("trackCompletion", checked)
-                      setDirty(true)
-                    }}
-                  />
+          <section id="course-settings-3" className="bg-card scroll-mt-6 rounded-2xl border shadow-sm">
+            <h2 className="border-border border-b px-4 py-3 text-[15px] font-semibold">Період доступу до курсу</h2>
+            <div className="grid gap-4 sm:grid-cols-2 p-4">
+              {([
+                ["startDate", "startDateEnabled", "Дата початку"],
+                ["endDate", "endDateEnabled", "Дата завершення"],
+              ] as const).map(([name, enabled, label]) => (
+                <div key={name} className="min-w-0 space-y-2">
+                  <div className="flex items-center gap-3">
+                    <Controller control={form.control} name={enabled} render={({ field }) => (
+                      <Switch id={enabled} checked={field.value ?? false} onCheckedChange={(checked) => {
+                        field.onChange(checked)
+                        void form.trigger(["startDate", "endDate"])
+                      }} />
+                    )} />
+                    <Label htmlFor={enabled}>{label}</Label>
+                  </div>
+                  <Controller control={form.control} name={name} render={({ field }) => (
+                    <ResponsiveDateTimeInput id={name} type="date" aria-label={label}
+                      disabled={!values[enabled]} value={field.value ?? ""}
+                      onChange={(value) => {
+                        field.onChange(value)
+                        void form.trigger(["startDate", "endDate"])
+                      }} onBlur={field.onBlur} aria-invalid={Boolean(form.formState.errors[name])} />
+                  )} />
+                  {form.formState.errors[name] && (
+                    <p className="text-destructive text-xs">{form.formState.errors[name]?.message}</p>
+                  )}
                 </div>
-              </div>
-          </div>
-
-          <div id="course-settings-5" className="bg-card scroll-mt-6 rounded-2xl border shadow-sm">
-            <div className="border-border border-b px-4 py-3">
-              <h2 className="text-[15px] font-semibold">Групи</h2>
+              ))}
             </div>
-            <div className="grid gap-4 p-4">
-                <div className="space-y-1.5 sm:col-span-2">
-                  <Label htmlFor="tags">Теги</Label>
-                  <Input
-                    id="tags"
-                    placeholder="фармація, 2 курс"
-                    {...form.register("tags")}
-                  />
-                  <p className="text-muted-foreground text-[11.5px]">Розділіть теги комою.</p>
-                </div>
-              </div>
-          </div>
+          </section>
+
+          <section id="course-settings-4" className="bg-card scroll-mt-6 rounded-2xl border shadow-sm">
+            <h2 className="border-border border-b px-4 py-3 text-[15px] font-semibold">Видимість курсу</h2>
+            <div className="flex items-center gap-3 p-4">
+              <Controller control={form.control} name="visibleToStudents" render={({ field }) => (
+                <Switch id="visibleToStudents" checked={field.value ?? true} onCheckedChange={field.onChange} />
+              )} />
+              <Label htmlFor="visibleToStudents">Показувати курс студентам</Label>
+            </div>
+          </section>
         </form>
+        <Dialog open={pendingCategory !== null} onOpenChange={(open) => !open && setPendingCategory(null)}>
+          <DialogContent className="flex max-h-[85dvh] w-[calc(100%-2rem)] flex-col gap-0 rounded-xl p-0">
+            <div className="space-y-2 p-5 pr-12">
+              <DialogTitle>Змінити категорію курсу</DialogTitle>
+              <DialogDescription className="text-muted-foreground">
+                Курс переміститься після збереження змін у налаштуваннях.
+              </DialogDescription>
+            </div>
+            <div className="min-h-0 overflow-y-auto border-y p-3">
+              {categories.status === "loading" && <LoadingState label="Завантаження категорій…" />}
+              {categories.status === "error" && <ErrorState onRetry={categories.reload} description={categories.error?.message} />}
+              {pendingCategory !== null && categories.data && (
+                <CategoryPicker nodes={categories.data} selected={pendingCategory} onSelect={setPendingCategory} />
+              )}
+            </div>
+            <DialogFooter className="p-4">
+              <Button type="button" variant="outline" onClick={() => setPendingCategory(null)}>Скасувати</Button>
+              <Button type="button" disabled={pendingCategory === values.categoryId || !options.some(({ id }) => id === pendingCategory)}
+                onClick={() => {
+                  if (pendingCategory !== null) form.setValue("categoryId", pendingCategory, { shouldDirty: true })
+                  setPendingCategory(null)
+                }}>Вибрати категорію</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
       <div
         className={cn(
@@ -483,7 +398,9 @@ export function CourseSettingsPage({ runtime }: { runtime: LmsModuleRuntime }) {
             className="border-background/35 bg-transparent text-background hover:bg-background/10 hover:text-background"
             onClick={() => {
               form.reset()
-              setDirty(false)
+              setAccent(course.data!.accentIndex)
+              setCoverImage(course.data!.coverImage ?? null)
+              setCoverMode(course.data!.coverImage ? "image" : "color")
             }}
           >
             Скасувати

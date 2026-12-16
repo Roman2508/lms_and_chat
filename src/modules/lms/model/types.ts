@@ -35,6 +35,10 @@ export type Course = {
   progress: number
   status: CourseStatus
   format: CourseFormat
+  visibleToStudents?: boolean
+  startDateEnabled?: boolean
+  endDateEnabled?: boolean
+  coverImage?: string | null
   startDate: string
   endDate: string
   tags: string[]

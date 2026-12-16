@@ -832,3 +832,22 @@ th[data-col-highlighted]:not(:hover) {
   min-height: 40vh;
   min-height: 40dvh;
 }
+
+[data-course-tree-menu-id][data-touch-moving] {
+  opacity: 0.45;
+}
+
+[data-drop-index][data-touch-over]::after {
+  content: "";
+  position: absolute;
+  inset: 50% 8px auto;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  background: rgb(var(--primary));
+  pointer-events: none;
+}
+
+[data-drop-index][data-touch-over] > span {
+  visibility: hidden;
+}
