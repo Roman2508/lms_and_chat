@@ -183,7 +183,7 @@ export function RichTextEditor({
         onBlur={saveSelection}
         className={cn(
           "rich-text-content min-h-48 p-4 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary",
-          compact && "min-h-28",
+          compact && "min-h-40",
         )}
       />
     </div>

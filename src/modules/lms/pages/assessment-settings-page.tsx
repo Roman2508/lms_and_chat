@@ -28,7 +28,9 @@ type ReviewKey =
 type Settings = {
   name: string;
   description: string;
-  showDescription: boolean;
+  showToStudents: boolean;
+  openOn: boolean;
+  closeOn: boolean;
   open: string;
   close: string;
   limitOn: boolean;
@@ -47,10 +49,9 @@ type Settings = {
   behavior: "deferred" | "immediate" | "adaptive";
   penalty: string;
   review: Record<ReviewKey, boolean[]>;
-  password: string;
-  delay: string;
-  ips: string;
   fullscreen: boolean;
+  proctoring: boolean;
+  maxViolations: string;
 };
 
 const REVIEW_ROWS: { key: ReviewKey; label: string }[] = [
@@ -67,20 +68,13 @@ const REVIEW_COLS = [
   "Пізніше, поки тест відкритий",
   "Після закриття",
 ];
-const SECTIONS = [
-  { id: "general", label: "Загальні" },
-  { id: "time", label: "Час" },
-  { id: "grade", label: "Оцінка" },
-  { id: "structure", label: "Структура" },
-  { id: "behavior", label: "Поведінка питань" },
-  { id: "review", label: "Перегляд результатів" },
-  { id: "access", label: "Доступ" },
-];
 const initialSettings = (): Settings => ({
   name: "Основи інформатики",
   description:
     "Підсумковий тест до теми 1. Перевірте знання основ інформатики.",
-  showDescription: false,
+  showToStudents: false,
+  openOn: false,
+  closeOn: false,
   open: "",
   close: "",
   limitOn: false,
@@ -106,10 +100,9 @@ const initialSettings = (): Settings => ({
     general: [false, true, true, true],
     answers: [false, false, false, true],
   },
-  password: "",
-  delay: "0",
-  ips: "",
   fullscreen: false,
+  proctoring: false,
+  maxViolations: "3",
 });
 
 export function AssessmentSettingsPage({
@@ -129,7 +122,6 @@ export function AssessmentSettingsPage({
   const [savedSettings, setSavedSettings] =
     React.useState<Settings>(initialSettings);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
-  const [activeSection, setActiveSection] = React.useState("general");
   const dirty = JSON.stringify(settings) !== JSON.stringify(savedSettings);
 
   const setField = <K extends keyof Settings>(key: K, value: Settings[K]) => {
@@ -161,13 +153,25 @@ export function AssessmentSettingsPage({
   const validate = () => {
     const next: Record<string, string> = {};
     if (!settings.name.trim()) next.name = "Вкажіть назву тесту.";
-    if (settings.open && settings.close && settings.close <= settings.open)
+    if (
+      settings.openOn &&
+      settings.closeOn &&
+      settings.open &&
+      settings.close &&
+      settings.close <= settings.open
+    )
       next.close = "Час закриття має бути пізніше за час відкриття.";
     if (
       settings.limitOn &&
       (!Number.isFinite(Number(settings.limit)) || Number(settings.limit) < 1)
     )
       next.limit = "Тривалість має бути не менше 1.";
+    if (
+      settings.proctoring &&
+      (!Number.isFinite(Number(settings.maxViolations)) ||
+        Number(settings.maxViolations) < 1)
+    )
+      next["max-violations"] = "Вкажіть щонайменше одне порушення.";
     if (!Number.isFinite(Number(settings.max)) || Number(settings.max) < 1)
       next.max = "Максимальна оцінка має бути не менше 1.";
     if (!Number.isFinite(Number(settings.pass)) || Number(settings.pass) < 0)
@@ -212,22 +216,25 @@ export function AssessmentSettingsPage({
     setSettings(savedSettings);
     setErrors({});
   };
-  const scrollToSection = (id: string) => {
-    setActiveSection(id);
-    document
-      .getElementById(`settings-${id}`)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   React.useEffect(() => {
     const stored = window.localStorage.getItem(
       `ems-assessment-settings-${assessmentId}`,
     );
     if (!stored) return;
     try {
+      const {
+        showDescription: legacyShowDescription,
+        ...storedSettings
+      } = JSON.parse(stored) as Partial<Settings> & {
+        showDescription?: boolean;
+      };
       const parsed = {
         ...initialSettings(),
-        ...JSON.parse(stored),
+        ...storedSettings,
+        showToStudents:
+          storedSettings.showToStudents ?? legacyShowDescription ?? false,
+        openOn: storedSettings.openOn ?? Boolean(storedSettings.open),
+        closeOn: storedSettings.closeOn ?? Boolean(storedSettings.close),
       } as Settings;
       setSettings(parsed);
       setSavedSettings(parsed);
@@ -275,12 +282,19 @@ export function AssessmentSettingsPage({
     onCheckedChange: (checked: boolean) => void,
     help?: string,
   ) => (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex items-start gap-2">
+      <Switch
+        id={id}
+        checked={checked}
+        onCheckedChange={onCheckedChange}
+        className="mt-0.5 shrink-0"
+      />
       <div>
-        <Label htmlFor={id}>{label}</Label>
+        <Label htmlFor={id} className="cursor-pointer">
+          {label}
+        </Label>
         {help && <p className="mt-0.5 text-xs text-muted-foreground">{help}</p>}
       </div>
-      <Switch id={id} checked={checked} onCheckedChange={onCheckedChange} />
     </div>
   );
 
@@ -328,38 +342,7 @@ export function AssessmentSettingsPage({
           </nav>
         </>
       )}
-      <nav
-        aria-label="Розділи налаштувань"
-        className="hidden lg:flex gap-1 overflow-x-auto rounded-lg border bg-card p-1 lg:hidden"
-      >
-        {SECTIONS.map((section) => (
-          <button
-            key={section.id}
-            type="button"
-            onClick={() => scrollToSection(section.id)}
-            className={`shrink-0 rounded-md px-3 py-2 text-sm ${activeSection === section.id ? "bg-primary-light text-primary font-medium" : "text-muted-foreground hover:bg-muted"}`}
-          >
-            {section.label}
-          </button>
-        ))}
-      </nav>
-      <div className="grid items-start gap-5 lg:grid-cols-[190px_minmax(0,1fr)]">
-        <nav
-          aria-label="Розділи налаштувань"
-          className="sticky top-20 hidden rounded-lg border bg-card p-2 lg:block"
-        >
-          {SECTIONS.map((section) => (
-            <button
-              key={section.id}
-              type="button"
-              onClick={() => scrollToSection(section.id)}
-              className={`mb-1 block w-full rounded-md px-3 py-2 text-left text-sm ${activeSection === section.id ? "bg-primary-light text-primary font-medium" : "text-muted-foreground hover:bg-muted"}`}
-            >
-              {section.label}
-            </button>
-          ))}
-        </nav>
-
+      <div className="min-w-0">
         <form
           className="min-w-0 space-y-4"
           onSubmit={(event) => {
@@ -394,14 +377,23 @@ export function AssessmentSettingsPage({
                   onChange={(e) => setField("description", e.target.value)}
                 />
               </div>
-              <div className="sm:col-span-2">
-                {toggleField(
-                  "show-description",
-                  "Показувати опис на сторінці курсу",
-                  settings.showDescription,
-                  (value) => setField("showDescription", value),
-                )}
-              </div>
+            </div>
+          </section>
+
+          <section
+            id="settings-visibility"
+            className="scroll-mt-24 rounded-xl border bg-card"
+          >
+            <div className="border-b px-4 py-3">
+              <h2 className="font-semibold">Видимість курсу</h2>
+            </div>
+            <div className="p-4">
+              {toggleField(
+                "show-course-to-students",
+                "Показувати курс студентам",
+                settings.showToStudents,
+                (value) => setField("showToStudents", value),
+              )}
             </div>
           </section>
 
@@ -414,32 +406,52 @@ export function AssessmentSettingsPage({
             </div>
             <div className="grid gap-4 p-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="open">Відкрити з</Label>
+                <label className="inline-flex items-center gap-2 text-sm font-medium">
+                  <Switch
+                    id="open-enabled"
+                    checked={settings.openOn}
+                    onCheckedChange={(value) => setField("openOn", value)}
+                  />
+                  <span>Відкрити з</span>
+                </label>
                 <ResponsiveDateTimeInput
                   id="open"
                   type="datetime-local"
                   value={settings.open}
                   onChange={(value) => setField("open", value)}
+                  disabled={!settings.openOn}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="close">Закрити після</Label>
+                <label className="inline-flex items-center gap-2 text-sm font-medium">
+                  <Switch
+                    id="close-enabled"
+                    checked={settings.closeOn}
+                    onCheckedChange={(value) => setField("closeOn", value)}
+                  />
+                  <span>Закрити після</span>
+                </label>
                 <ResponsiveDateTimeInput
                   id="close"
                   type="datetime-local"
                   value={settings.close}
                   onChange={(value) => setField("close", value)}
+                  disabled={!settings.closeOn}
                   aria-invalid={Boolean(errors.close)}
                 />
                 {fieldError("close")}
               </div>
               <div className="sm:col-span-2">
-                {toggleField(
-                  "limit-on",
-                  "Обмежити час на спробу",
-                  settings.limitOn,
-                  (value) => setField("limitOn", value),
-                )}
+                <label className="inline-flex items-center gap-2">
+                  <Switch
+                    id="limit-on"
+                    checked={settings.limitOn}
+                    onCheckedChange={(value) => setField("limitOn", value)}
+                  />
+                  <span className="text-sm font-medium">
+                    Обмежити час на спробу
+                  </span>
+                </label>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="time-limit">Тривалість</Label>
@@ -734,58 +746,50 @@ export function AssessmentSettingsPage({
           </section>
 
           <section
-            id="settings-access"
+            id="settings-proctoring"
             className="scroll-mt-24 rounded-xl border bg-card"
           >
             <div className="border-b px-4 py-3">
-              <h2 className="font-semibold">Доступ</h2>
+              <h2 className="font-semibold">Прокторинг</h2>
             </div>
-            <div className="grid gap-4 p-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="password">Пароль до тесту</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  value={settings.password}
-                  onChange={(e) => setField("password", e.target.value)}
-                  placeholder="Без пароля"
-                  autoComplete="new-password"
-                />
-              </div>
-              {selectField(
-                "delay",
-                "Пауза між спробами",
-                settings.delay,
-                (value) => setField("delay", value),
-                [
-                  ["0", "Без паузи"],
-                  ["600", "10 хвилин"],
-                  ["3600", "1 година"],
-                  ["86400", "1 доба"],
-                ],
-              )}
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="ips">Дозволені IP-адреси</Label>
-                <Textarea
-                  id="ips"
-                  rows={2}
-                  value={settings.ips}
-                  onChange={(e) => setField("ips", e.target.value)}
-                  placeholder="Напр. 192.168.1.0/24 — по одній у рядку"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Порожньо — без обмежень.
-                </p>
-              </div>
-              <div className="sm:col-span-2">
+            <div className="space-y-5 p-4">
+              <div>
                 {toggleField(
                   "fullscreen",
-                  "Вимагати повноекранний режим",
+                  "Повноекранний режим",
                   settings.fullscreen,
                   (value) => setField("fullscreen", value),
-                  "Вихід із повноекранного режиму фіксується в журналі спроби.",
+                  "Тест відкривається на весь екран; виходи з нього й перемикання вкладок відображатимуться в результатах. На iPhone враховуються лише перемикання вкладок.",
                 )}
               </div>
+              <div>
+                {toggleField(
+                  "proctoring",
+                  "Увімкнути прокторинг",
+                  settings.proctoring,
+                  (value) => setField("proctoring", value),
+                  "Прокторинг відстежує виходи зі сторінки тесту. Якщо здобувач освіти перевищить дозволений ліміт порушень, тест завершиться автоматично.",
+                )}
+              </div>
+              {settings.proctoring && (
+                <div className="max-w-sm space-y-1.5">
+                  <Label htmlFor="max-violations">
+                    Максимально дозволена кількість порушень
+                  </Label>
+                  <Input
+                    id="max-violations"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={settings.maxViolations}
+                    onChange={(event) =>
+                      setField("maxViolations", event.target.value)
+                    }
+                    aria-invalid={Boolean(errors["max-violations"])}
+                  />
+                  {fieldError("max-violations")}
+                </div>
+              )}
             </div>
           </section>
         </form>

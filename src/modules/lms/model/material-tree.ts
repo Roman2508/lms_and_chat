@@ -44,7 +44,10 @@ export function countMaterials(node: LessonMaterial): { done: number; total: num
   let done = 0
 
   for (const child of node.children) {
-    if (["file", "page", "assign"].includes(child.kind) && child.showOnCoursePage === false) {
+    if (
+      ["file", "page", "assign", "url", "folder"].includes(child.kind) &&
+      child.showOnCoursePage === false
+    ) {
       continue
     }
 

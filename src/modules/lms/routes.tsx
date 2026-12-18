@@ -11,6 +11,7 @@ import { LmsLayout } from "./components/lms-layout"
 
 const CoursesPage = lazy(() => import("./pages/courses-page").then((module) => ({ default: module.CoursesPage })))
 const CoursePage = lazy(() => import("./pages/course-page").then((module) => ({ default: module.CoursePage })))
+const StudentActivitiesPage = lazy(() => import("./pages/student-activities-page").then((module) => ({ default: module.StudentActivitiesPage })))
 const AssignmentPage = lazy(() =>
   import("./pages/assignment-page").then((module) => ({ default: module.AssignmentPage })),
 )
@@ -42,9 +43,6 @@ const QuestionEditorPage = lazy(() =>
 )
 const AssessmentQuestionsPage = lazy(() =>
   import("./pages/assessment-questions-page").then((module) => ({ default: module.AssessmentQuestionsPage })),
-)
-const AssessmentSettingsPage = lazy(() =>
-  import("./pages/assessment-settings-page").then((module) => ({ default: module.AssessmentSettingsPage })),
 )
 const AssessmentTaskPage = lazy(() =>
   import("./pages/assessment-task-page").then((module) => ({ default: module.AssessmentTaskPage })),
@@ -91,6 +89,8 @@ export function createLmsRoutes(getRuntime: () => LmsModuleRuntime): RouteObject
           element: <CourseLayoutWithRuntime getRuntime={getRuntime} />,
           children: [
             { index: true, element: <CoursePageWithRuntime getRuntime={getRuntime} /> },
+            { path: "activities", element: <StudentActivitiesPageWithRuntime getRuntime={getRuntime} /> },
+            { path: "grades", element: <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Журнал оцінок буде доступний тут.</div> },
             {
               path: "assignments/:assignmentId",
               element: <AssignmentPageWithRuntime getRuntime={getRuntime} />,
@@ -106,12 +106,13 @@ export function createLmsRoutes(getRuntime: () => LmsModuleRuntime): RouteObject
             { path: "participants", element: <ParticipantsPageWithRuntime getRuntime={getRuntime} /> },
             { path: "participants/enrollment", element: <EnrollmentPageWithRuntime getRuntime={getRuntime} /> },
             { path: "access", element: <CourseAccessPageWithRuntime getRuntime={getRuntime} /> },
+            { path: "tasks/students/:learnerId", element: <TasksPageWithRuntime getRuntime={getRuntime} /> },
+            { path: "tasks/students/:learnerId/review/:assignmentId", element: <TasksPageWithRuntime getRuntime={getRuntime} /> },
             { path: "tasks", element: <TasksPageWithRuntime getRuntime={getRuntime} /> },
             { path: "question-banks", element: <QuestionBanksPage /> },
             { path: "question-banks/:bankId", element: <QuestionBankDetailPage /> },
             { path: "question-banks/:bankId/questions/new", element: <QuestionEditorPage /> },
             { path: "question-banks/:bankId/questions/:questionId/edit", element: <QuestionEditorPage /> },
-            { path: "assessments/:assessmentId/settings", element: <AssessmentSettingsPage /> },
             { path: "assessments/join/:accessCode", element: <AssessmentJoinPageWithRuntime getRuntime={getRuntime} /> },
             { path: "assessments/:assessmentId/live", element: <AssessmentLiveSessionPageWithRuntime getRuntime={getRuntime} /> },
             { path: "assessments/:assessmentId/task", element: <AssessmentTaskPageWithRuntime getRuntime={getRuntime} /> },
@@ -148,6 +149,10 @@ function LmsLayoutWithRuntime({ getRuntime }: { getRuntime: () => LmsModuleRunti
 
 function CoursePageWithRuntime({ getRuntime }: { getRuntime: () => LmsModuleRuntime }) {
   return <CoursePage runtime={useLmsRuntime(getRuntime)} />
+}
+
+function StudentActivitiesPageWithRuntime({ getRuntime }: { getRuntime: () => LmsModuleRuntime }) {
+  return <StudentActivitiesPage runtime={useLmsRuntime(getRuntime)} />
 }
 
 function CourseLayoutWithRuntime({ getRuntime }: { getRuntime: () => LmsModuleRuntime }) {

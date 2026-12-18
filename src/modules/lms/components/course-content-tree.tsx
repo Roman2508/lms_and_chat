@@ -637,7 +637,7 @@ function MaterialRow({
         </span>
 
         {material.hidden ? <Badge variant="secondary">Приховано</Badge> : null}
-        {canEdit && ["file", "page", "assign"].includes(material.kind) && material.showOnCoursePage === false ? (
+        {canEdit && ["file", "page", "assign", "url", "folder"].includes(material.kind) && material.showOnCoursePage === false ? (
           <Badge variant="secondary">Приховано від здобувачів</Badge>
         ) : null}
       </div>
@@ -1080,6 +1080,7 @@ function SectionBlock({
 
       <EditableName
         material={section}
+        linkEnabled={false}
         renaming={renaming}
         className="min-w-0 flex-1 font-semibold"
         onRename={handlers.onRename}
@@ -1570,7 +1571,7 @@ function TreeNode({
     );
   }
 
-  if (!canEdit && ["file", "page", "assign"].includes(node.kind) && node.showOnCoursePage === false) {
+  if (!canEdit && ["file", "page", "assign", "url", "folder"].includes(node.kind) && node.showOnCoursePage === false) {
     return null;
   }
 

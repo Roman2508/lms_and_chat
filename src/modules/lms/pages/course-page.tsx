@@ -14,6 +14,14 @@ import {
   DialogTitle,
 } from "@/components/ui/common/dialog";
 import {
+  Sheet,
+  SheetBody,
+  SheetContent,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/common/sheet";
+import {
   EmptyState,
   ErrorState,
   ForbiddenState,
@@ -223,6 +231,15 @@ export function CoursePage({ runtime }: { runtime: LmsModuleRuntime }) {
         return;
       }
 
+      if (material?.kind === "quiz") {
+        const assessmentId =
+          material.url?.match(/\/assessments\/(\d+)/)?.[1] ?? id;
+        navigate(
+          `/lms/courses/${numericId}/assessments/${assessmentId}/task?tab=settings`,
+        );
+        return;
+      }
+
       if (material && ["file", "page", "folder", "url"].includes(material.kind)) {
         navigate(`/lms/courses/${numericId}/materials/${id}?tab=settings`);
         return;
@@ -284,6 +301,7 @@ export function CoursePage({ runtime }: { runtime: LmsModuleRuntime }) {
               {allCollapsed ? "Розгорнути все" : "Згорнути все"}
             </Button>
 
+            {canEdit ? <>
             <span className="text-muted-foreground ms-auto text-xs">
               Режим редагування
             </span>
@@ -306,6 +324,7 @@ export function CoursePage({ runtime }: { runtime: LmsModuleRuntime }) {
                 )}
               />
             </button>
+            </> : null}
           </div>
 
           <CourseContentTree
@@ -432,6 +451,21 @@ function LabelMaterialEditor({
 }) {
   const [content, setContent] = React.useState("");
   const [saving, setSaving] = React.useState(false);
+  const [useSheet, setUseSheet] = React.useState(false);
+
+  React.useEffect(() => {
+    const mediaQuery = window.matchMedia("(max-width: 767px)");
+    const updateLayout = () => setUseSheet(mediaQuery.matches);
+    updateLayout();
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener("change", updateLayout);
+      return () => mediaQuery.removeEventListener("change", updateLayout);
+    }
+
+    mediaQuery.addListener(updateLayout);
+    return () => mediaQuery.removeListener(updateLayout);
+  }, []);
 
   React.useEffect(() => {
     const initial = material?.contentHtml ?? material?.title ?? "";
@@ -445,6 +479,42 @@ function LabelMaterialEditor({
     setSaving(false);
   };
 
+  if (useSheet) {
+    return (
+      <Sheet open={Boolean(material)} onOpenChange={onOpenChange}>
+        <SheetContent
+          side="bottom"
+          className="max-h-[90dvh] gap-0 rounded-t-xl p-0"
+        >
+          <SheetHeader className="shrink-0 border-b px-5 pt-5 pb-4 pr-14 text-left">
+            <SheetTitle>Налаштування напису</SheetTitle>
+          </SheetHeader>
+          <SheetBody className="min-h-0 px-4 py-4">
+            <RichTextEditor value={content} onChange={setContent} compact />
+          </SheetBody>
+          <SheetFooter className="shrink-0 flex-row border-t bg-background px-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => onOpenChange(false)}
+            >
+              Скасувати
+            </Button>
+            <Button
+              type="button"
+              className="flex-1"
+              disabled={saving}
+              onClick={() => void save()}
+            >
+              {saving ? "Збереження…" : "Зберегти"}
+            </Button>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+    );
+  }
+
   return (
     <Dialog open={Boolean(material)} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
@@ -453,13 +523,17 @@ function LabelMaterialEditor({
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <p className="text-sm font-medium">Текст у структурі курсу</p>
-            <p className="text-muted-foreground text-xs">Для напису доступні базове форматування, списки й посилання. Таблиці та зображення краще розміщувати на сторінці.</p>
             <RichTextEditor value={content} onChange={setContent} compact />
           </div>
         </div>
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Скасувати</Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+          >
+            Скасувати
+          </Button>
           <Button type="button" disabled={saving} onClick={() => void save()}>
             {saving ? "Збереження…" : "Зберегти"}
           </Button>

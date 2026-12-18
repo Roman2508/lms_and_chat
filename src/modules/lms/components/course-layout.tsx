@@ -4,6 +4,7 @@ import type { LmsModuleRuntime } from "@/integration/contracts"
 
 import { EmptyState, ErrorState, LoadingState } from "@/components/ui/custom/state-views"
 import { useAsyncData } from "@/shared/use-async-data"
+import { LMS_RESOURCES } from "../model/permissions"
 
 import { CourseHero, CourseTabs, type CourseTabKey } from "./course-hero"
 
@@ -19,6 +20,8 @@ function activeTab(pathname: string, courseId: string): CourseTabKey {
   if (pathname.includes("/tasks")) {
     return "tasks"
   }
+  if (pathname.endsWith("/activities")) return "activities"
+  if (pathname.endsWith("/grades")) return "grades"
 
   if (pathname.includes("/settings")) {
     return "settings"
@@ -42,6 +45,7 @@ export function CourseLayout({ runtime }: { runtime: LmsModuleRuntime }) {
   const refreshBreadcrumbs = useOutletContext<() => void>()
   const numericId = Number(courseId)
   const isStandaloneContentRoute =
+    pathname.includes("/tasks/students/") ||
     pathname.endsWith(`/courses/${courseId}/access`) ||
     pathname.includes(`/courses/${courseId}/assignments/`) ||
     pathname.includes(`/courses/${courseId}/materials/`) ||
@@ -70,7 +74,21 @@ export function CourseLayout({ runtime }: { runtime: LmsModuleRuntime }) {
   return (
     <div className="space-y-4">
       <CourseHero course={course.data} />
-      <CourseTabs active={activeTab(pathname, courseId)} courseId={course.data.id} />
+      <CourseTabs
+        active={activeTab(pathname, courseId)}
+        courseId={course.data.id}
+        visibleTabs={[
+          "course",
+          ...(runtime.currentUser.roles.some((role) => role.key === "student")
+            ? (["grades", "activities"] as const)
+            : []),
+          ...(!runtime.currentUser.roles.some((role) => role.key === "student") && runtime.can(LMS_RESOURCES.participant, "read") ? ["participants" as const] : []),
+          ...(!runtime.currentUser.roles.some((role) => role.key === "student") && runtime.can(LMS_RESOURCES.assignment, "read") ? ["tasks" as const] : []),
+          ...(!runtime.currentUser.roles.some((role) => role.key === "student") && runtime.can(LMS_RESOURCES.settings, "edit") ? ["settings" as const] : []),
+          ...(!runtime.currentUser.roles.some((role) => role.key === "student") && runtime.can(LMS_RESOURCES.import, "edit") ? ["import" as const] : []),
+          ...(!runtime.currentUser.roles.some((role) => role.key === "student") && runtime.can(LMS_RESOURCES.assessment, "read") ? ["questionBanks" as const] : []),
+        ]}
+      />
       <Outlet context={() => {
         course.reload()
         refreshBreadcrumbs()

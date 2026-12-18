@@ -85,25 +85,7 @@ const TABS: { key: TabKey; label: string }[] = [
   { key: "overrides", label: "Перевизначення" },
 ];
 
-function readTestSettings(assessmentId: string) {
-  try {
-    return JSON.parse(
-      window.localStorage.getItem(`ems-assessment-settings-${assessmentId}`) ??
-        "{}",
-    ) as {
-      open?: string;
-      close?: string;
-      limitOn?: boolean;
-      limit?: string;
-      max?: string;
-      attempts?: string;
-      name?: string;
-      description?: string;
-    };
-  } catch {
-    return {};
-  }
-}
+import { readTestSettings } from "../model/assessment-results";
 const liveSessionKey = (assessmentId: string) =>
   `ems-assessment-live-session-${assessmentId}`;
 const livePreferencesKey = "ems-assessment-live-preferences";
@@ -273,8 +255,12 @@ export function AssessmentTaskPage({ runtime }: { runtime: LmsModuleRuntime }) {
   const numericCourseId = Number(courseId);
   const numericAssessmentId = Number(assessmentId);
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const liveSessionCode = searchParams.get("session");
+  const learner = Number(searchParams.get("learner"));
+  const studentWork = learner > 0 && runtime.can(LMS_RESOURCES.grade, "read")
+    ? `/lms/courses/${courseId}/tasks/students/${learner}?${searchParams.get("context") ?? ""}`
+    : null;
   const course = useAsyncData(
     () => runtime.repository.getCourse(numericCourseId),
     [runtime, numericCourseId],
@@ -291,11 +277,41 @@ export function AssessmentTaskPage({ runtime }: { runtime: LmsModuleRuntime }) {
       }),
     [runtime, numericCourseId],
   );
-  const [activeTab, setActiveTab] = React.useState<TabKey>("test");
-  const [visitedTabs, setVisitedTabs] = React.useState<TabKey[]>(["test"]);
   const role = runtime.currentUser.roles.some((item) => item.key === "student")
     ? "student"
     : "teacher";
+  const requestedTab = searchParams.get("tab");
+  const isTabKey = (value: string | null): value is TabKey =>
+    TABS.some((tab) => tab.key === value);
+  const initialTab: TabKey =
+    role === "student"
+      ? "test"
+      : isTabKey(requestedTab) &&
+          (requestedTab !== "results" ||
+            runtime.can(LMS_RESOURCES.grade, "read"))
+        ? requestedTab
+        : "test";
+  const [activeTab, setActiveTab] = React.useState<TabKey>(initialTab);
+  const [visitedTabs, setVisitedTabs] = React.useState<TabKey[]>([initialTab]);
+  const selectTab = (tab: TabKey) => {
+    if (role === "student" && tab !== "test") return;
+    setActiveTab(tab);
+    setVisitedTabs((current) =>
+      current.includes(tab) ? current : [...current, tab],
+    );
+    const currentTab = searchParams.get("tab");
+    if (currentTab === tab || (!currentTab && tab === "test")) return;
+    const nextSearchParams = new URLSearchParams(searchParams);
+    nextSearchParams.set("tab", tab);
+    setSearchParams(nextSearchParams);
+  };
+
+  React.useEffect(() => {
+    setActiveTab(initialTab);
+    setVisitedTabs((current) =>
+      current.includes(initialTab) ? current : [...current, initialTab],
+    );
+  }, [initialTab]);
   const [studentAttempts, setStudentAttempts] = React.useState<
     AssessmentAttempt[]
   >(() => readAttempts(assessmentId));
@@ -326,9 +342,17 @@ export function AssessmentTaskPage({ runtime }: { runtime: LmsModuleRuntime }) {
   React.useEffect(() => {
     if (role === "student") {
       setActiveTab("test");
+      setVisitedTabs((current) =>
+        current.includes("test") ? current : [...current, "test"],
+      );
       setLiveSetupOpen(false);
+      if (searchParams.get("tab") && searchParams.get("tab") !== "test") {
+        const nextSearchParams = new URLSearchParams(searchParams);
+        nextSearchParams.set("tab", "test");
+        setSearchParams(nextSearchParams, { replace: true });
+      }
     }
-  }, [role]);
+  }, [role, searchParams, setSearchParams]);
 
   if (!runtime.can(LMS_RESOURCES.assessment, "read")) return <ForbiddenState />;
   if (
@@ -738,10 +762,7 @@ export function AssessmentTaskPage({ runtime }: { runtime: LmsModuleRuntime }) {
     window.localStorage.removeItem(homeworkAccessKey(assessmentId));
   };
   const openOverrides = () => {
-    setActiveTab("overrides");
-    setVisitedTabs((current) =>
-      current.includes("overrides") ? current : [...current, "overrides"],
-    );
+    selectTab("overrides");
   };
   const openLiveSetup = () => {
     setLiveSettings(readLivePreferences() ?? defaultLiveSettings(maxScore));
@@ -804,10 +825,10 @@ export function AssessmentTaskPage({ runtime }: { runtime: LmsModuleRuntime }) {
             asChild
             variant="ghost"
             size="icon"
-            aria-label="До курсу"
-            className="hidden md:inline-flex"
+            aria-label={studentWork ? "До робіт студента" : "До курсу"}
+            className={studentWork ? "inline-flex" : "hidden md:inline-flex"}
           >
-            <Link to={`/lms/courses/${courseId}`}>
+            <Link to={studentWork ?? `/lms/courses/${courseId}`}>
               <ChevronLeft aria-hidden="true" />
             </Link>
           </Button>
@@ -837,12 +858,7 @@ export function AssessmentTaskPage({ runtime }: { runtime: LmsModuleRuntime }) {
           <button
             key={key}
             type="button"
-            onClick={() => {
-              setActiveTab(key);
-              setVisitedTabs((current) =>
-                current.includes(key) ? current : [...current, key],
-              );
-            }}
+            onClick={() => selectTab(key)}
             aria-current={activeTab === key ? "page" : undefined}
             className={`-mb-px flex h-10 shrink-0 items-center border-b-[3px] px-4 text-sm font-semibold whitespace-nowrap ${activeTab === key ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"}`}
           >
@@ -862,14 +878,7 @@ export function AssessmentTaskPage({ runtime }: { runtime: LmsModuleRuntime }) {
             <AssessmentSettingsPanel
               key={assessmentId}
               embedded
-              onContinue={() => {
-                setActiveTab("questions");
-                setVisitedTabs((current) =>
-                  current.includes("questions")
-                    ? current
-                    : [...current, "questions"],
-                );
-              }}
+              onContinue={() => selectTab("questions")}
             />
           </React.Suspense>
         </div>
@@ -889,6 +898,7 @@ export function AssessmentTaskPage({ runtime }: { runtime: LmsModuleRuntime }) {
             fallback={<LoadingState label="Завантаження результатів…" />}
           >
             <AssessmentResultsPanel
+              initialStudentId={Number(searchParams.get("learner"))}
               runtime={runtime}
               courseId={numericCourseId}
               courseGroupIds={course.data.groupIds}

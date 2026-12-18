@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#f3f6fc"/>
+  <rect x="50" y="50" width="1100" height="700" rx="30" fill="white"/>
+  <g font-family="sans-serif" fill="#142a48">
+    <text x="108" y="150" font-size="46" font-weight="bold">Результати вимірювань</text>
+    <text x="108" y="210" font-size="26">Об’єм рідини, мл</text>
+    <path d="M120 310H1080M120 420H1080M120 530H1080M120 640H1080" stroke="#dbe3ef" stroke-width="2"/>
+    <path d="M280 640V299H480V640" fill="#3868d5"/>
+    <path d="M720 640V293.5H920V640" fill="#00847b"/>
+    <g font-size="28" text-anchor="middle">
+      <text x="380" y="282">12,4 мл</text>
+      <text x="820" y="276">12,6 мл</text>
+      <text x="380" y="690">Перше вимірювання</text>
+      <text x="820" y="690">Друге вимірювання</text>
+    </g>
+  </g>
+</svg>

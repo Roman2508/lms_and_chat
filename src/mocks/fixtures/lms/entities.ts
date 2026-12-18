@@ -7,7 +7,7 @@ export const mockTeachers: EmsUser[] = [
     email: "zubrytska.tr@university.edu.ua",
     picture: null,
     roles: [{ key: "teacher", name: "Викладач" }],
-    teacher: { id: 11, firstName: "Тетяна", middleName: "Романівна", lastName: "Зубрицька" },
+    teacher: { id: 11, cycleCommission: "Циклова комісія фармацевтичних дисциплін", firstName: "Тетяна", middleName: "Романівна", lastName: "Зубрицька" },
     student: null,
   },
   {
@@ -16,7 +16,7 @@ export const mockTeachers: EmsUser[] = [
     email: "prystupko.om@university.edu.ua",
     picture: null,
     roles: [{ key: "teacher", name: "Викладач" }],
-    teacher: { id: 12, firstName: "Олег", middleName: "Миколайович", lastName: "Приступко" },
+    teacher: { id: 12, cycleCommission: "Циклова комісія хімічних дисциплін", firstName: "Олег", middleName: "Миколайович", lastName: "Приступко" },
     student: null,
   },
   {
@@ -25,7 +25,7 @@ export const mockTeachers: EmsUser[] = [
     email: "melnyk.ip@university.edu.ua",
     picture: null,
     roles: [{ key: "methodist", name: "Методист" }],
-    teacher: { id: 13, firstName: "Ірина", middleName: "Петрівна", lastName: "Мельник" },
+    teacher: { id: 13, cycleCommission: "Циклова комісія клінічних дисциплін", firstName: "Ірина", middleName: "Петрівна", lastName: "Мельник" },
     student: null,
   },
 ]
@@ -38,7 +38,7 @@ export const mockStudents: EmsUser[] = [
     picture: null,
     roles: [{ key: "student", name: "Студент" }],
     teacher: null,
-    student: { id: 21, name: "Бондаренко А. В.", group: { id: 301, name: "ФА-24-1" } },
+    student: { id: 21, name: "Бондаренко Анастасія Вікторівна", group: { id: 301, name: "ФА-24-1" } },
   },
   {
     id: 202,
@@ -47,7 +47,7 @@ export const mockStudents: EmsUser[] = [
     picture: null,
     roles: [{ key: "student", name: "Студент" }],
     teacher: null,
-    student: { id: 22, name: "Ковальчук О. Д.", group: { id: 301, name: "ФА-24-1" } },
+    student: { id: 22, name: "Ковальчук Олександр Дмитрович", group: { id: 301, name: "ФА-24-1" } },
   },
   {
     id: 203,
@@ -56,7 +56,7 @@ export const mockStudents: EmsUser[] = [
     picture: null,
     roles: [{ key: "student", name: "Студент" }],
     teacher: null,
-    student: { id: 23, name: "Савчук І. М.", group: { id: 302, name: "ФА-24-2" } },
+    student: { id: 23, name: "Савчук Ірина Миколаївна", group: { id: 302, name: "ФА-24-2" } },
   },
   {
     id: 204,
@@ -65,7 +65,7 @@ export const mockStudents: EmsUser[] = [
     picture: null,
     roles: [{ key: "student", name: "Студент" }],
     teacher: null,
-    student: { id: 24, name: "Левченко Д. С.", group: { id: 302, name: "ФА-24-2" } },
+    student: { id: 24, name: "Левченко Дарина Сергіївна", group: { id: 302, name: "ФА-24-2" } },
   },
   {
     id: 205,
@@ -74,7 +74,7 @@ export const mockStudents: EmsUser[] = [
     picture: null,
     roles: [{ key: "student", name: "Студент" }],
     teacher: null,
-    student: { id: 25, name: "Ткаченко М. І.", group: { id: 303, name: "ФА-23-1" } },
+    student: { id: 25, name: "Ткаченко Марія Ігорівна", group: { id: 303, name: "ФА-23-1" } },
   },
   {
     id: 206,
@@ -83,7 +83,7 @@ export const mockStudents: EmsUser[] = [
     picture: null,
     roles: [{ key: "student", name: "Студент" }],
     teacher: null,
-    student: { id: 26, name: "Гончарук П. Б.", group: { id: 303, name: "ФА-23-1" } },
+    student: { id: 26, name: "Гончарук Павло Богданович", group: { id: 303, name: "ФА-23-1" } },
   },
   {
     id: 207,
@@ -92,7 +92,7 @@ export const mockStudents: EmsUser[] = [
     picture: null,
     roles: [{ key: "student", name: "Студент" }],
     teacher: null,
-    student: { id: 27, name: "Романюк Н. О.", group: { id: 304, name: "ФА-23-2" } },
+    student: { id: 27, name: "Романюк Наталія Олексіївна", group: { id: 304, name: "ФА-23-2" } },
   },
   {
     id: 208,
@@ -101,7 +101,7 @@ export const mockStudents: EmsUser[] = [
     picture: null,
     roles: [{ key: "student", name: "Студент" }],
     teacher: null,
-    student: { id: 28, name: "Заячук В. С.", group: { id: 304, name: "ФА-23-2" } },
+    student: { id: 28, name: "Заячук Вікторія Сергіївна", group: { id: 304, name: "ФА-23-2" } },
   },
 ]
 

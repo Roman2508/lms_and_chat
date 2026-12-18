@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Download, FileText, Pencil } from "lucide-react";
+import { Download, ExternalLink, FileText, Pencil } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/common/button";
@@ -20,12 +20,14 @@ export function MaterialFileBlock({
   url,
   action,
   onNameChange,
+  openMode = "download",
 }: {
   name: string;
   sizeLabel: string;
   url?: string;
   action?: ReactNode;
   onNameChange?: (name: string) => void;
+  openMode?: "download" | "preview";
 }) {
   const [nameDialogOpen, setNameDialogOpen] = React.useState(false);
   const [draftName, setDraftName] = React.useState(name);
@@ -42,10 +44,16 @@ export function MaterialFileBlock({
     setNameDialogOpen(false);
   };
 
-  const downloadButtonContent = (
+  const fileButtonContent = (
     <>
-      <Download aria-hidden="true" />
-      <span className="hidden md:inline">Завантажити</span>
+      {openMode === "download" ? (
+        <Download aria-hidden="true" />
+      ) : (
+        <ExternalLink aria-hidden="true" />
+      )}
+      <span className="hidden md:inline">
+        {openMode === "download" ? "Завантажити" : "Відкрити"}
+      </span>
     </>
   );
 
@@ -109,13 +117,21 @@ export function MaterialFileBlock({
         ) : null}
         {url ? (
           <Button asChild variant="outline" size="sm">
-            <a href={url} download={name} aria-label={`Завантажити ${name}`}>
-              {downloadButtonContent}
+            <a
+              href={url}
+              target={openMode === "preview" ? "_blank" : undefined}
+              rel={openMode === "preview" ? "noopener noreferrer" : undefined}
+              download={openMode === "download" ? name : undefined}
+              aria-label={
+                openMode === "download" ? `Завантажити ${name}` : `Відкрити ${name}`
+              }
+            >
+              {fileButtonContent}
             </a>
           </Button>
         ) : (
           <Button type="button" variant="outline" size="sm">
-            {downloadButtonContent}
+            {fileButtonContent}
           </Button>
         )}
         {action}
@@ -126,7 +142,7 @@ export function MaterialFileBlock({
             <DialogHeader className="shrink-0 px-5 pt-5 pb-4 pr-14 text-left">
               <DialogTitle>Змінити назву файлу</DialogTitle>
               <DialogDescription>
-                Назва відображатиметься здобувачам освіти на сторінці завдання.
+                Назва відображатиметься здобувачам освіти біля файлу.
               </DialogDescription>
             </DialogHeader>
             <div className="border-y px-5 py-4">

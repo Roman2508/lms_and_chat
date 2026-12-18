@@ -135,12 +135,6 @@ const NAV_GROUPS: NavGroup[] = [
         exact: true,
       },
       {
-        to: `/lms/courses/${COURSE_ID}/assessments/3001/settings`,
-        label: "Налаштування тесту",
-        icon: Pencil,
-        exact: true,
-      },
-      {
         to: `/lms/courses/${COURSE_ID}/assessments/3001`,
         label: "Тестування",
         icon: CheckCircle2,

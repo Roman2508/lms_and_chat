@@ -1,6 +1,6 @@
 import { CheckCircle2, ClipboardCheck, ListChecks } from "lucide-react";
 import * as React from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 
 import type { LmsModuleRuntime } from "@/integration/contracts";
 
@@ -17,7 +17,10 @@ import { useAsyncData } from "@/shared/use-async-data";
 
 import type { Assignment } from "../model/types";
 
+import { TasksHeader } from "../components/tasks-header";
 import { LMS_RESOURCES } from "../model/permissions";
+
+const StudentWorkPage = React.lazy(() => import("./student-work-page"));
 
 type Scope = "all" | "pending";
 
@@ -28,6 +31,19 @@ type AssignmentGroup = {
 
 /** Екран перевірки робіт за курсом — перенесена версія #tasks з референсу. */
 export function TasksPage({ runtime }: { runtime: LmsModuleRuntime }) {
+  const { learnerId } = useParams();
+  const [params] = useSearchParams();
+  if (!runtime.can(LMS_RESOURCES.grade, "read")) return <ForbiddenState />;
+  const students = params.get("view") === "students";
+  if (learnerId) return <StudentWorkPage runtime={runtime} />;
+  return (
+    <div className="pb-20">
+      {students ? <StudentWorkPage runtime={runtime} /> : <AssignmentTasks runtime={runtime} />}
+    </div>
+  );
+}
+
+function AssignmentTasks({ runtime }: { runtime: LmsModuleRuntime }) {
   const { courseId } = useParams<{ courseId: string }>();
   const numericId = Number(courseId);
   const [scope, setScope] = React.useState<Scope>("all");
@@ -97,48 +113,34 @@ export function TasksPage({ runtime }: { runtime: LmsModuleRuntime }) {
 
   return (
     <div className="space-y-4">
-      <header className="flex flex-wrap items-start gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Перевірка робіт</h1>
-          {/* <p className="text-muted-foreground text-sm">
-            Діяльності, які оцінює викладач · тести оцінюються автоматично
-          </p> */}
-        </div>
-        <div
-          className="bg-muted w-full 2xs:w-auto 2xs:ms-auto flex items-center rounded-[10px] p-[3px]"
-          role="group"
-          aria-label="Фільтр робіт"
-        >
-          {(
-            [
-              ["all", "Усі"],
-              ["pending", "Потрібно оцінити"],
-            ] as [Scope, string][]
-          ).map(([key, label]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setScope(key)}
-              aria-pressed={scope === key}
-              className={cn(
-                "rounded-lg px-3 py-1.5 text-[13px] w-1/2 2xs:w-auto font-medium transition-colors",
-                scope === key
-                  ? "bg-card text-foreground shadow-sm"
-                  : "text-muted-foreground",
-              )}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </header>
-
-      {all.length > 0 ? (
-        <p className="text-muted-foreground text-xs">
-          Завдань: <b className="text-foreground">{all.length}</b> · Потрібно
-          оцінити робіт: <b className="text-foreground">{pendingTotal}</b>
-        </p>
-      ) : null}
+      <TasksHeader students={false} total={all.length} pending={pendingTotal} />
+      <div
+        className="bg-muted flex w-full sm:w-fit rounded-lg p-1 text-sm"
+        role="group"
+        aria-label="Фільтр робіт"
+      >
+        {(
+          [
+            ["all", "Усі роботи"],
+            ["pending", "Потрібно оцінити"],
+          ] as [Scope, string][]
+        ).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setScope(key)}
+            aria-pressed={scope === key}
+            className={cn(
+              "flex-1 whitespace-nowrap rounded-md px-2 py-2 text-center font-medium transition-colors sm:px-3",
+              scope === key
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground",
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       {groups.size === 0 ? (
         <EmptyState

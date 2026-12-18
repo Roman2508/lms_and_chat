@@ -57,7 +57,7 @@ const submissionStudents = submissionStudentNames.map((name, index) => {
   const base = mockStudents[index % mockStudents.length]
   return {
     ...base,
-    id: 300 + index,
+    id: mockStudents[index]?.id ?? 300 + index,
     name,
     email: `student${index + 1}@university.edu.ua`,
     student: base.student
@@ -83,7 +83,7 @@ function buildSubmissions(assignmentId: number): Submission[] {
       student,
       status: template.status,
       submittedAt: template.submittedAt,
-      score: template.score,
+      score: assignmentId === 2001 && template.score !== null ? Math.round(template.score * 12 / 100) : template.score,
       feedback:
         template.status === "graded" || template.status === "returned"
           ? "Роботу перевірено, додаткові зауваження подано в приватному коментарі."

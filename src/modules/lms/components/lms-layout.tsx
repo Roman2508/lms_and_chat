@@ -35,7 +35,10 @@ function getBreadcrumbs(pathname: string, course: { id: number; title: string; c
       crumbs.push({ label: "Учасники", to: pathname.includes("/enrollment") ? `/lms/courses/${courseId}/participants` : undefined })
       if (pathname.includes("/enrollment")) crumbs.push({ label: "Способи зарахування" })
     } else if (pathname.includes("/tasks")) {
-      crumbs.push({ label: "Перевірка робіт" })
+      if (pathname.includes("/tasks/students/")) {
+        crumbs.push({ label: "Перевірка робіт", to: `/lms/courses/${courseId}/tasks?view=students` })
+        crumbs.push({ label: "Роботи студента" })
+      } else crumbs.push({ label: "Перевірка робіт" })
     } else if (pathname.includes("/question-banks")) {
       const banksUrl = `/lms/courses/${courseId}/question-banks`
       crumbs.push({ label: "Банки питань", to: banksUrl })
@@ -80,7 +83,7 @@ function getBreadcrumbs(pathname: string, course: { id: number; title: string; c
 export function LmsLayout({ runtime }: { runtime: LmsModuleRuntime }) {
   const { pathname } = useLocation()
   const { courseId } = useParams<{ courseId?: string }>()
-  const isReview = pathname.includes("/assignments/") && pathname.endsWith("/review")
+  const isReview = pathname.includes("/review/") || (pathname.includes("/assignments/") && pathname.endsWith("/review"))
   const course = useAsyncData(
     () => (courseId ? runtime.repository.getCourse(Number(courseId)) : Promise.resolve(null)),
     [runtime, courseId],

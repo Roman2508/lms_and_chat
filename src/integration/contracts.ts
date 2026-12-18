@@ -11,7 +11,7 @@ export type EmsUser = {
   email: string
   picture: string | null
   roles: EmsRole[]
-  teacher: { id: number; firstName: string; middleName: string; lastName: string } | null
+  teacher: { id: number; firstName: string; middleName: string; lastName: string; cycleCommission?: string } | null
   student: { id: number; name: string; group: { id: number; name: string } } | null
 }
 

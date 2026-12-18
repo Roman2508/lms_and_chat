@@ -104,6 +104,10 @@ export type LessonMaterial = {
   showOnCoursePage?: boolean
   openInNewTab?: boolean
   showChildrenOnCoursePage?: boolean
+  /** Чи показувати кнопку завантаження всіх файлів папки. */
+  showFolderDownloadButton?: boolean
+  /** Чи завантажувати файли папки замість відкриття для перегляду. */
+  forceDownloadFiles?: boolean
   url: string | null
   completed: boolean
   published: boolean
@@ -156,7 +160,7 @@ export type Submission = {
   score: number | null
   feedback: string | null
   late: boolean
-  files: { id: number; name: string; sizeLabel: string }[]
+  files: MaterialAttachment[]
   comment: string | null
 }
 

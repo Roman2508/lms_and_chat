@@ -1,11 +1,7 @@
 import {
-  ArrowDown,
-  ArrowUp,
   Check,
   ChevronDown,
   CircleHelp,
-  Copy,
-  GripVertical,
   ListPlus,
   Plus,
   Search,
@@ -36,32 +32,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/common/select";
-import { Switch } from "@/components/ui/common/switch";
 import { cn } from "@/lib/utils";
+import { AssessmentQuestionList } from "../components/assessment-question-list";
+import { AssessmentQuestionRow } from "../components/assessment-question-row";
+import { AssessmentQuestionSettingsBar } from "../components/assessment-question-settings-bar";
+import type {
+  AssessmentQuestion,
+  AssessmentQuestionItem,
+} from "../components/assessment-question-types";
 import {
   persistQuestionBankState,
   readQuestionBankState,
   type QuestionBankState,
 } from "../model/question-banks";
 
-type Question = {
-  id: string;
-  prompt: string;
-  type: string;
-  points: number;
-  bank: string;
-};
-type RandomBlock = {
-  id: string;
-  bank: string;
-  amount: number;
-  available: number;
-  points: number;
-};
-type Item =
-  | { kind: "question"; value: Question }
-  | { kind: "random"; value: RandomBlock };
-const initialItems: Item[] = [
+const initialItems: AssessmentQuestionItem[] = [
   {
     kind: "question",
     value: {
@@ -104,12 +89,12 @@ export function AssessmentQuestionsPage({
     assessmentId: string;
   }>();
   const editorUrl = `/lms/courses/${courseId}/assessments/${assessmentId}/questions/new`;
-  const [items, setItems] = React.useState<Item[]>(() => {
+  const [items, setItems] = React.useState<AssessmentQuestionItem[]>(() => {
     const storageKey = `ems-lms-assessment-items-${assessmentId}`;
     const saved = window.localStorage.getItem(storageKey);
     if (saved) {
       try {
-        return JSON.parse(saved) as Item[];
+        return JSON.parse(saved) as AssessmentQuestionItem[];
       } catch {
         window.localStorage.removeItem(storageKey);
       }
@@ -144,13 +129,14 @@ export function AssessmentQuestionsPage({
   React.useEffect(() => {
     const saved = JSON.parse(
       window.localStorage.getItem("ems-lms-test-questions") ?? "[]",
-    ) as Question[];
+    ) as AssessmentQuestion[];
     if (saved.length)
       setItems((current) => {
         const present = new Set(
           current
             .filter(
-              (i): i is Item & { kind: "question" } => i.kind === "question",
+              (i): i is AssessmentQuestionItem & { kind: "question" } =>
+                i.kind === "question",
             )
             .map((i) => i.value.id),
         );
@@ -185,7 +171,7 @@ export function AssessmentQuestionsPage({
     const usedIds = new Set(
       items
         .filter(
-          (item): item is Item & { kind: "question" } =>
+          (item): item is AssessmentQuestionItem & { kind: "question" } =>
             item.kind === "question",
         )
         .map((item) => item.value.id),
@@ -241,7 +227,10 @@ export function AssessmentQuestionsPage({
 
   const allIncludedIds = new Set(
     items
-      .filter((i): i is Item & { kind: "question" } => i.kind === "question")
+      .filter(
+        (i): i is AssessmentQuestionItem & { kind: "question" } =>
+          i.kind === "question",
+      )
       .map((i) => i.value.id),
   );
   const includedByBank = (name: string) =>
@@ -249,11 +238,11 @@ export function AssessmentQuestionsPage({
   const randomByBank = (name: string) =>
     items
       .filter(
-        (i): i is Item & { kind: "random" } =>
+        (i): i is AssessmentQuestionItem & { kind: "random" } =>
           i.kind === "random" && i.value.bank === name,
       )
       .reduce((sum, i) => sum + i.value.amount, 0);
-  const availableBankQuestions: Question[] = bankState.questions.map(
+  const availableBankQuestions: AssessmentQuestion[] = bankState.questions.map(
     (question) => ({
       id: question.id,
       prompt: question.prompt,
@@ -288,9 +277,16 @@ export function AssessmentQuestionsPage({
   const visibleBankQuestions = bankQuestions.filter((q) =>
     q.prompt.toLowerCase().includes(search.toLowerCase()),
   );
-  const selectedCount = pickedItems.length;
+  const selectedCount = items.filter((item) =>
+    pickedItems.includes(item.value.id),
+  ).length;
+  const allItemsSelected = items.length > 0 && selectedCount === items.length;
+  const clearSelection = () => {
+    setPickedItems([]);
+    setSelectMode(false);
+  };
 
-  const addBankQuestions = (questions: Question[]) => {
+  const addBankQuestions = (questions: AssessmentQuestion[]) => {
     const unique = questions.filter((q) => !allIncludedIds.has(q.id));
     if (!unique.length) {
       toast.info("Усі питання цього банку вже є в тесті");
@@ -395,7 +391,7 @@ export function AssessmentQuestionsPage({
           : item,
       ),
     );
-    setPickedItems([]);
+    clearSelection();
     setDialog(null);
     toast.success("Бали оновлено");
   };
@@ -409,8 +405,7 @@ export function AssessmentQuestionsPage({
     setItems((current) =>
       current.filter((item) => !pickedItems.includes(item.value.id)),
     );
-    setPickedItems([]);
-    setSelectMode(false);
+    clearSelection();
   };
   const applyPerPage = (value: string) => {
     setPerPage(value);
@@ -427,190 +422,70 @@ export function AssessmentQuestionsPage({
       );
     }
   };
-  const renderItem = (item: Item, index: number) => (
-    <li
+  const handlePagesEnabledChange = (enabled: boolean) => {
+    setPagesEnabled(enabled);
+    if (!enabled) return;
+    const count =
+      perPage === "all" ? Math.max(1, items.length) : Number(perPage);
+    setPageCount(Math.max(1, Math.ceil(items.length / count)));
+    setPageById(
+      Object.fromEntries(
+        items.map((item, index) => [
+          item.value.id,
+          Math.floor(index / count) + 1,
+        ]),
+      ),
+    );
+  };
+  const handleItemDrop = (index: number) => {
+    if (dragged !== null) move(dragged, index);
+    setDragged(null);
+  };
+  const handleItemSelection = (id: string, checked: boolean) => {
+    const next = checked
+      ? [...new Set([...pickedItems, id])]
+      : pickedItems.filter((selectedId) => selectedId !== id);
+    if (!items.some((item) => next.includes(item.value.id))) {
+      clearSelection();
+      return;
+    }
+    setPickedItems(next);
+  };
+  const handlePageChange = (id: string, page: number) =>
+    setPageById((current) => ({ ...current, [id]: page }));
+  const handlePointsChange = (id: string, points: number) =>
+    setItems((current) =>
+      current.map((item) => {
+        if (item.value.id !== id) return item;
+        if (item.kind === "question")
+          return { ...item, value: { ...item.value, points } };
+        return { ...item, value: { ...item.value, points } };
+      }),
+    );
+  const renderItem = (item: AssessmentQuestionItem, index: number) => (
+    <AssessmentQuestionRow
       key={item.value.id}
-      draggable
-      onDragStart={() => setDragged(index)}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={() => {
-        if (dragged !== null) move(dragged, index);
-        setDragged(null);
-      }}
+      item={item}
+      index={index}
+      itemCount={items.length}
+      selectMode={selectMode}
+      selected={pickedItems.includes(item.value.id)}
+      pagesEnabled={pagesEnabled}
+      pageCount={pageCount}
+      page={pageById[item.value.id] ?? 1}
+      dragged={dragged === index}
+      courseId={courseId}
+      assessmentId={assessmentId}
+      onSelect={handleItemSelection}
+      onPageChange={handlePageChange}
+      onPointsChange={handlePointsChange}
+      onDragStart={setDragged}
+      onDrop={handleItemDrop}
       onDragEnd={() => setDragged(null)}
-      className={cn(
-        "flex min-w-0 items-center gap-2 rounded-lg border flex-wrap bg-card px-2 py-2.5 transition-shadow sm:gap-3 sm:px-3",
-        dragged === index && "opacity-50 shadow-md",
-      )}
-    >
-      <button
-        type="button"
-        draggable
-        aria-label={`Перемістити елемент ${index + 1}`}
-        title="Перетягніть для зміни порядку"
-        className="cursor-grab rounded p-1 text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      >
-        <GripVertical className="size-4" />
-      </button>
-      {selectMode && (
-        <Checkbox
-          aria-label={`Вибрати елемент ${index + 1}`}
-          checked={pickedItems.includes(item.value.id)}
-          onCheckedChange={(checked) =>
-            setPickedItems((current) =>
-              checked
-                ? [...current, item.value.id]
-                : current.filter((id) => id !== item.value.id),
-            )
-          }
-        />
-      )}
-      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold">
-        {index + 1}
-      </span>
-      {pagesEnabled && (
-        <Select
-          value={String(pageById[item.value.id] ?? 1)}
-          onValueChange={(value) =>
-            setPageById((current) => ({
-              ...current,
-              [item.value.id]: Number(value),
-            }))
-          }
-        >
-          <SelectTrigger
-            aria-label="Сторінка питання"
-            className="h-8 w-36 shrink-0"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Array.from({ length: pageCount }, (_, i) => (
-              <SelectItem key={i + 1} value={String(i + 1)}>
-                Сторінка {i + 1}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      )}
-      {item.kind === "question" ? (
-        <>
-          <div className="min-w-full 2xs:min-w-[360px] md:min-w-0 flex-1 w-full">
-            <p className="line-clamp-2 text-sm font-medium">
-              {item.value.prompt}
-            </p>
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              <Badge variant="secondary" className="font-normal">
-                {item.value.type}
-              </Badge>
-              <span className="text-xs text-muted-foreground">
-                {item.value.bank}
-              </span>
-            </div>
-          </div>
-          <Input
-            type="number"
-            min="0.01"
-            step="any"
-            aria-label="Бали за питання"
-            className="w-[76px]"
-            value={item.value.points}
-            onChange={(e) =>
-              setItems((current) =>
-                current.map((x, i) =>
-                  i === index && x.kind === "question"
-                    ? {
-                        ...x,
-                        value: { ...x.value, points: Number(e.target.value) },
-                      }
-                    : x,
-                ),
-              )
-            }
-          />
-        </>
-      ) : (
-        <div className="min-w-full sm:min-w-0 flex-1">
-          <p className="flex flex-nowrap items-center gap-2 text-sm font-semibold">
-            <Shuffle className="min-w-4 w-4 min-h-4 h-4 text-muted-foreground" />{" "}
-            Випадкові питання · {item.value.amount} питань
-          </p>
-          <p className="mt-1  text-xs text-muted-foreground">
-            {item.value.bank} · {item.value.available} доступних ·{" "}
-            {item.value.amount} × {item.value.points} бал ={" "}
-            {item.value.amount * item.value.points} балів
-          </p>
-        </div>
-      )}
-      <div className="flex shrink-0 items-center">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Перемістити вгору"
-          title="Перемістити вгору"
-          disabled={index === 0}
-          onClick={() => move(index, index - 1)}
-        >
-          <ArrowUp />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Перемістити вниз"
-          title="Перемістити вниз"
-          disabled={index === items.length - 1}
-          onClick={() => move(index, index + 1)}
-        >
-          <ArrowDown />
-        </Button>
-        {item.kind === "question" && (
-          <Button
-            asChild
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Редагувати"
-            title="Редагувати питання"
-          >
-            <Link
-              to={`/lms/courses/${courseId}/assessments/${assessmentId}/questions/${item.value.id}/edit`}
-            >
-              <ListPlus />
-            </Link>
-          </Button>
-        )}
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Дублювати"
-          title={
-            item.kind === "random"
-              ? "Дублювати випадковий блок"
-              : "Створити копію питання"
-          }
-          onClick={() => duplicate(index)}
-        >
-          <Copy />
-        </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Видалити"
-          title={
-            item.kind === "random"
-              ? "Видалити випадковий блок"
-              : "Видалити питання з тесту"
-          }
-          onClick={() => remove(index)}
-        >
-          <Trash2 className="text-muted-foreground" />
-        </Button>
-      </div>
-    </li>
+      onMove={move}
+      onDuplicate={duplicate}
+      onRemove={remove}
+    />
   );
 
   const PageContainer = embedded ? "div" : "main";
@@ -654,106 +529,18 @@ export function AssessmentQuestionsPage({
           </header>
         </>
       )}
-      <section className="grid grid-cols-2 items-start gap-4 rounded-xl border bg-card px-4 py-3 sm:flex sm:flex-col sm:gap-6 2xl:flex-row">
-        <div className="contents sm:flex sm:gap-6 sm:py-1">
-          <div className="rounded-lg border bg-muted/40 p-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
-            <strong className="text-xl">{itemCount}</strong>
-            <div className="text-sm text-muted-foreground">питань</div>
-          </div>
-          <div className="rounded-lg border bg-muted/40 p-3 sm:rounded-none sm:border-0 sm:bg-transparent sm:p-0">
-            <strong className="text-xl">{totalPoints}</strong>
-            <div className="text-sm text-muted-foreground">сума балів</div>
-          </div>
-
-          <div className="min-w-0 space-y-1.5 sm:ml-4">
-            <Label htmlFor="test-max-points" className="text-xs sm:text-sm">
-              Максимальна оцінка
-            </Label>
-            <div className="flex min-w-0 items-center gap-2">
-              <Input
-                id="test-max-points"
-                type="number"
-                min="0.01"
-                step="any"
-                value={maxTestPoints}
-                onChange={(e) => setMaxTestPoints(e.target.value)}
-                className="h-9 min-w-0 flex-1 sm:w-24 sm:flex-none"
-              />
-              <span className="text-sm text-muted-foreground">балів</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="contents sm:flex sm:min-w-0 sm:flex-1 sm:gap-8 md:flex-wrap md:justify-end">
-          <div className="min-w-0 space-y-1.5 self-end">
-            <Label htmlFor="questions-per-page" className="text-xs sm:text-sm">
-              На сторінці
-            </Label>
-            <Select value={perPage} onValueChange={applyPerPage}>
-              <SelectTrigger
-                id="questions-per-page"
-                className="!h-9 w-full sm:w-24"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {[
-                  ["1", "1"],
-                  ["2", "2"],
-                  ["3", "3"],
-                  ["5", "5"],
-                  ["10", "10"],
-                  ["20", "20"],
-                  ["all", "Усі"],
-                ].map(([value, label]) => (
-                  <SelectItem key={value} value={value}>
-                    {label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="flex min-w-0 items-start gap-2 self-start pb-0 sm:items-center sm:self-end sm:pb-2 mt-2">
-            <Switch
-              id="shuffle-questions"
-              className="shrink-0"
-              checked={shuffle}
-              onCheckedChange={setShuffle}
-            />
-            <Label htmlFor="shuffle-questions" className="min-w-0">
-              Перемішувати питання
-            </Label>
-          </div>
-          <div className="flex min-w-0 items-start gap-2 self-start pb-0 sm:items-center sm:self-end sm:pb-2 mt-2">
-            <Switch
-              id="pages-mode"
-              className="shrink-0"
-              checked={pagesEnabled}
-              onCheckedChange={(enabled) => {
-                setPagesEnabled(enabled);
-                if (enabled) {
-                  const count =
-                    perPage === "all"
-                      ? Math.max(1, items.length)
-                      : Number(perPage);
-                  setPageCount(Math.max(1, Math.ceil(items.length / count)));
-                  setPageById(
-                    Object.fromEntries(
-                      items.map((item, index) => [
-                        item.value.id,
-                        Math.floor(index / count) + 1,
-                      ]),
-                    ),
-                  );
-                }
-              }}
-            />
-            <Label htmlFor="pages-mode" className="min-w-0">
-              Налаштувати сторінки
-            </Label>
-          </div>
-        </div>
-      </section>
+      <AssessmentQuestionSettingsBar
+        itemCount={itemCount}
+        totalPoints={totalPoints}
+        maxTestPoints={maxTestPoints}
+        onMaxTestPointsChange={setMaxTestPoints}
+        perPage={perPage}
+        onPerPageChange={applyPerPage}
+        shuffle={shuffle}
+        onShuffleChange={setShuffle}
+        pagesEnabled={pagesEnabled}
+        onPagesEnabledChange={handlePagesEnabledChange}
+      />
       <section className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-semibold">Питання тесту</h2>
@@ -762,8 +549,7 @@ export function AssessmentQuestionsPage({
               <Button
                 variant="outline"
                 onClick={() => {
-                  setSelectMode(false);
-                  setPickedItems([]);
+                  clearSelection();
                 }}
               >
                 Готово
@@ -779,7 +565,7 @@ export function AssessmentQuestionsPage({
                 setDialog("add");
               }}
             >
-              <Plus /> Додати питання <ChevronDown className="size-4" />
+              <Plus /> Додати питання
             </Button>
           </div>
         </div>
@@ -801,9 +587,13 @@ export function AssessmentQuestionsPage({
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setPickedItems(items.map((item) => item.value.id))}
+              onClick={() =>
+                allItemsSelected
+                  ? clearSelection()
+                  : setPickedItems(items.map((item) => item.value.id))
+              }
             >
-              Вибрати всі
+              {allItemsSelected ? "Зняти вибір з усіх" : "Вибрати всі"}
             </Button>
             <Button
               variant="destructiveOutline"
@@ -832,76 +622,22 @@ export function AssessmentQuestionsPage({
               <Plus /> Додати питання
             </Button>
           </div>
-        ) : pagesEnabled ? (
-          <div className="space-y-4">
-            {Array.from({ length: pageCount }, (_, pageIndex) => {
-              const page = pageIndex + 1;
-              const pageItems = items
-                .map((item, index) => ({ item, index }))
-                .filter(({ item }) => (pageById[item.value.id] ?? 1) === page);
-              return (
-                <section key={page} className="rounded-xl border bg-card p-3">
-                  <div className="mb-2 flex items-center gap-2">
-                    <h3 className="font-semibold">Сторінка {page}</h3>
-                    <span className="flex-1" />
-                    {page < pageCount && (
-                      <Button
-                        className="bg-card"
-                        size="sm"
-                        variant="outline"
-                        onClick={() => mergePage(page)}
-                      >
-                        Об'єднати з наступною
-                      </Button>
-                    )}
-                  </div>
-                  {pageItems.length ? (
-                    <ol className="space-y-2">
-                      {pageItems.map(({ item, index }) =>
-                        renderItem(item, index),
-                      )}
-                    </ol>
-                  ) : (
-                    <p className="rounded-lg border border-dashed bg-card px-3 py-5 text-center text-sm text-muted-foreground">
-                      На цій сторінці ще немає питань
-                    </p>
-                  )}
-                  <Button
-                    className="mt-3 bg-card"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      setAddToPage(page);
-                      setDialog("add");
-                    }}
-                  >
-                    <Plus /> Додати
-                  </Button>
-                </section>
-              );
-            })}
-            <div className="flex justify-center">
-              <Button
-                className="bg-card"
-                variant="outline"
-                onClick={addNewPage}
-              >
-                <Plus /> Додати сторінку
-              </Button>
-            </div>
-          </div>
         ) : (
-          <ol className="space-y-2">{items.map(renderItem)}</ol>
+          <AssessmentQuestionList
+            items={items}
+            pagesEnabled={pagesEnabled}
+            pageCount={pageCount}
+            pageById={pageById}
+            renderItem={renderItem}
+            onMergePage={mergePage}
+            onAddToPage={(page) => {
+              setAddToPage(page);
+              setDialog("add");
+            }}
+            onAddPage={addNewPage}
+          />
         )}
       </section>
-      <div className="flex justify-end border-t pt-3">
-        <Button
-          variant="outline"
-          onClick={() => toast.success("Зміни збережено локально")}
-        >
-          Зберегти
-        </Button>
-      </div>
 
       <Dialog
         open={dialog !== null}

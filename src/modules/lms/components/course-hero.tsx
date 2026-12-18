@@ -1,20 +1,19 @@
-import { Link } from "react-router"
+import { Link } from "react-router";
 
-import { Avatar, AvatarFallback } from "@/components/ui/common/avatar"
-import { cn } from "@/lib/utils"
+import { Avatar, AvatarFallback } from "@/components/ui/common/avatar";
+import { cn } from "@/lib/utils";
 
-import type { Course } from "../model/types"
+import type { Course } from "../model/types";
 
-import { initialsOf } from "../model/transforms"
-import { CourseCover, CourseCoverIcon } from "./course-cover"
+import { initialsOf } from "../model/transforms";
+import { CourseCover, CourseCoverIcon } from "./course-cover";
 
 /**
  * Шапка курсу — блок `.hero` референсу: градієнтна обкладинка з назвою й викладачами.
  */
 export function CourseHero({ course }: { course: Course }) {
-  const teachers = course.teacherNames.length > 0
-    ? course.teacherNames
-    : [course.title]
+  const teachers =
+    course.teacherNames.length > 0 ? course.teacherNames : [course.title];
 
   return (
     <div className="bg-card text-card-foreground relative mb-4 overflow-hidden rounded-[20px] border shadow-sm">
@@ -25,8 +24,13 @@ export function CourseHero({ course }: { course: Course }) {
         className="h-[170px]"
       />
       <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-black/40 to-transparent p-5 text-white md:p-6">
-        <CourseCoverIcon icon={course.icon} className="mb-2 size-10 self-start text-white/90" />
-        <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">{course.title}</h1>
+        <CourseCoverIcon
+          icon={course.icon}
+          className="mb-2 size-10 self-start text-white/90"
+        />
+        <h1 className="text-2xl font-bold tracking-tight md:text-[28px]">
+          {course.title}
+        </h1>
         <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm">
           <span className="flex items-center pl-0.5">
             {teachers.map((teacher, index) => (
@@ -34,21 +38,22 @@ export function CourseHero({ course }: { course: Course }) {
                 key={`${teacher}-${index}`}
                 title={teacher}
                 aria-hidden="true"
-                className={cn("size-6 border-2 border-white", index > 0 && "-ml-2")}
+                className={cn(
+                  "size-6 border-2 border-white",
+                  index > 0 && "-ml-2",
+                )}
               >
-                <AvatarFallback className="bg-primary-light text-primary dark:bg-primary-light text-[9px] sm:text-[9px]">
+                <AvatarFallback className="text-primary text-[9px] sm:text-[9px]">
                   {initialsOf(teacher)}
                 </AvatarFallback>
               </Avatar>
             ))}
           </span>
-          <span className="opacity-95">
-            {course.teacherNames.join(", ")}
-          </span>
+          <span className="opacity-95">{course.teacherNames.join(", ")}</span>
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 const COURSE_TABS = [
@@ -58,19 +63,23 @@ const COURSE_TABS = [
   { key: "settings", label: "Налаштування" },
   { key: "import", label: "Імпорт" },
   { key: "questionBanks", label: "Банк питань" },
-] as const
+  { key: "grades", label: "Журнал оцінок" },
+  { key: "activities", label: "Види діяльності" },
+] as const;
 
-export type CourseTabKey = (typeof COURSE_TABS)[number]["key"]
+export type CourseTabKey = (typeof COURSE_TABS)[number]["key"];
 
 /** Вкладки курсу — блок `.tabs` референсу. */
 export function CourseTabs({
   active,
   courseId,
+  visibleTabs,
   className,
 }: {
-  active: CourseTabKey
-  courseId: number
-  className?: string
+  active: CourseTabKey;
+  courseId: number;
+  visibleTabs?: CourseTabKey[];
+  className?: string;
 }) {
   const href: Record<CourseTabKey, string> = {
     course: `/lms/courses/${courseId}`,
@@ -79,7 +88,9 @@ export function CourseTabs({
     settings: `/lms/courses/${courseId}/settings`,
     import: `/lms/courses/${courseId}/import`,
     questionBanks: `/lms/courses/${courseId}/question-banks`,
-  }
+    grades: `/lms/courses/${courseId}/grades`,
+    activities: `/lms/courses/${courseId}/activities`,
+  };
 
   return (
     <div
@@ -88,7 +99,9 @@ export function CourseTabs({
         className,
       )}
     >
-      {COURSE_TABS.map((tab) => (
+      {COURSE_TABS.filter(
+        (tab) => !visibleTabs || visibleTabs.includes(tab.key),
+      ).map((tab) => (
         <Link
           key={tab.key}
           to={href[tab.key]}
@@ -104,5 +117,5 @@ export function CourseTabs({
         </Link>
       ))}
     </div>
-  )
+  );
 }
